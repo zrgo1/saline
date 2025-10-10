@@ -1,0 +1,151 @@
+package source
+
+import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
+	"errors"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestInspectGzipText(t *testing.T) {
+	text := []byte("% café\n\\begin{document}\n")
+	got, err := Inspect(bytes.NewReader(gzipBytes(t, text)))
+	want := Result{Format: "gzip", Files: []File{{Path: "main.tex", Size: int64(len(text))}}}
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("Inspect = %+v, %v; want %+v", got, err, want)
+	}
+}
+
+func TestInspectTarListsSortedRegularTexFiles(t *testing.T) {
+	payload := tarBytes(t,
+		tarEntry{tar.Header{Name: "z.tex"}, "abc"},
+		tarEntry{tar.Header{Name: "fig.pdf"}, "\x00"},
+		tarEntry{tar.Header{Name: "symlink.tex", Typeflag: tar.TypeSymlink, Linkname: "z.tex"}, ""},
+		tarEntry{tar.Header{Name: "hardlink.tex", Typeflag: tar.TypeLink, Linkname: "z.tex"}, ""},
+		tarEntry{tar.Header{Name: "folder.tex", Typeflag: tar.TypeDir}, ""},
+		tarEntry{tar.Header{Name: "upper.TEX"}, ""},
+		tarEntry{tar.Header{Name: "parts/a.tex"}, ""},
+	)
+	payload = append(payload, make([]byte, 8192)...)
+	got, err := Inspect(bytes.NewReader(gzipBytes(t, payload)))
+	want := Result{Format: "tar.gz", Files: []File{{Path: "parts/a.tex", Size: 0}, {Path: "z.tex", Size: 3}}}
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("Inspect = %+v, %v; want %+v", got, err, want)
+	}
+}
+
+func TestInspectTarWithoutCandidates(t *testing.T) {
+	got, err := Inspect(bytes.NewReader(gzipBytes(t, tarBytes(t))))
+	want := Result{Format: "tar.gz", Files: []File{}}
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("Inspect = %+v, %v; want %+v", got, err, want)
+	}
+}
+
+func TestInspectRejectsInvalidSources(t *testing.T) {
+	archive := tarBytes(t, tarEntry{tar.Header{Name: "paper.tex"}, "body"})
+	invalidHeader := bytes.Clone(archive)
+	invalidHeader[0] ^= 1
+	lateBinary := append(bytes.Repeat([]byte("a"), 512), 0)
+	for _, tc := range []struct {
+		name    string
+		payload []byte
+	}{
+		{"empty gzip", nil},
+		{"unknown binary", []byte{0xff, 0, 0x1f}},
+		{"late binary", lateBinary},
+		{"invalid UTF-8", []byte{'a', 0xff}},
+		{"invalid tar header", invalidHeader},
+		{"truncated tar entry", archive[:513]},
+		{"missing tar end", archive[:len(archive)-1024]},
+		{"incomplete tar end", archive[:len(archive)-512]},
+		{"data after tar end", append(bytes.Clone(archive), 'x')},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got, err := Inspect(bytes.NewReader(gzipBytes(t, tc.payload))); err == nil {
+				t.Fatalf("Inspect = %+v, want error", got)
+			}
+		})
+	}
+	if _, err := Inspect(strings.NewReader("plain text, not gzip")); err == nil {
+		t.Fatal("Inspect accepted a non-gzip source")
+	}
+}
+
+func TestInspectVerifiesGzipChecksum(t *testing.T) {
+	for name, payload := range map[string][]byte{
+		"text": bytes.Repeat([]byte("a"), 8192),
+		"tar":  append(tarBytes(t), make([]byte, 8192)...),
+	} {
+		t.Run(name, func(t *testing.T) {
+			input := gzipBytes(t, payload)
+			input[len(input)-8] ^= 1
+			if got, err := Inspect(bytes.NewReader(input)); !errors.Is(err, gzip.ErrChecksum) {
+				t.Fatalf("Inspect = %+v, %v; want gzip checksum error", got, err)
+			}
+		})
+	}
+}
+
+func TestInspectCapsDecompressedSizeIncludingTarPadding(t *testing.T) {
+	for _, extra := range []int{0, 1} {
+		var buf bytes.Buffer
+		gz := gzip.NewWriter(&buf)
+		var zeros [32 << 10]byte
+		for left := maxDecompressedSize + extra; left > 0; left -= len(zeros) {
+			if _, err := gz.Write(zeros[:min(left, len(zeros))]); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := gz.Close(); err != nil {
+			t.Fatal(err)
+		}
+		got, err := Inspect(&buf)
+		if extra == 0 && (err != nil || got.Format != "tar.gz") {
+			t.Fatalf("Inspect at limit = %+v, %v; want tar.gz", got, err)
+		}
+		if extra == 1 && (err == nil || !strings.Contains(err.Error(), "exceeds")) {
+			t.Fatalf("Inspect over limit = %+v, %v; want size limit error", got, err)
+		}
+	}
+}
+
+type tarEntry struct {
+	header tar.Header
+	body   string
+}
+
+func tarBytes(t *testing.T, entries ...tarEntry) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	tw := tar.NewWriter(&buf)
+	for _, entry := range entries {
+		entry.header.Size = int64(len(entry.body))
+		if err := tw.WriteHeader(&entry.header); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := tw.Write([]byte(entry.body)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := tw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return buf.Bytes()
+}
+
+func gzipBytes(t *testing.T, payload []byte) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	gz := gzip.NewWriter(&buf)
+	if _, err := gz.Write(payload); err != nil {
+		t.Fatal(err)
+	}
+	if err := gz.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return buf.Bytes()
+}
