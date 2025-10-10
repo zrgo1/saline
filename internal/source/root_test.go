@@ -1,0 +1,30 @@
+package source
+
+import "testing"
+
+func TestRootCandidate(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		source string
+		want   bool
+	}{
+		{"article", "\\documentclass{article}\\begin{document}", true},
+		{"options and comments", "\\documentclass % class options\r\n [10pt,\n twocolumn] {article}\n\\begin % body\n{document}", true},
+		{"escaped percent", "\\documentclass{book}\\% \\begin{document}", true},
+		{"comment after line break", "\\documentclass{book}\\\\% \\begin{document}", false},
+		{"class commented out", "% \\documentclass{book}\n\\begin{document}", false},
+		{"body commented out", "\\documentclass{book}\n% \\begin{document}", false},
+		{"escaped command", "\\\\documentclass{book}\\begin{document}", false},
+		{"wrong order", "\\begin{document}\\documentclass{book}", false},
+		{"different command", "\\documentclassName{book}\\begin{document}", false},
+		{"different environment", "\\documentclass{book}\\begin{documentary}", false},
+		{"empty class", "\\documentclass{}\\begin{document}", false},
+		{"fragment", "\\section{Introduction}", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := isRootCandidate([]byte(tc.source)); got != tc.want {
+				t.Errorf("isRootCandidate(%q) = %v, want %v", tc.source, got, tc.want)
+			}
+		})
+	}
+}
