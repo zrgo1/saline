@@ -11,9 +11,9 @@ import (
 )
 
 func TestInspectGzipText(t *testing.T) {
-	text := []byte("% café\n\\begin{document}\n")
+	text := []byte("% café\n\\documentclass{article}\n\\begin{document}\n")
 	got, err := Inspect(bytes.NewReader(gzipBytes(t, text)))
-	want := Result{Format: "gzip", Files: []File{{Path: "main.tex", Size: int64(len(text))}}}
+	want := Result{Format: "gzip", Files: []File{{Path: "main.tex", Size: int64(len(text))}}, RootCandidates: []string{"main.tex"}}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("Inspect = %+v, %v; want %+v", got, err, want)
 	}
@@ -31,7 +31,7 @@ func TestInspectTarListsSortedRegularTexFiles(t *testing.T) {
 	)
 	payload = append(payload, make([]byte, 8192)...)
 	got, err := Inspect(bytes.NewReader(gzipBytes(t, payload)))
-	want := Result{Format: "tar.gz", Files: []File{{Path: "parts/a.tex", Size: 0}, {Path: "z.tex", Size: 3}}}
+	want := Result{Format: "tar.gz", Files: []File{{Path: "parts/a.tex", Size: 0}, {Path: "z.tex", Size: 3}}, RootCandidates: []string{}}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("Inspect = %+v, %v; want %+v", got, err, want)
 	}
@@ -39,9 +39,46 @@ func TestInspectTarListsSortedRegularTexFiles(t *testing.T) {
 
 func TestInspectTarWithoutCandidates(t *testing.T) {
 	got, err := Inspect(bytes.NewReader(gzipBytes(t, tarBytes(t))))
-	want := Result{Format: "tar.gz", Files: []File{}}
+	want := Result{Format: "tar.gz", Files: []File{}, RootCandidates: []string{}}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("Inspect = %+v, %v; want %+v", got, err, want)
+	}
+}
+
+func TestInspectRootCandidates(t *testing.T) {
+	const root = `\documentclass{article}\begin{document}`
+	entries := []tarEntry{
+		{tar.Header{Name: "main.tex"}, `% ` + root},
+		{tar.Header{Name: "template.txt"}, root},
+		{tar.Header{Name: "src/paper.tex"}, root},
+		{tar.Header{Name: "appendix.tex"}, root},
+	}
+	for _, tc := range []struct {
+		name  string
+		count int
+		want  []string
+	}{
+		{"none", 2, []string{}},
+		{"one", 3, []string{"src/paper.tex"}},
+		{"ambiguous", 4, []string{"appendix.tex", "src/paper.tex"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			payload := tarBytes(t, entries[:tc.count]...)
+			got, err := Inspect(bytes.NewReader(gzipBytes(t, payload)))
+			if err != nil || !reflect.DeepEqual(got.RootCandidates, tc.want) {
+				t.Fatalf("roots = %v, %v; want %v", got.RootCandidates, err, tc.want)
+			}
+		})
+	}
+}
+
+func TestInspectBoundsRootScan(t *testing.T) {
+	late := strings.Repeat(" ", rootScanLimit) + `\documentclass{article}\begin{document}`
+	for _, payload := range [][]byte{[]byte(late), tarBytes(t, tarEntry{tar.Header{Name: "late.tex"}, late})} {
+		got, err := Inspect(bytes.NewReader(gzipBytes(t, payload)))
+		if err != nil || len(got.RootCandidates) != 0 || len(got.Files) != 1 || got.Files[0].Size != int64(len(late)) {
+			t.Fatalf("expected full size but no candidate, got %+v, %v", got, err)
+		}
 	}
 }
 

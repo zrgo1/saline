@@ -21,11 +21,12 @@ type File struct {
 }
 
 type Result struct {
-	Format string `json:"format"`
-	Files  []File `json:"files"`
+	Format         string   `json:"format"`
+	Files          []File   `json:"files"`
+	RootCandidates []string `json:"root_candidates"`
 }
 
-// Inspect lists TeX candidates in a gzip-compressed tar archive or text file.
+// Inspect lists TeX files and likely document roots in a gzip-compressed source.
 func Inspect(input io.Reader) (Result, error) {
 	gz, err := gzip.NewReader(input)
 	if err != nil {
@@ -54,6 +55,7 @@ func inspectGzip(r *bufio.Reader) (Result, error) {
 	}
 
 	var size int64
+	var preamble []byte
 	for {
 		ch, n, err := r.ReadRune()
 		if err == io.EOF {
@@ -66,11 +68,18 @@ func inspectGzip(r *bufio.Reader) (Result, error) {
 			return Result{}, fmt.Errorf("source is not a tar archive or UTF-8 text")
 		}
 		size += int64(n)
+		if size <= rootScanLimit {
+			preamble = utf8.AppendRune(preamble, ch)
+		}
 	}
 	if size == 0 {
 		return Result{}, fmt.Errorf("empty gzip source")
 	}
-	return Result{Format: "gzip", Files: []File{{Path: "main.tex", Size: size}}}, nil
+	roots := []string{}
+	if isRootCandidate(preamble) {
+		roots = append(roots, "main.tex")
+	}
+	return Result{Format: "gzip", Files: []File{{Path: "main.tex", Size: size}}, RootCandidates: roots}, nil
 }
 
 // archiveReader makes physical EOF an error during tar parsing, so tar's EOF
@@ -88,6 +97,7 @@ func (r archiveReader) Read(p []byte) (int, error) {
 func inspectTar(r *bufio.Reader) (Result, error) {
 	tr := tar.NewReader(archiveReader{r})
 	files := []File{}
+	roots := []string{}
 	for {
 		hdr, err := tr.Next()
 		if err == io.EOF {
@@ -98,6 +108,13 @@ func inspectTar(r *bufio.Reader) (Result, error) {
 			return Result{}, fmt.Errorf("read tar: %w", err)
 		}
 		if hdr.Typeflag == tar.TypeReg && path.Ext(hdr.Name) == ".tex" {
+			preamble, err := io.ReadAll(io.LimitReader(tr, rootScanLimit))
+			if err != nil {
+				return Result{}, fmt.Errorf("read tar entry %q: %w", hdr.Name, err)
+			}
+			if isRootCandidate(preamble) {
+				roots = append(roots, hdr.Name)
+			}
 			files = append(files, File{Path: hdr.Name, Size: hdr.Size})
 		}
 	}
@@ -117,5 +134,6 @@ func inspectTar(r *bufio.Reader) (Result, error) {
 		}
 	}
 	sort.SliceStable(files, func(i, j int) bool { return files[i].Path < files[j].Path })
-	return Result{Format: "tar.gz", Files: files}, nil
+	sort.Strings(roots)
+	return Result{Format: "tar.gz", Files: files, RootCandidates: roots}, nil
 }
