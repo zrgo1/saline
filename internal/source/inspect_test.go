@@ -13,7 +13,7 @@ import (
 func TestInspectGzipText(t *testing.T) {
 	text := []byte("% café\n\\documentclass{article}\n\\begin{document}\n")
 	got, err := Inspect(bytes.NewReader(gzipBytes(t, text)))
-	want := Result{Format: "gzip", Files: []File{{Path: "main.tex", Size: int64(len(text))}}, RootCandidates: []string{"main.tex"}}
+	want := Result{Format: "gzip", Files: []File{{Path: "main.tex", Size: int64(len(text))}}, DeclaredRoots: []string{}, RootCandidates: []string{"main.tex"}}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("Inspect = %+v, %v; want %+v", got, err, want)
 	}
@@ -31,7 +31,7 @@ func TestInspectTarListsSortedRegularTexFiles(t *testing.T) {
 	)
 	payload = append(payload, make([]byte, 8192)...)
 	got, err := Inspect(bytes.NewReader(gzipBytes(t, payload)))
-	want := Result{Format: "tar.gz", Files: []File{{Path: "parts/a.tex", Size: 0}, {Path: "z.tex", Size: 3}}, RootCandidates: []string{}}
+	want := Result{Format: "tar.gz", Files: []File{{Path: "parts/a.tex", Size: 0}, {Path: "z.tex", Size: 3}}, DeclaredRoots: []string{}, RootCandidates: []string{}}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("Inspect = %+v, %v; want %+v", got, err, want)
 	}
@@ -39,7 +39,7 @@ func TestInspectTarListsSortedRegularTexFiles(t *testing.T) {
 
 func TestInspectTarWithoutCandidates(t *testing.T) {
 	got, err := Inspect(bytes.NewReader(gzipBytes(t, tarBytes(t))))
-	want := Result{Format: "tar.gz", Files: []File{}, RootCandidates: []string{}}
+	want := Result{Format: "tar.gz", Files: []File{}, DeclaredRoots: []string{}, RootCandidates: []string{}}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("Inspect = %+v, %v; want %+v", got, err, want)
 	}
@@ -67,6 +67,32 @@ func TestInspectRootCandidates(t *testing.T) {
 			got, err := Inspect(bytes.NewReader(gzipBytes(t, payload)))
 			if err != nil || !reflect.DeepEqual(got.RootCandidates, tc.want) {
 				t.Fatalf("roots = %v, %v; want %v", got.RootCandidates, err, tc.want)
+			}
+		})
+	}
+}
+
+func TestInspectDeclaredRoots(t *testing.T) {
+	const readme = `{"sources": [
+		{"filename": "z.tex", "usage": "toplevel"},
+		{"filename": "refs.bib", "usage": "ignore"},
+		{"filename": "a.tex", "usage": "toplevel"},
+		{"filename": "fig.eps", "orientation": "landscape"}
+	]}`
+	for _, tc := range []struct {
+		name  string
+		entry tarEntry
+		want  []string
+	}{
+		{"declared order", tarEntry{tar.Header{Name: "00README.json"}, readme}, []string{"z.tex", "a.tex"}},
+		{"dot prefix", tarEntry{tar.Header{Name: "./00README.json"}, readme}, []string{"z.tex", "a.tex"}},
+		{"subdirectory", tarEntry{tar.Header{Name: "old/00README.json"}, readme}, []string{}},
+		{"malformed", tarEntry{tar.Header{Name: "00README.json"}, readme[:40]}, []string{}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := Inspect(bytes.NewReader(gzipBytes(t, tarBytes(t, tc.entry))))
+			if err != nil || !reflect.DeepEqual(got.DeclaredRoots, tc.want) {
+				t.Fatalf("declared = %v, %v; want %v", got.DeclaredRoots, err, tc.want)
 			}
 		})
 	}

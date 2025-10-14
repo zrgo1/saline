@@ -21,8 +21,11 @@ type File struct {
 }
 
 type Result struct {
-	Format         string   `json:"format"`
-	Files          []File   `json:"files"`
+	Format string `json:"format"`
+	Files  []File `json:"files"`
+	// DeclaredRoots comes from arXiv's 00README.json, RootCandidates from the
+	// source text. The two can disagree.
+	DeclaredRoots  []string `json:"declared_roots"`
 	RootCandidates []string `json:"root_candidates"`
 }
 
@@ -79,7 +82,7 @@ func inspectGzip(r *bufio.Reader) (Result, error) {
 	if isRootCandidate(preamble) {
 		roots = append(roots, "main.tex")
 	}
-	return Result{Format: "gzip", Files: []File{{Path: "main.tex", Size: size}}, RootCandidates: roots}, nil
+	return Result{Format: "gzip", Files: []File{{Path: "main.tex", Size: size}}, DeclaredRoots: []string{}, RootCandidates: roots}, nil
 }
 
 // archiveReader makes physical EOF an error during tar parsing, so tar's EOF
@@ -98,6 +101,7 @@ func inspectTar(r *bufio.Reader) (Result, error) {
 	tr := tar.NewReader(archiveReader{r})
 	files := []File{}
 	roots := []string{}
+	declared := []string{}
 	for {
 		hdr, err := tr.Next()
 		if err == io.EOF {
@@ -106,6 +110,13 @@ func inspectTar(r *bufio.Reader) (Result, error) {
 		// Names are reported verbatim, never used as filesystem paths.
 		if err != nil && err != tar.ErrInsecurePath {
 			return Result{}, fmt.Errorf("read tar: %w", err)
+		}
+		if hdr.Typeflag == tar.TypeReg && path.Clean(hdr.Name) == readmeName {
+			data, err := io.ReadAll(io.LimitReader(tr, readmeLimit))
+			if err != nil {
+				return Result{}, fmt.Errorf("read tar entry %q: %w", hdr.Name, err)
+			}
+			declared = declaredRoots(data)
 		}
 		if hdr.Typeflag == tar.TypeReg && path.Ext(hdr.Name) == ".tex" {
 			preamble, err := io.ReadAll(io.LimitReader(tr, rootScanLimit))
@@ -135,5 +146,5 @@ func inspectTar(r *bufio.Reader) (Result, error) {
 	}
 	sort.SliceStable(files, func(i, j int) bool { return files[i].Path < files[j].Path })
 	sort.Strings(roots)
-	return Result{Format: "tar.gz", Files: files, RootCandidates: roots}, nil
+	return Result{Format: "tar.gz", Files: files, DeclaredRoots: declared, RootCandidates: roots}, nil
 }
