@@ -1,0 +1,77 @@
+[
+  {
+    "id": "2610.41519",
+    "version": 1,
+    "title": "Steiner Tree Parameterized by Multiway Cut: Single-Exponential Time and Polynomial Space",
+    "authors": [
+      "Van de Voorde, Lukas",
+      "Verbeken, Brecht",
+      "Ginis, Vincent"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.41519v1",
+    "source_url": "https://export.arxiv.org/src/2610.41519v1",
+    "size": 41163,
+    "sha256": "381c1384821486a0949364bce61fece9a789240480b480b44faf52d5be8d0d85"
+  },
+  {
+    "id": "2610.09157",
+    "version": 2,
+    "title": "Massively Parallel Algorithms for Huffman Coding",
+    "authors": [
+      "Seddighin, Masoud",
+      "Seddighin, Saeed"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.09157v2",
+    "source_url": "https://export.arxiv.org/src/2610.09157v2",
+    "size": 77562,
+    "sha256": "2bf4c7ff07b495b55194067b5a64f4c843a1116155ceb2b0cc6260914b55bb07"
+  },
+  {
+    "id": "2610.24655",
+    "version": 2,
+    "title": "Tight weighted paging with delay via mirror descent",
+    "authors": [
+      "Born, Julian",
+      "Disser, Yann",
+      "Thelen, Linda"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.24655v2",
+    "source_url": "https://export.arxiv.org/src/2610.24655v2",
+    "size": 46098,
+    "sha256": "20515b04c410e0c4c4681e2e3d2046d396842826b96f96611e5ae1580388a684"
+  },
+  {
+    "id": "2512.04601",
+    "version": 3,
+    "title": "Natural Language Actor-Critic: Scalable Off-Policy Learning in Language Space",
+    "authors": [
+      "Hong, Joey",
+      "Liu, Kang",
+      "Ling, Zhan",
+      "Chen, Jiecao",
+      "Levine, Sergey"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2512.04601v3",
+    "source_url": "https://export.arxiv.org/src/2512.04601v3",
+    "size": 1252708,
+    "sha256": "5362406c65d437d082ec3b076e7c42af4223250bfa317762c855b6d551172579"
+  },
+  {
+    "id": "2602.12444",
+    "version": 3,
+    "title": "Safe Reinforcement Learning via Recovery-based Shielding with Gaussian Process Dynamics Models",
+    "authors": [
+      "Goodall, Alexander W.",
+      "Belardinelli, Francesco"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2602.12444v3",
+    "source_url": "https://export.arxiv.org/src/2602.12444v3",
+    "size": 556162,
+    "sha256": "e7ceaf3cf3ecfd2a5bf56a775ce60cb6898dc8940b9fb5545d339770edfe3b5a"
+  }
+]
