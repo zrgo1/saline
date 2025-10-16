@@ -2,10 +2,7 @@ package source
 
 import "encoding/json"
 
-const (
-	readmeName  = "00README.json"
-	readmeLimit = 1 << 20
-)
+const readmeName = "00README.json"
 
 // declaredRoots returns the files that arXiv's 00README.json marks as top
 // level, in order. The file is a hint, so malformed content yields no roots

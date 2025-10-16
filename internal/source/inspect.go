@@ -29,60 +29,77 @@ type Result struct {
 	RootCandidates []string `json:"root_candidates"`
 }
 
+// Bundle is a source held in memory. Contents has every regular file, keyed by
+// its cleaned archive path. As in tar, the last of any duplicates wins.
+type Bundle struct {
+	Result
+	Contents map[string]string
+}
+
 // Inspect lists TeX files and likely document roots in a gzip-compressed source.
 func Inspect(input io.Reader) (Result, error) {
+	bundle, err := Load(input)
+	return bundle.Result, err
+}
+
+// Load reads a gzip-compressed source without writing anything to disk.
+func Load(input io.Reader) (Bundle, error) {
 	gz, err := gzip.NewReader(input)
 	if err != nil {
-		return Result{}, fmt.Errorf("open gzip: %w", err)
+		return Bundle{}, fmt.Errorf("open gzip: %w", err)
 	}
 	defer gz.Close()
 
 	limit := &io.LimitedReader{R: gz, N: maxDecompressedSize + 1}
-	result, err := inspectGzip(bufio.NewReader(limit))
+	bundle, err := loadGzip(bufio.NewReader(limit))
 	if limit.N == 0 {
-		return Result{}, fmt.Errorf("source exceeds %d decompressed bytes", maxDecompressedSize)
+		return Bundle{}, fmt.Errorf("source exceeds %d decompressed bytes", maxDecompressedSize)
 	}
-	return result, err
+	return bundle, err
 }
 
-func inspectGzip(r *bufio.Reader) (Result, error) {
+func loadGzip(r *bufio.Reader) (Bundle, error) {
 	const blockSize = 512
 	prefix, err := r.Peek(blockSize)
 	if err != nil && err != io.EOF {
-		return Result{}, fmt.Errorf("read gzip: %w", err)
+		return Bundle{}, fmt.Errorf("read gzip: %w", err)
 	}
 	// Standard tar headers have NUL bytes in the first block. The tar reader
 	// still has to validate the archive before we report it as tar.gz.
 	if bytes.IndexByte(prefix, 0) >= 0 {
-		return inspectTar(r)
+		return loadTar(r)
 	}
 
-	var size int64
-	var preamble []byte
+	var text []byte
 	for {
 		ch, n, err := r.ReadRune()
 		if err == io.EOF {
 			break
 		}
 		if err != nil {
-			return Result{}, fmt.Errorf("read gzip: %w", err)
+			return Bundle{}, fmt.Errorf("read gzip: %w", err)
 		}
 		if ch == utf8.RuneError && n == 1 || !(unicode.IsPrint(ch) || ch == '\t' || ch == '\r' || ch == '\n' || ch == '\f') {
-			return Result{}, fmt.Errorf("source is not a tar archive or UTF-8 text")
+			return Bundle{}, fmt.Errorf("source is not a tar archive or UTF-8 text")
 		}
-		size += int64(n)
-		if size <= rootScanLimit {
-			preamble = utf8.AppendRune(preamble, ch)
-		}
+		text = utf8.AppendRune(text, ch)
 	}
-	if size == 0 {
-		return Result{}, fmt.Errorf("empty gzip source")
+	if len(text) == 0 {
+		return Bundle{}, fmt.Errorf("empty gzip source")
 	}
 	roots := []string{}
-	if isRootCandidate(preamble) {
+	if isRootCandidate(text[:min(len(text), rootScanLimit)]) {
 		roots = append(roots, "main.tex")
 	}
-	return Result{Format: "gzip", Files: []File{{Path: "main.tex", Size: size}}, DeclaredRoots: []string{}, RootCandidates: roots}, nil
+	return Bundle{
+		Result: Result{
+			Format:         "gzip",
+			Files:          []File{{Path: "main.tex", Size: int64(len(text))}},
+			DeclaredRoots:  []string{},
+			RootCandidates: roots,
+		},
+		Contents: map[string]string{"main.tex": string(text)},
+	}, nil
 }
 
 // archiveReader makes physical EOF an error during tar parsing, so tar's EOF
@@ -97,11 +114,12 @@ func (r archiveReader) Read(p []byte) (int, error) {
 	return n, err
 }
 
-func inspectTar(r *bufio.Reader) (Result, error) {
+func loadTar(r *bufio.Reader) (Bundle, error) {
 	tr := tar.NewReader(archiveReader{r})
 	files := []File{}
 	roots := []string{}
 	declared := []string{}
+	contents := map[string]string{}
 	for {
 		hdr, err := tr.Next()
 		if err == io.EOF {
@@ -109,21 +127,22 @@ func inspectTar(r *bufio.Reader) (Result, error) {
 		}
 		// Names are reported verbatim, never used as filesystem paths.
 		if err != nil && err != tar.ErrInsecurePath {
-			return Result{}, fmt.Errorf("read tar: %w", err)
+			return Bundle{}, fmt.Errorf("read tar: %w", err)
 		}
-		if hdr.Typeflag == tar.TypeReg && path.Clean(hdr.Name) == readmeName {
-			data, err := io.ReadAll(io.LimitReader(tr, readmeLimit))
-			if err != nil {
-				return Result{}, fmt.Errorf("read tar entry %q: %w", hdr.Name, err)
-			}
+		if hdr.Typeflag != tar.TypeReg {
+			continue
+		}
+		data, err := io.ReadAll(tr)
+		if err != nil {
+			return Bundle{}, fmt.Errorf("read tar entry %q: %w", hdr.Name, err)
+		}
+		name := path.Clean(hdr.Name)
+		contents[name] = string(data)
+		if name == readmeName {
 			declared = declaredRoots(data)
 		}
-		if hdr.Typeflag == tar.TypeReg && path.Ext(hdr.Name) == ".tex" {
-			preamble, err := io.ReadAll(io.LimitReader(tr, rootScanLimit))
-			if err != nil {
-				return Result{}, fmt.Errorf("read tar entry %q: %w", hdr.Name, err)
-			}
-			if isRootCandidate(preamble) {
+		if path.Ext(hdr.Name) == ".tex" {
+			if isRootCandidate(data[:min(len(data), rootScanLimit)]) {
 				roots = append(roots, hdr.Name)
 			}
 			files = append(files, File{Path: hdr.Name, Size: hdr.Size})
@@ -135,10 +154,10 @@ func inspectTar(r *bufio.Reader) (Result, error) {
 	for {
 		n, err := r.Read(padding[:])
 		if err != nil && err != io.EOF {
-			return Result{}, fmt.Errorf("read gzip: %w", err)
+			return Bundle{}, fmt.Errorf("read gzip: %w", err)
 		}
 		if bytes.Count(padding[:n], []byte{0}) != n {
-			return Result{}, fmt.Errorf("nonzero data after tar end")
+			return Bundle{}, fmt.Errorf("nonzero data after tar end")
 		}
 		if err == io.EOF {
 			break
@@ -146,5 +165,8 @@ func inspectTar(r *bufio.Reader) (Result, error) {
 	}
 	sort.SliceStable(files, func(i, j int) bool { return files[i].Path < files[j].Path })
 	sort.Strings(roots)
-	return Result{Format: "tar.gz", Files: files, DeclaredRoots: declared, RootCandidates: roots}, nil
+	return Bundle{
+		Result:   Result{Format: "tar.gz", Files: files, DeclaredRoots: declared, RootCandidates: roots},
+		Contents: contents,
+	}, nil
 }

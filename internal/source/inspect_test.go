@@ -108,6 +108,26 @@ func TestInspectBoundsRootScan(t *testing.T) {
 	}
 }
 
+func TestLoadContents(t *testing.T) {
+	payload := tarBytes(t,
+		tarEntry{tar.Header{Name: "./main.tex"}, "old"},
+		tarEntry{tar.Header{Name: "figs/plot.tikz"}, "plot"},
+		tarEntry{tar.Header{Name: "link.tex", Typeflag: tar.TypeSymlink, Linkname: "main.tex"}, ""},
+		tarEntry{tar.Header{Name: "main.tex"}, "new"},
+	)
+	got, err := Load(bytes.NewReader(gzipBytes(t, payload)))
+	want := map[string]string{"main.tex": "new", "figs/plot.tikz": "plot"}
+	if err != nil || !reflect.DeepEqual(got.Contents, want) {
+		t.Fatalf("contents = %v, %v; want %v", got.Contents, err, want)
+	}
+
+	got, err = Load(bytes.NewReader(gzipBytes(t, []byte("café"))))
+	want = map[string]string{"main.tex": "café"}
+	if err != nil || !reflect.DeepEqual(got.Contents, want) {
+		t.Fatalf("contents = %v, %v; want %v", got.Contents, err, want)
+	}
+}
+
 func TestInspectRejectsInvalidSources(t *testing.T) {
 	archive := tarBytes(t, tarEntry{tar.Header{Name: "paper.tex"}, "body"})
 	invalidHeader := bytes.Clone(archive)
