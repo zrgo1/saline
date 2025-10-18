@@ -1,6 +1,7 @@
 package source
 
 import (
+	"fmt"
 	"regexp"
 
 	"saline/internal/latex"
@@ -32,4 +33,20 @@ func isRootCandidate(prefix []byte) bool {
 	}
 	class := documentClass.FindIndex(text)
 	return class != nil && beginDocument.Match(text[class[1]:])
+}
+
+// Root returns the only root document, preferring declared roots. It returns
+// an error if there is none or more than one.
+func (r Result) Root() (string, error) {
+	roots := r.DeclaredRoots
+	if len(roots) == 0 {
+		roots = r.RootCandidates
+	}
+	switch len(roots) {
+	case 0:
+		return "", fmt.Errorf("no root document found")
+	case 1:
+		return roots[0], nil
+	}
+	return "", fmt.Errorf("more than one root document: %q", roots)
 }

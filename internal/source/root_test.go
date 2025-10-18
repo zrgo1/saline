@@ -31,3 +31,21 @@ func TestRootCandidate(t *testing.T) {
 		})
 	}
 }
+
+func TestResultRoot(t *testing.T) {
+	for _, tc := range []struct {
+		declared, candidates []string
+		want                 string
+	}{
+		{[]string{"a.tex"}, []string{"b.tex", "c.tex"}, "a.tex"},
+		{nil, []string{"b.tex"}, "b.tex"},
+		{nil, []string{"b.tex", "c.tex"}, ""},
+		{[]string{"a.tex", "b.tex"}, []string{"a.tex"}, ""},
+		{nil, nil, ""},
+	} {
+		got, err := Result{DeclaredRoots: tc.declared, RootCandidates: tc.candidates}.Root()
+		if got != tc.want || (err == nil) != (tc.want != "") {
+			t.Errorf("declared %q, candidates %q: got %q, %v", tc.declared, tc.candidates, got, err)
+		}
+	}
+}

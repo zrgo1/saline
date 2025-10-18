@@ -1,7 +1,12 @@
 # Saline
 
-Saline aims to make the contents of research papers searchable. The `inspect`
-command lists TeX files and likely root documents in local arXiv source bundles.
+Saline aims to make the contents of research papers searchable. So far it reads
+local arXiv source bundles. Nothing is downloaded, extracted to disk, or
+executed.
+
+## Inspect a bundle
+
+`inspect` lists the TeX files and likely root documents.
 
 ```sh
 go run ./cmd/saline inspect paper.tar.gz
@@ -39,5 +44,25 @@ match. Multiple matches are listed in path order without choosing a winner.
 
 Only gzip-compressed inputs are supported, with a 64 MiB decompressed limit.
 Standalone sources must be nonempty UTF-8 text containing only printable
-characters, tabs, line breaks, or form feeds. Nothing is downloaded, extracted
-to disk, or executed.
+characters, tabs, line breaks, or form feeds.
+
+## Flatten a paper
+
+`flatten` prints the paper as one LaTeX text in reading order, with each `\input`
+and `\include` replaced by the file it names.
+
+```sh
+go run ./cmd/saline flatten paper.tar.gz > paper.tex
+```
+
+If the bundle has more than one root, name one after the file. Paths start at
+the top of the bundle, as on arXiv. Includes that cannot be followed stay in the
+text and are reported on standard error, for example:
+
+```
+main.tex:12:1: \input: "sections/gone" is not in the bundle
+```
+
+Text after `\end{document}` is dropped. Commands in macro definitions and
+verbatim text are left alone. Conditionals such as `\iffalse`, `\includeonly`,
+local packages, and `\import` or `\subfile` are not followed.
