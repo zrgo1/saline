@@ -151,14 +151,8 @@ func (r *ArgReader) skipSpace() int {
 	return i
 }
 
+// errorAt computes the line and column only on failure.
 func (r *ArgReader) errorAt(offset int, msg string) *SyntaxError {
-	// Computed only on failure, using the same line breaks as Tokenize.
-	line, lineStart := 1, 0
-	for i := 0; i < offset; i++ {
-		if c := r.src[i]; c == '\n' || c == '\r' && !strings.HasPrefix(r.src[i:], "\r\n") {
-			line++
-			lineStart = i + 1
-		}
-	}
-	return &SyntaxError{Offset: offset, Line: line, Column: offset - lineStart + 1, Msg: msg}
+	line, column := lineColumn(r.src, offset)
+	return &SyntaxError{Offset: offset, Line: line, Column: column, Msg: msg}
 }

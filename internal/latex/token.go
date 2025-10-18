@@ -96,3 +96,16 @@ func scan(s string) (Kind, int) {
 func letter(b byte) bool {
 	return 'a' <= b && b <= 'z' || 'A' <= b && b <= 'Z'
 }
+
+// lineColumn returns the one-based line and byte column of offset, using the
+// same line breaks as Tokenize.
+func lineColumn(src string, offset int) (line, column int) {
+	line, lineStart := 1, 0
+	for i := 0; i < offset; i++ {
+		if c := src[i]; c == '\n' || c == '\r' && !strings.HasPrefix(src[i:], "\r\n") {
+			line++
+			lineStart = i + 1
+		}
+	}
+	return line, offset - lineStart + 1
+}
