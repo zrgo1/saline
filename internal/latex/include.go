@@ -101,37 +101,30 @@ func (f *flattener) file(name string) error {
 	defer delete(f.active, name)
 
 	start, limit := 0, len(src)
-	for i := 0; i < limit; {
-		at := i
-		kind, n := scan(src[i:])
-		i += n
-		if kind != ControlWord {
-			continue
+	for cmd := range Commands(src) {
+		if cmd.Offset >= limit {
+			break
 		}
-		switch command := src[at:i]; command {
-		case `\begin`:
-			i = skipVerbatim(src, i)
-		case `\verb`:
-			i = skipVerb(src, i)
+		switch cmd.Name {
 		case `\end`:
-			r := NewArgReader(src, i)
+			r := NewArgReader(src, cmd.End)
 			if arg, err := r.Required(); err == nil && arg.Body == "document" {
 				f.done = true
 				limit = r.Offset()
 			}
 		case `\endinput`:
-			if end := strings.IndexAny(src[i:limit], "\r\n"); end >= 0 {
-				limit = i + end
+			if end := strings.IndexAny(src[cmd.End:limit], "\r\n"); end >= 0 {
+				limit = cmd.End + end
 			}
 		case `\subfile`, `\import`, `\subimport`, `\InputIfFileExists`:
-			f.problem(name, at, command+" is not supported")
+			f.problem(name, cmd.Offset, cmd.Name+" is not supported")
 		case `\input`, `\include`:
-			if strings.HasPrefix(src[i:], "@") {
+			if strings.HasPrefix(src[cmd.End:], "@") {
 				continue // An internal name such as \input@path.
 			}
-			target, end, err := f.target(src, i)
+			target, end, err := f.target(src, cmd.End)
 			if err != nil {
-				f.problem(name, at, command+": "+err.Error())
+				f.problem(name, cmd.Offset, cmd.Name+": "+err.Error())
 				continue
 			}
 			if f.doc.files[target] == "" {
@@ -140,23 +133,21 @@ func (f *flattener) file(name string) error {
 			if f.includes++; f.includes > maxIncludes {
 				return fmt.Errorf("more than %d includes", maxIncludes)
 			}
-			if err := f.copy(name, start, at); err != nil {
+			if err := f.copy(name, start, cmd.Offset); err != nil {
 				return err
 			}
-			if command == `\include` {
+			if cmd.Name == `\include` {
 				f.text = append(f.text, "\n\n"...) // It starts a new page.
 			}
 			if err := f.file(target); err != nil || f.done {
 				return err
 			}
-			if command == `\include` {
+			if cmd.Name == `\include` {
 				f.text = append(f.text, "\n\n"...)
 			} else {
 				f.join(src[end:limit])
 			}
-			start, i = end, end
-		default:
-			i = skipDefinition(src, i, command)
+			start = end
 		}
 	}
 	return f.copy(name, start, max(start, limit))
@@ -246,103 +237,4 @@ func (f *flattener) target(src string, i int) (string, int, error) {
 		}
 	}
 	return "", 0, fmt.Errorf("%q is not in the bundle", name)
-}
-
-// skipVerbatim returns the offset after a verbatim environment whose \begin
-// ends at i, or i for any other environment.
-func skipVerbatim(src string, i int) int {
-	r := NewArgReader(src, i)
-	arg, err := r.Required()
-	if err != nil {
-		return i
-	}
-	switch arg.Body {
-	case "verbatim", "verbatim*", "Verbatim", "lstlisting", "minted", "comment", "filecontents", "filecontents*":
-		end := `\end{` + arg.Body + `}`
-		if n := strings.Index(src[r.Offset():], end); n >= 0 {
-			return r.Offset() + n + len(end)
-		}
-	}
-	return i
-}
-
-// skipVerb returns the offset after inline verbatim text, as in \verb|x|.
-func skipVerb(src string, i int) int {
-	rest := strings.TrimPrefix(src[i:], "*")
-	if rest == "" {
-		return i
-	}
-	line := rest[1:]
-	if end := strings.IndexAny(line, "\r\n"); end >= 0 {
-		line = line[:end]
-	}
-	if end := strings.IndexByte(line, rest[0]); end >= 0 {
-		return len(src) - len(rest) + 1 + end + 1
-	}
-	return i
-}
-
-// skipDefinition returns the offset after a macro definition, so that commands
-// it names or contains are not taken as uses. It returns i for other commands
-// and for definitions it cannot read.
-func skipDefinition(src string, i int, command string) int {
-	var spec string // r is a required argument and o an optional one.
-	switch command {
-	case `\newcommand`, `\renewcommand`, `\providecommand`, `\DeclareRobustCommand`:
-		spec = "roor"
-	case `\newenvironment`, `\renewenvironment`:
-		spec = "roorr"
-	case `\NewDocumentCommand`, `\RenewDocumentCommand`, `\ProvideDocumentCommand`, `\DeclareDocumentCommand`:
-		spec = "rrr"
-	case `\def`, `\edef`, `\gdef`, `\xdef`:
-		// Parameter text can hold anything up to the opening brace.
-		for j := i; j < len(src); {
-			kind, n := scan(src[j:])
-			if kind == OpenBrace {
-				r := NewArgReader(src, j)
-				if _, err := r.Required(); err != nil {
-					return i
-				}
-				return r.Offset()
-			}
-			if kind == CloseBrace {
-				return i
-			}
-			j += n
-		}
-		return i
-	case `\let`:
-		r := NewArgReader(src, i)
-		arg, err := r.Required()
-		if err == nil {
-			arg, err = r.Required()
-		}
-		if err == nil && arg.Body == "=" {
-			_, err = r.Required()
-		}
-		if err != nil {
-			return i
-		}
-		return r.Offset()
-	default:
-		return i
-	}
-
-	start := i
-	if strings.HasPrefix(src[i:], "*") {
-		start++
-	}
-	r := NewArgReader(src, start)
-	for _, kind := range spec {
-		var err error
-		if kind == 'o' {
-			_, _, err = r.Optional()
-		} else {
-			_, err = r.Required()
-		}
-		if err != nil {
-			return i
-		}
-	}
-	return r.Offset()
 }
