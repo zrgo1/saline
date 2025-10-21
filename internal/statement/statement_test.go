@@ -1,0 +1,115 @@
+package statement
+
+import (
+	"reflect"
+	"testing"
+
+	"saline/internal/latex"
+)
+
+func extract(t *testing.T, files map[string]string) ([]Statement, []latex.Problem) {
+	t.Helper()
+	doc, err := latex.Flatten(files, "main.tex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return Extract(doc, files)
+}
+
+func TestExtract(t *testing.T) {
+	got, problems := extract(t, map[string]string{
+		"main.tex": `\newtheorem{thm}{Main Theorem}[section]
+\input{body}`,
+		"body.tex": `% \begin{thm}no\end{thm}
+  \begin{thm}[Bound for $[0,1{]}$]
+  \label{thm:a}
+  Let \begin{equation}\label{eq:1} x \end{equation} hold. % \end{thm}
+  \end{thm}
+\begin{proof}\label{no}\end{proof}`,
+	})
+	want := []Statement{{
+		Environment: "thm", Name: "Main Theorem", Labels: []string{"thm:a"},
+		Title: "Bound for $[0,1{]}$", // Braces protect a bracket in the title.
+		Body:  "\\label{thm:a}\n  Let \\begin{equation}\\label{eq:1} x \\end{equation} hold. % \\end{thm}",
+		Path:  "body.tex", Line: 2, Column: 3,
+	}}
+	if len(problems) != 0 || !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v, %v; want %+v", got, problems, want)
+	}
+}
+
+func TestExtractDeclarations(t *testing.T) {
+	for _, tc := range []struct{ name, declaration, env, want string }{
+		{"shared counter", `\newtheorem{x}[theorem]{Fact A}`, "x", "Fact A"},
+		{"starred", `\newtheorem*{x}{Fact B}`, "x", "Fact B"},
+		{"thmtools", `\declaretheorem[style=s, name={A, B}, sibling=y]{x}`, "x", "A, B"},
+		{"thmtools title key", `\declaretheorem[title=T]{x}`, "x", "T"},
+		{"thmtools default", `\declaretheorem{axiomatic}`, "axiomatic", "Axiomatic"},
+		{"thmtools list", `\declaretheorem[numbered=no]{w, x}`, "x", "X"},
+		{"overrides common name", `\newtheorem{claim}{Assertion}`, "claim", "Assertion"},
+		{"common name", ``, "lemma", "Lemma"},
+		{"undeclared", ``, "x", ""},
+		{"malformed", `\newtheorem{x}[ `, "x", ""},
+		{"malformed thmtools", `\declaretheorem[ `, "x", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			use := `\begin{` + tc.env + `}a\end{` + tc.env + `}`
+			got, _ := extract(t, map[string]string{"main.tex": use + tc.declaration})
+			name := ""
+			if len(got) == 1 {
+				name = got[0].Name
+			}
+			if name != tc.want {
+				t.Fatalf("got %+v, want name %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestExtractLocalStyles(t *testing.T) {
+	got, _ := extract(t, map[string]string{
+		"main.tex": `\newtheorem{x}{Paper}\begin{x}a\end{x}\begin{y}b\end{y}`,
+		"my.sty":   `\newtheorem{x}{Style}\newtheorem{y}{Style}`,
+		"note.txt": `\newtheorem{z}{Text}`,
+	})
+	if len(got) != 2 || got[0].Name != "Paper" || got[1].Name != "Style" {
+		t.Fatalf("got %+v", got)
+	}
+}
+
+func TestExtractRestatable(t *testing.T) {
+	got, problems := extract(t, map[string]string{"main.tex": `
+\begin{restatable}[T]{lemma}{mylemma}\label{l}a\end{restatable}
+\begin{restatable*}{lemma}{other}b\end{restatable*}
+\begin{restatable}{lemma}`})
+	if len(got) != 2 || got[0].Name != "Lemma" || got[0].Title != "T" || got[0].Labels[0] != "l" ||
+		got[0].Environment != "lemma" || got[1].Body != "b" || len(problems) != 0 {
+		t.Fatalf("got %+v, %v", got, problems)
+	}
+}
+
+func TestExtractUnbalanced(t *testing.T) {
+	got, problems := extract(t, map[string]string{"main.tex": `\end{lemma}
+\begin{center}
+\begin{theorem}lost
+\end{center}
+\begin{claim}[bad \end{claim}
+\begin{lemma}\begin{theorem}inner\end{theorem} outer\end{lemma}
+\begin{fact}`})
+	var names []string
+	for _, s := range got {
+		names = append(names, s.Name+":"+s.Body)
+	}
+	want := []string{
+		`Claim:[bad`,
+		`Lemma:\begin{theorem}inner\end{theorem} outer`,
+		`Theorem:inner`,
+	}
+	if !reflect.DeepEqual(names, want) {
+		t.Errorf("got %q, want %q", names, want)
+	}
+	if len(problems) != 2 || problems[0].String() != "main.tex:3:1: theorem has no matching end" ||
+		problems[1].String() != "main.tex:7:1: fact has no matching end" {
+		t.Errorf("problems %v", problems)
+	}
+}
