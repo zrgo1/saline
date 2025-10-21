@@ -66,3 +66,36 @@ main.tex:12:1: \input: "sections/gone" is not in the bundle
 Text after `\end{document}` is dropped. Commands in macro definitions and
 verbatim text are left alone. Conditionals such as `\iffalse`, `\includeonly`,
 local packages, and `\import` or `\subfile` are not followed.
+
+## Extract statements
+
+`extract` lists the paper's theorems, lemmas, definitions and similar
+statements in reading order, as JSON.
+
+```sh
+go run ./cmd/saline extract paper.tar.gz
+```
+
+```json
+[
+  {
+    "environment": "lem",
+    "name": "Lemma",
+    "title": "Selection identity",
+    "labels": ["lem:selection"],
+    "body": "\\label{lem:selection}\nFor every $A$, ...",
+    "path": "sections/method.tex",
+    "line": 306,
+    "column": 1
+  }
+]
+```
+
+Environments come from `\newtheorem` and `\declaretheorem`, in the paper or in
+style and class files in the bundle. Common names such as `theorem` and `lemma`
+also work without a declaration. `restatable` environments are supported.
+`labels` leaves out labels that belong to a nested equation or list.
+
+Bodies keep the author's macros. Statements inside custom wrapper environments
+or macros such as `\bthm` are not found, and printed numbers such as
+"Lemma 3.2" are not included yet.
