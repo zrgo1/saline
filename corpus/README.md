@@ -28,3 +28,14 @@ these counts as notes, not benchmark results.
   one environment defined by the authors.
 - **Includes:** two papers split their text with `\input`, one of them with
   nested includes and paths relative to the root file.
+
+## Statement extraction
+
+`saline extract` was compared with arXiv's HTML version of each paper, which
+LaTeXML makes independently. The comparison script is not in the repository
+yet, so this is also a note, not a benchmark result.
+
+- LaTeXML shows 97 theorem-like blocks and Saline finds 95. The other two repeat
+  an earlier theorem through a wrapper environment defined by the authors.
+- For all 95, the environment, printed name, presence of a title and prose words
+  agree. Math was not compared.
