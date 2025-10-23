@@ -17,27 +17,41 @@ type Command struct {
 // are not interpreted, so both branches are included.
 func Commands(src string) iter.Seq[Command] {
 	return func(yield func(Command) bool) {
-		for i := 0; i < len(src); {
-			at := i
-			kind, n := scan(src[i:])
-			i += n
-			if kind != ControlWord {
-				continue
-			}
-			name := src[at:i]
-			if !yield(Command{Name: name, Offset: at, End: i}) {
+		for kind, cmd := range walk(src) {
+			if kind == ControlWord && !yield(cmd) {
 				return
-			}
-			switch name {
-			case `\begin`:
-				i = skipVerbatim(src, i)
-			case `\verb`:
-				i = skipVerb(src, i)
-			default:
-				i = skipDefinition(src, i, name)
 			}
 		}
 	}
+}
+
+// walk yields every token with the omissions described at Commands.
+func walk(src string) iter.Seq2[Kind, Command] {
+	return func(yield func(Kind, Command) bool) {
+		for i := 0; i < len(src); {
+			kind, n := scan(src[i:])
+			cmd := Command{Name: src[i : i+n], Offset: i, End: i + n}
+			if !yield(kind, cmd) {
+				return
+			}
+			i = cmd.End
+			if kind == ControlWord {
+				i = skipOpaque(src, i, cmd.Name)
+			}
+		}
+	}
+}
+
+// skipOpaque returns the offset after any verbatim text or macro definition
+// that the command ending at i introduces, or i if there is none.
+func skipOpaque(src string, i int, command string) int {
+	switch command {
+	case `\begin`:
+		return skipVerbatim(src, i)
+	case `\verb`:
+		return skipVerb(src, i)
+	}
+	return skipDefinition(src, i, command)
 }
 
 // skipVerbatim returns the offset after a verbatim environment whose \begin
@@ -82,6 +96,8 @@ func skipDefinition(src string, i int, command string) int {
 	switch command {
 	case `\newcommand`, `\renewcommand`, `\providecommand`, `\DeclareRobustCommand`:
 		spec = "roor"
+	case `\DeclareMathOperator`:
+		spec = "rr"
 	case `\newenvironment`, `\renewenvironment`:
 		spec = "roorr"
 	case `\NewDocumentCommand`, `\RenewDocumentCommand`, `\ProvideDocumentCommand`, `\DeclareDocumentCommand`:
