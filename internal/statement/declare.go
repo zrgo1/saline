@@ -1,9 +1,7 @@
 package statement
 
 import (
-	"path"
 	"slices"
-	"sort"
 	"strings"
 
 	"saline/internal/latex"
@@ -23,20 +21,12 @@ var common = map[string]string{
 }
 
 // declarations maps theorem environments to their printed names. The paper
-// itself takes priority over style and class files in the bundle.
-func declarations(text string, files map[string]string) map[string]string {
+// itself takes priority over its style and class files.
+func declarations(text string, styles []string) map[string]string {
 	names := map[string]string{}
 	declare(names, text)
-
-	var styles []string
-	for name := range files {
-		if ext := path.Ext(name); ext == ".sty" || ext == ".cls" {
-			styles = append(styles, name)
-		}
-	}
-	sort.Strings(styles)
-	for _, name := range styles {
-		declare(names, files[name])
+	for _, style := range styles {
+		declare(names, style)
 	}
 	for env, name := range common {
 		if _, ok := names[env]; !ok {

@@ -83,7 +83,8 @@ go run ./cmd/saline extract paper.tar.gz
     "name": "Lemma",
     "title": "Selection identity",
     "labels": ["lem:selection"],
-    "body": "\\label{lem:selection}\nFor every $A$, ...",
+    "body": "\\label{lem:selection}\nFor every $A$, $\\OPT(A)$ ...",
+    "text": "\\label{lem:selection}\nFor every $A$, $\\operatorname{OPT}(A)$ ...",
     "path": "sections/method.tex",
     "line": 306,
     "column": 1
@@ -96,6 +97,15 @@ style and class files in the bundle. Common names such as `theorem` and `lemma`
 also work without a declaration. `restatable` environments are supported.
 `labels` leaves out labels that belong to a nested equation or list.
 
-Bodies keep the author's macros. Statements inside custom wrapper environments
-or macros such as `\bthm` are not found, and printed numbers such as
-"Lemma 3.2" are not included yet.
+`body` is what the author wrote. `text` and `title` have the paper's own macros
+expanded and comments removed. Macros come from `\newcommand` and its variants,
+`\DeclareMathOperator`, `\let` and simple `\def`, in the paper or in style files
+in the bundle. A definition applies from where it appears to the end of its
+group. If expansion does not end, `text` is the same as `body` and the problem
+is reported on standard error. Shorthands such as `\bthm` for `\begin{theorem}`
+are recognized.
+
+Macros with delimited parameters, `\NewDocumentCommand` and
+`\DeclarePairedDelimiter` are left as written. Statements inside custom wrapper
+environments are not found, text disabled with `\iffalse` is still listed, and
+printed numbers such as "Lemma 3.2" are not included yet.

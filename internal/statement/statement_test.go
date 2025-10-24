@@ -31,6 +31,7 @@ func TestExtract(t *testing.T) {
 		Environment: "thm", Name: "Main Theorem", Labels: []string{"thm:a"},
 		Title: "Bound for $[0,1{]}$", // Braces protect a bracket in the title.
 		Body:  "\\label{thm:a}\n  Let \\begin{equation}\\label{eq:1} x \\end{equation} hold. % \\end{thm}",
+		Text:  "\\label{thm:a}\n  Let \\begin{equation}\\label{eq:1} x \\end{equation} hold.",
 		Path:  "body.tex", Line: 2, Column: 3,
 	}}
 	if len(problems) != 0 || !reflect.DeepEqual(got, want) {
@@ -110,6 +111,24 @@ func TestExtractUnbalanced(t *testing.T) {
 	}
 	if len(problems) != 2 || problems[0].String() != "main.tex:3:1: theorem has no matching end" ||
 		problems[1].String() != "main.tex:7:1: fact has no matching end" {
+		t.Errorf("problems %v", problems)
+	}
+}
+
+func TestExtractExpandsMacros(t *testing.T) {
+	got, problems := extract(t, map[string]string{
+		"main.tex": `\newcommand{\blem}{\begin{lemma}}\newcommand\elem{\end{lemma}}\newcommand\R{\mathbb R}
+\blem[On $\R$]\label{a}$\R$ is \nice.\elem
+\renewcommand\R{r}\begin{fact}\R\end{fact}
+\newcommand\loop{\loop}\begin{claim}\loop\end{claim}`,
+		"my.sty": `\newcommand\nice{complete}`,
+	})
+	if len(got) != 3 || got[0].Title != `On $\mathbb R$` || got[0].Labels[0] != "a" ||
+		got[0].Body != `\label{a}$\R$ is \nice.` || got[0].Text != `\label{a}$\mathbb R$ is complete.` ||
+		got[1].Text != "r" || got[2].Text != `\loop` {
+		t.Fatalf("got %+v", got)
+	}
+	if len(problems) != 1 || problems[0].String() != "main.tex:4:24: claim macro expansion does not end" {
 		t.Errorf("problems %v", problems)
 	}
 }
