@@ -38,4 +38,7 @@ yet, so this is also a note, not a benchmark result.
 - LaTeXML shows 97 theorem-like blocks and Saline finds 95. The other two repeat
   an earlier theorem through a wrapper environment defined by the authors.
 - For all 95, the environment, printed name, presence of a title and prose words
-  agree. Math was not compared.
+  agree.
+- Formulas were compared after macro expansion, as unordered tokens with styling
+  and grouping braces removed. 92 of 95 statements match exactly. The other
+  three differ in how LaTeXML writes operators, `\substack` and text in math.
