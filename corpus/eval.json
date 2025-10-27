@@ -1,0 +1,922 @@
+[
+  {
+    "id": "2611.03205",
+    "version": 1,
+    "category": "cs.DS",
+    "title": "Optimal Sample Complexity for Max-Cut",
+    "authors": [
+      "Itamar Bender",
+      "Robert Krauthgamer"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.03205v1",
+    "source_url": "https://export.arxiv.org/src/2611.03205v1",
+    "html_url": "https://arxiv.org/html/2611.03205v1",
+    "size": 34823,
+    "sha256": "52a572ae35a1d3b64f673a61aa3b93366fa216f2ae50cac4756684540208709a",
+    "html_sha256": "e806050fa2e2fddb39bf69653c6ade5096b15455f922e2eb0e98f41bba0bdd81"
+  },
+  {
+    "id": "2610.09166",
+    "version": 2,
+    "category": "cs.DS",
+    "title": "Lower Bounds for Parallel Diffusion Sampling",
+    "authors": [
+      "Yiwen Kou",
+      "Yimeng Wang"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.09166v2",
+    "source_url": "https://export.arxiv.org/src/2610.09166v2",
+    "html_url": "https://arxiv.org/html/2610.09166v2",
+    "size": 203070,
+    "sha256": "a7ebdb16d9a3272e1062c78e90f500db05ee263d2466aa2be07a3da0680dddd2",
+    "html_sha256": "d32d687f1033e260ee5ea4894854179bd33008cb7eb842a77ed3a65f038f9e5c"
+  },
+  {
+    "id": "2610.16045",
+    "version": 2,
+    "category": "cs.DS",
+    "title": "Stochastic Weighted Caching with Per-Request Predictions",
+    "authors": [
+      "Shuchi Chawla",
+      "Dimitris Christou"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.16045v2",
+    "source_url": "https://export.arxiv.org/src/2610.16045v2",
+    "html_url": "https://arxiv.org/html/2610.16045v2",
+    "size": 73120,
+    "sha256": "cf67c6d006fa6fe3a15e4862eb27d000a43702c34b5d0345695625ec05c08a04",
+    "html_sha256": "3114fb8b8de4d76d583e7ea1fb5165bbd84af89fe95cca04d40d60eae9de7ad8"
+  },
+  {
+    "id": "2609.30992",
+    "version": 4,
+    "category": "cs.DS",
+    "title": "Deterministic Linear-Time Modular Subset Sum",
+    "authors": [
+      "Phuoc Dinh Le",
+      "Kha Le"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2609.30992v4",
+    "source_url": "https://export.arxiv.org/src/2609.30992v4",
+    "html_url": "https://arxiv.org/html/2609.30992v4",
+    "size": 513237,
+    "sha256": "866759c62cd7fe5368485595ce336464523caa0b947440b5f8d355d01dbab9a4",
+    "html_sha256": "cde0412bb66803d27526bd94245b43cab72882601a36a33d028e202ed3689a35"
+  },
+  {
+    "id": "2610.41178",
+    "version": 1,
+    "category": "cs.DS",
+    "title": "Traveling Salesman Problem on Graphs with Proportional Independent Set",
+    "authors": [
+      "Ethan X. Fang",
+      "Shengtao Guo",
+      "Junwei Lu",
+      "Yuan Yao"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.41178v1",
+    "source_url": "https://export.arxiv.org/src/2610.41178v1",
+    "html_url": "https://arxiv.org/html/2610.41178v1",
+    "size": 18123,
+    "sha256": "0de892599e65145e7e660ed1ca5f35a231cc7cba092c1e53e8aaa46937f518df",
+    "html_sha256": "848ae329bb510e21637659d9d844bd32a76cfd56e7c0614abe1b4d618365a72b"
+  },
+  {
+    "id": "2609.39457",
+    "version": 2,
+    "category": "cs.DS",
+    "title": "A Quantum Scaling Algorithm for Maximum-Weight Perfect Matching in General Graphs",
+    "authors": [
+      "Kourosh Mirsohi",
+      "Sandy Irani",
+      "Michael T. Goodrich"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2609.39457v2",
+    "source_url": "https://export.arxiv.org/src/2609.39457v2",
+    "html_url": "https://arxiv.org/html/2609.39457v2",
+    "size": 3553719,
+    "sha256": "f80a767284213f9227ef9e35c7bbbba3e5cfd9b23f4cb9350269fed986315707",
+    "html_sha256": "400de54c1638b632001a413af15ffc614a5b6d14a22c8caf8af2e715861309d0"
+  },
+  {
+    "id": "2611.01106",
+    "version": 1,
+    "category": "cs.DS",
+    "title": "The Value of Steiner Hubs in Two-Hop Distance Labeling",
+    "authors": [
+      "Sichen Wang"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.01106v1",
+    "source_url": "https://export.arxiv.org/src/2611.01106v1",
+    "html_url": "https://arxiv.org/html/2611.01106v1",
+    "size": 45065,
+    "sha256": "f6be0559b8e164190f38d9cc9148ce22dfc40fe61ceac2cc333baec208f9d261",
+    "html_sha256": "840fd5067a430e5a0af02eca7ec784d7cfa83275c7f59c38976bbded0efddbb2"
+  },
+  {
+    "id": "2604.24325",
+    "version": 2,
+    "category": "cs.DS",
+    "title": "Identification to Subclasses of Chordal Graphs",
+    "authors": [
+      "Petr A. Golovach",
+      "Laure Morelle",
+      "Daniël Paulusma"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2604.24325v2",
+    "source_url": "https://export.arxiv.org/src/2604.24325v2",
+    "html_url": "https://arxiv.org/html/2604.24325v2",
+    "size": 149827,
+    "sha256": "e116dc06ebcc2723fc5afa2e7a59795481360f65445daa42735166016e6f9ef8",
+    "html_sha256": "287413449c64b12a9d16b9e08aa60ce127e20702ee48898b4284896749422abe"
+  },
+  {
+    "id": "2610.10474",
+    "version": 2,
+    "category": "cs.DS",
+    "title": "Fast Almost-Uniform Sampling of Random $k$-SAT Solutions",
+    "authors": [
+      "Kun He",
+      "Zhidan Li",
+      "Kuan Yang"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.10474v2",
+    "source_url": "https://export.arxiv.org/src/2610.10474v2",
+    "html_url": "https://arxiv.org/html/2610.10474v2",
+    "size": 219766,
+    "sha256": "de5c1cb9f74bfca35d06f9b05792806556fd4ab485f1f02424d3426e895eb23d",
+    "html_sha256": "74bbb9435c71a2a6bb5168b1312927e81cbd9dd6c3a324d9a6f940c69dd90c5e"
+  },
+  {
+    "id": "2611.01157",
+    "version": 1,
+    "category": "cs.DS",
+    "title": "The Movement Complexity of Sorting",
+    "authors": [
+      "Sichen Wang"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.01157v1",
+    "source_url": "https://export.arxiv.org/src/2611.01157v1",
+    "html_url": "https://arxiv.org/html/2611.01157v1",
+    "size": 48017,
+    "sha256": "4ff90e07bb6bfb20ff095a7fafc92b9ac241d7a3e63aa2dde677b190af7bc790",
+    "html_sha256": "0e4742d0cd48bbc2729765a3d72e86d3a046c017078f09fa4931c7fa70d241dd"
+  },
+  {
+    "id": "2611.03457",
+    "version": 1,
+    "category": "cs.DS",
+    "title": "Expander Routing under Adversarial Deletions via Temporal Aggregation",
+    "authors": [
+      "Bernhard Haeupler",
+      "Anton Paramonov"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.03457v1",
+    "source_url": "https://export.arxiv.org/src/2611.03457v1",
+    "html_url": "https://arxiv.org/html/2611.03457v1",
+    "size": 22923,
+    "sha256": "a334f1956cb2634f3e7095b5a7372eb3494ed3ba389b16c2ac273cdc6799d8c9",
+    "html_sha256": "465467fa13805a684eeab2af4993121169310d459315e48155058b9b32555d08"
+  },
+  {
+    "id": "2503.18974",
+    "version": 4,
+    "category": "cs.DS",
+    "title": "An Efficient Frequency-Based Approach for Maximal Square Detection in Binary Matrices",
+    "authors": [
+      "Swastik Bhandari"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2503.18974v4",
+    "source_url": "https://export.arxiv.org/src/2503.18974v4",
+    "html_url": "https://arxiv.org/html/2503.18974v4",
+    "size": 396522,
+    "sha256": "68f07827fcf5b99ea8fc99edc2b0a7d2c0df739360a3767e264184a9132fea2b",
+    "html_sha256": "86c42ab2d460a92effdbaba9e7866ad896b97efbce424e8c2ade9ffc114b4c6d"
+  },
+  {
+    "id": "2611.01875",
+    "version": 1,
+    "category": "cs.DS",
+    "title": "Approximation Algorithms for Maximum-Weight Degree-Bounded Forests",
+    "authors": [
+      "Theophile Thiery",
+      "Vera Traub",
+      "Nicola Widmer"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.01875v1",
+    "source_url": "https://export.arxiv.org/src/2611.01875v1",
+    "html_url": "https://arxiv.org/html/2611.01875v1",
+    "size": 23309,
+    "sha256": "c89e0df24cf58bd57f2981270983ce372e4475b2ea6c4f26b191f142693ebf3c",
+    "html_sha256": "c0800517e7a56fa0a6a8397f849ca9c3515317440e5e34fd3d07b474c09ec9c6"
+  },
+  {
+    "id": "2604.04466",
+    "version": 2,
+    "category": "cs.DS",
+    "title": "A characterization of one-sided error testable graph properties in bounded degeneracy graphs",
+    "authors": [
+      "Oded Lachish",
+      "Amit Levi",
+      "Ilan Newman",
+      "Felix Reidl"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2604.04466v2",
+    "source_url": "https://export.arxiv.org/src/2604.04466v2",
+    "html_url": "https://arxiv.org/html/2604.04466v2",
+    "size": 55692,
+    "sha256": "b925014a95a181736dad048d5ab5df373e268d794ce022b7b5de94a3efc1a1ca",
+    "html_sha256": "6a8d185b933fcc95c85f110bbf19dcfa4223d402ee36cf5475fcf46f055e3b61"
+  },
+  {
+    "id": "2510.09002",
+    "version": 3,
+    "category": "cs.DS",
+    "title": "Planar Length-Constrained Minimum Spanning Trees",
+    "authors": [
+      "D Ellis Hershkowitz",
+      "Richard Z Huang"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2510.09002v3",
+    "source_url": "https://export.arxiv.org/src/2510.09002v3",
+    "html_url": "https://arxiv.org/html/2510.09002v3",
+    "size": 2302901,
+    "sha256": "4c14346a32dca1730aee0dbeb5b6a3a0bdf3e9901132ab8c95cc8b68a25f7a31",
+    "html_sha256": "430da41545222f5f057be2c5d1c69054b62fca4b4ac5c503c6d2f78ab82e0694"
+  },
+  {
+    "id": "2505.10789",
+    "version": 4,
+    "category": "cs.DS",
+    "title": "Bandwidth vs BFS Width in Matrix Reordering, Graph Reconstruction, and Graph Drawing",
+    "authors": [
+      "David Eppstein",
+      "Michael T. Goodrich",
+      "Songyu Liu"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2505.10789v4",
+    "source_url": "https://export.arxiv.org/src/2505.10789v4",
+    "html_url": "https://arxiv.org/html/2505.10789v4",
+    "size": 693951,
+    "sha256": "0459a70ee372b077b1df99c782a9c79fd99277c9385190940b2d27ad5afe81ee",
+    "html_sha256": "7aa0e42bfab0f68c5c310cfddc8ce5388fbd9f4e3b199059baee47037fc98382"
+  },
+  {
+    "id": "1704.04538",
+    "version": 3,
+    "category": "cs.DS",
+    "title": "A Simple Randomized Estimator for Harmonic Numbers and Logarithms",
+    "authors": [
+      "Ali Dasdan"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/1704.04538v3",
+    "source_url": "https://export.arxiv.org/src/1704.04538v3",
+    "html_url": "https://arxiv.org/html/1704.04538v3",
+    "size": 33653,
+    "sha256": "93257c9ec4506d9f92a7bfdf7573ec22bb7990eb6feffd00908241cb00ae7910",
+    "html_sha256": "71504e422a2e8a073b479470b07e5952adc9cc8663d05c733de0d87b3fd21e17"
+  },
+  {
+    "id": "2611.02560",
+    "version": 1,
+    "category": "cs.DS",
+    "title": "Circuit Lower Bounds for Extended Gate Bases from Subexponential Counting",
+    "authors": [
+      "Mengyang Wu",
+      "Minghao Wang"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.02560v1",
+    "source_url": "https://export.arxiv.org/src/2611.02560v1",
+    "html_url": "https://arxiv.org/html/2611.02560v1",
+    "size": 35642,
+    "sha256": "c500e29522750d65d7eb7dba8c3f1bf36a1c251d14b66091c34679b1755b3371",
+    "html_sha256": "4630a10167eb01f4d588a87b87b4d21983d2874a34e365cb2860f221e28f03b8"
+  },
+  {
+    "id": "2610.29184",
+    "version": 2,
+    "category": "cs.DS",
+    "title": "Optimal Labeling Schemes for $\\Gamma$-Free Matrices",
+    "authors": [
+      "Sankardeep Chakraborty",
+      "Seungbum Jo"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.29184v2",
+    "source_url": "https://export.arxiv.org/src/2610.29184v2",
+    "html_url": "https://arxiv.org/html/2610.29184v2",
+    "size": 34167,
+    "sha256": "3696388f0eb8cb63b7e8e3642e02e9f7214ece28f54d7cc336404d7c86f2d83c",
+    "html_sha256": "272883fdb033f5618921c764d6fe356dfa3afc3de9ea5d1a80dfa1efb2f6b522"
+  },
+  {
+    "id": "2611.01368",
+    "version": 1,
+    "category": "cs.DS",
+    "title": "An $\\mathsf{FPRAS}$ for Mixed Volumes",
+    "authors": [
+      "Xiaoyu Chen",
+      "Kuikui Liu"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.01368v1",
+    "source_url": "https://export.arxiv.org/src/2611.01368v1",
+    "html_url": "https://arxiv.org/html/2611.01368v1",
+    "size": 72976,
+    "sha256": "53d9c2f4dc8827110e616802e49b0e2195a3c32c7eec1c9942bc523366306428",
+    "html_sha256": "f56dbb671da763cea557038379a1d8b046d020177aee4fec3ebd3fa08330a275"
+  },
+  {
+    "id": "2610.29624",
+    "version": 3,
+    "category": "cs.DS",
+    "title": "A Tight Space Lower Bound for Pivot-Based Distance Oracles",
+    "authors": [
+      "Avi Kadria",
+      "Liam Roditty"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.29624v3",
+    "source_url": "https://export.arxiv.org/src/2610.29624v3",
+    "html_url": "https://arxiv.org/html/2610.29624v3",
+    "size": 64970,
+    "sha256": "b8a8776a390994cf09972b4c0c23cdaf74e526baee2a5229f96acb940281cf3d",
+    "html_sha256": "122fb3674726e45b798c8cb093d7892595825ac8dd0081f67670d6529d308953"
+  },
+  {
+    "id": "2611.01920",
+    "version": 1,
+    "category": "cs.DS",
+    "title": "Multiplicative Weights for Mixed Block Constraints and Maximum Multicommodity Flow",
+    "authors": [
+      "Vladimir Kolmogorov"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.01920v1",
+    "source_url": "https://export.arxiv.org/src/2611.01920v1",
+    "html_url": "https://arxiv.org/html/2611.01920v1",
+    "size": 20985,
+    "sha256": "b16627fcd1c826330a96af79cf8bc9b37e9711db77f092330ab3d45aaa82bd1b",
+    "html_sha256": "4c3642fbd2084785c0f22be1ea363c38aaf7c2d53cd4029b8664b8f785100d92"
+  },
+  {
+    "id": "2610.41620",
+    "version": 1,
+    "category": "cs.DS",
+    "title": "List 3-Coloring in tame classes of graphs in quasipolynomial time",
+    "authors": [
+      "Paweł Rzążewski"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.41620v1",
+    "source_url": "https://export.arxiv.org/src/2610.41620v1",
+    "html_url": "https://arxiv.org/html/2610.41620v1",
+    "size": 21266,
+    "sha256": "d70be4bf3df09ce60bcac88b32725349f57777fea278a5446019fafede97876e",
+    "html_sha256": "b7a67a7d75fd165f75695717187e5fd6c790569f8c390f4d940bf35e0758222b"
+  },
+  {
+    "id": "2610.28514",
+    "version": 2,
+    "category": "cs.DS",
+    "title": "Diverse Schedules for Makespan Minimization on Unrelated Machines",
+    "authors": [
+      "Sebastian Bruchhold",
+      "Matthias Mnich",
+      "Karolina Tammemaa",
+      "Morten Weber",
+      "Michalis Xefteris",
+      "Bart Zondervan"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.28514v2",
+    "source_url": "https://export.arxiv.org/src/2610.28514v2",
+    "html_url": "https://arxiv.org/html/2610.28514v2",
+    "size": 126157,
+    "sha256": "21ad25c70e227a6be98ef5ac039438416e65443252ac31dc558491eecbff3688",
+    "html_sha256": "dfcfd08f4ffbf7fa74709684c29bd85fc35f3158e6897f3a4351dc72b4ece223"
+  },
+  {
+    "id": "2610.41516",
+    "version": 1,
+    "category": "cs.DS",
+    "title": "New bounds for online coloring three-colorable graphs",
+    "authors": [
+      "Yaqiao Li"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.41516v1",
+    "source_url": "https://export.arxiv.org/src/2610.41516v1",
+    "html_url": "https://arxiv.org/html/2610.41516v1",
+    "size": 35433,
+    "sha256": "028de38626bf3acb4a3f3008cafcb2c8fb1c917b96fbc9aa7afe8321169c0df3",
+    "html_sha256": "741628ee872a4901e8fd11ce1dbe9f206ece68cb759e91771634e8d1e7e476da"
+  },
+  {
+    "id": "2606.01770",
+    "version": 3,
+    "category": "cs.LG",
+    "title": "Adaptive Auto-Harness: Sustained Self-Improvement for Agentic System Deployment on Open-Ended Task Streams",
+    "authors": [
+      "Zewen Liu",
+      "Zhan Shi",
+      "Yisi Sang",
+      "Bing He",
+      "Minhua Lin",
+      "Tianxin Wei",
+      "Dakuo Wang",
+      "Benoit Dumoulin",
+      "Wei Jin",
+      "Hanqing Lu"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2606.01770v3",
+    "source_url": "https://export.arxiv.org/src/2606.01770v3",
+    "html_url": "https://arxiv.org/html/2606.01770v3",
+    "size": 1152386,
+    "sha256": "9a67940e4749c74beb25006202f8541bf7a9d0672b05ded2a9148115b2f73da3",
+    "html_sha256": "c35d0700562cd3be46f5bca0a518c404689ec4e109fb51ba44315b05d9d4a247"
+  },
+  {
+    "id": "2605.20258",
+    "version": 2,
+    "category": "cs.LG",
+    "title": "It Takes Two: Complementary Self-Distillation for Contextual Integrity in LLMs",
+    "authors": [
+      "Sangwoo Park",
+      "Woongyeong Yeo",
+      "Seanie Lee",
+      "Yumin Choi",
+      "Hyomin Lee",
+      "Kangsan Kim",
+      "Jinheon Baek",
+      "Seong Joon Oh",
+      "Sung Ju Hwang"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2605.20258v2",
+    "source_url": "https://export.arxiv.org/src/2605.20258v2",
+    "html_url": "https://arxiv.org/html/2605.20258v2",
+    "size": 419168,
+    "sha256": "43700a76a7db8b583e195dd82df1a1941ce2a5e8f2a5b7dc4fe26d5f2297db98",
+    "html_sha256": "cb9dc78a12b863e3d1911a9e53ba6b52439bf241dd9374a5a826eb684b675354"
+  },
+  {
+    "id": "2611.00797",
+    "version": 1,
+    "category": "cs.LG",
+    "title": "Private Uniform Language Generation",
+    "authors": [
+      "Di Wang",
+      "Peng Ye"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.00797v1",
+    "source_url": "https://export.arxiv.org/src/2611.00797v1",
+    "html_url": "https://arxiv.org/html/2611.00797v1",
+    "size": 39415,
+    "sha256": "9a4b52ef49d484061f22a317893709d1c20356bb1ed4e733614e360549e5d2d9",
+    "html_sha256": "e3723967abcb2f4ea8f9e54270bf0b6ce6490b236861dc613d539c40d38a1c06"
+  },
+  {
+    "id": "2610.41896",
+    "version": 1,
+    "category": "cs.LG",
+    "title": "On k-nearest-neighbor regression in metric spaces",
+    "authors": [
+      "László Györfi",
+      "Vladimir G. Pestov",
+      "Harro Walk",
+      "Roi Weiss"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.41896v1",
+    "source_url": "https://export.arxiv.org/src/2610.41896v1",
+    "html_url": "https://arxiv.org/html/2610.41896v1",
+    "size": 58073,
+    "sha256": "c7ac23570215c9fdcbbe2d1abc14549085efb8e84b39408c7d152b0c89b73ee6",
+    "html_sha256": "bd9f6738aca0925a4ba8415f842b0bf4be2ca538647f212530c229089ee3050a"
+  },
+  {
+    "id": "2606.05639",
+    "version": 2,
+    "category": "cs.LG",
+    "title": "Query Entity-Oriented Graph Neural Networks for Knowledge Graph Completion",
+    "authors": [
+      "Dongxiao He",
+      "Ruqiong Zhang",
+      "Zhizhi Yu",
+      "Ling Ding",
+      "Di Jin",
+      "Guangquan Xu",
+      "Zhiyong Feng"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2606.05639v2",
+    "source_url": "https://export.arxiv.org/src/2606.05639v2",
+    "html_url": "https://arxiv.org/html/2606.05639v2",
+    "size": 3290654,
+    "sha256": "8b74bba6c3537ed9bf5158a33e11ea72897ff9a86255f022f9ecc3e9ac80ecea",
+    "html_sha256": "a82dc42d70e46ced1463dace3da037a854becb0190b4f7de65f08866b5fb54b6"
+  },
+  {
+    "id": "2610.41801",
+    "version": 1,
+    "category": "cs.LG",
+    "title": "Towards Out-of-Distribution Uncertainty Quantification for Machine-Learned Interatomic Potentials via Pre-Training",
+    "authors": [
+      "Stefan P. Schmid",
+      "Tobias Setzer",
+      "Maximilian Scheurer"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.41801v1",
+    "source_url": "https://export.arxiv.org/src/2610.41801v1",
+    "html_url": "https://arxiv.org/html/2610.41801v1",
+    "size": 1255217,
+    "sha256": "3cfbb1fdd7f9353aad758eae763545251da586656295d0fa317573cb1cf2095b",
+    "html_sha256": "bba30b66f98d9870e2145d514e13228d271308689a28f6a4cfa20cc46009863a"
+  },
+  {
+    "id": "2605.22620",
+    "version": 2,
+    "category": "cs.LG",
+    "title": "Two is better than one: A Collapse-free Multi-Reward RLIF Training Framework",
+    "authors": [
+      "Shourov Joarder",
+      "Diganta Sikdar",
+      "Ahsan Habib Akash",
+      "Binod Bhattarai",
+      "Prashnna Gyawali"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2605.22620v2",
+    "source_url": "https://export.arxiv.org/src/2605.22620v2",
+    "html_url": "https://arxiv.org/html/2605.22620v2",
+    "size": 6237233,
+    "sha256": "cd4a09283174f53d3cc349cdc41a7f5e9fcdfb68ed66da5167096e94e27e74fc",
+    "html_sha256": "fd7c9ece27691b57e01e3eabf3d25302e66e5ae3125f0679c059bd4373ec5abd"
+  },
+  {
+    "id": "2611.01383",
+    "version": 1,
+    "category": "cs.LG",
+    "title": "Toward Executable Multi-framework Front-end Code Generation with Self-Correction",
+    "authors": [
+      "Linxiao Li",
+      "Haoran Ma",
+      "Chenyue Wang",
+      "Jiaye Lin",
+      "Haochen Sui",
+      "Jiechao Gao"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.01383v1",
+    "source_url": "https://export.arxiv.org/src/2611.01383v1",
+    "html_url": "https://arxiv.org/html/2611.01383v1",
+    "size": 3685328,
+    "sha256": "3fa34c2d88c905183b7561df97a9761ef8f5c86dd3f3592d2ff8992cd6df9a5e",
+    "html_sha256": "aaf75c99961ab32d904e69e55ca9cc04f90aa7cb673281b91f7b92f36f81c037"
+  },
+  {
+    "id": "2601.17094",
+    "version": 2,
+    "category": "cs.LG",
+    "title": "The Mouth is Not the Brain: Bridging Energy-Based World Models and Language Generation",
+    "authors": [
+      "Junichiro Niimi"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2601.17094v2",
+    "source_url": "https://export.arxiv.org/src/2601.17094v2",
+    "html_url": "https://arxiv.org/html/2601.17094v2",
+    "size": 495732,
+    "sha256": "b7e021c4a61d826605f859e94bb389e676f11a9e9824267ba14cdad78d690c38",
+    "html_sha256": "74e84395e3a170b4d7e9aede80d05992077ec0474eca84c3e6c7c97d9caa33f1"
+  },
+  {
+    "id": "2611.01300",
+    "version": 1,
+    "category": "cs.LG",
+    "title": "Accelerating posterior sampling in Bayesian inverse problems with diffusion models: an online-offline perspective",
+    "authors": [
+      "Duc-Lam Duong"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.01300v1",
+    "source_url": "https://export.arxiv.org/src/2611.01300v1",
+    "html_url": "https://arxiv.org/html/2611.01300v1",
+    "size": 11314,
+    "sha256": "c7b7f7fb46ecc15119b79d36d8d2f0075556bdcbc2d8ddac2efa79ae1559684d",
+    "html_sha256": "a473c5946b74f31a4d92c06a413117edae8b8f339f3b816280424b62147c3058"
+  },
+  {
+    "id": "2611.03039",
+    "version": 1,
+    "category": "cs.LG",
+    "title": "TSB-SEG: A Systematic Time-Series Segmentation Benchmark",
+    "authors": [
+      "Félix Chavelli",
+      "Arik Ermshaus",
+      "Fan Yang",
+      "Patrick Schäfer",
+      "John Paparrizos",
+      "Paul Boniol"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.03039v1",
+    "source_url": "https://export.arxiv.org/src/2611.03039v1",
+    "html_url": "https://arxiv.org/html/2611.03039v1",
+    "size": 1304248,
+    "sha256": "96711f3b5a88be95cc5301966e35f50d4587612da68aa412a255d8cac02e7697",
+    "html_sha256": "b29e7ffbe9e1c52d71d248f493df4b1fcaa5d6e58d235d75e122ad3d64bf72b8"
+  },
+  {
+    "id": "2410.23499",
+    "version": 1,
+    "category": "cs.LG",
+    "title": "Tangent Space Causal Inference: Leveraging Vector Fields for Causal Discovery in Dynamical Systems",
+    "authors": [
+      "Kurt Butler",
+      "Daniel Waxman",
+      "Petar M. Djurić"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2410.23499v1",
+    "source_url": "https://export.arxiv.org/src/2410.23499v1",
+    "html_url": "https://arxiv.org/html/2410.23499v1",
+    "size": 1231104,
+    "sha256": "178459bf0219fb43142e0cfcc6bd8815ec00a0bdcf629d32784fdfb9a0337b65",
+    "html_sha256": "1c7f18a5a2a1e1bff8a3464771bcf4a00272141d2dee22c69460f76315a6ac35"
+  },
+  {
+    "id": "2605.06014",
+    "version": 2,
+    "category": "cs.LG",
+    "title": "Quantizing With Randomized Hadamard Transforms: Efficient Heuristic Now Proven",
+    "authors": [
+      "Ran Ben-Basat",
+      "William Kuszmaul",
+      "Michael Mitzenmacher",
+      "Amit Portnoy",
+      "Shay Vargaftik"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2605.06014v2",
+    "source_url": "https://export.arxiv.org/src/2605.06014v2",
+    "html_url": "https://arxiv.org/html/2605.06014v2",
+    "size": 60317,
+    "sha256": "23b682e487c99094631baa61345359d26ed4bc8c3dd2933af454841234e0b66d",
+    "html_sha256": "2e3b3e7ace8412f68baad8cf2c8312ee6d30d3d0195fe8fcc99cf3ac216155c6"
+  },
+  {
+    "id": "2611.00945",
+    "version": 1,
+    "category": "cs.LG",
+    "title": "HieraNTP: Structured Risk Representations for Time-Series Anomaly Detection via Hierarchical Next-Token Prediction",
+    "authors": [
+      "Yujie Li",
+      "Zezhi Shao",
+      "Boyu Diao",
+      "Zhulin An",
+      "Yongjun Xu",
+      "Xueqi Cheng",
+      "Fei Wang"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.00945v1",
+    "source_url": "https://export.arxiv.org/src/2611.00945v1",
+    "html_url": "https://arxiv.org/html/2611.00945v1",
+    "size": 871823,
+    "sha256": "7ff6cfe1cafc48e350954a9e2036090c50b4eb2a41512a95da2ca159785af255",
+    "html_sha256": "eafb69bd354722c640ffd29041059c8cabedc399f0a56c3823d6be86fb2b3868"
+  },
+  {
+    "id": "2509.22964",
+    "version": 5,
+    "category": "cs.LG",
+    "title": "Functional Critics for Off-Policy Actor-Critic: From Stability to Exploration",
+    "authors": [
+      "Qinxun Bai",
+      "Yuxuan Han",
+      "Yuxiao Wen",
+      "Wei Xu",
+      "Zhengyuan Zhou"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2509.22964v5",
+    "source_url": "https://export.arxiv.org/src/2509.22964v5",
+    "html_url": "https://arxiv.org/html/2509.22964v5",
+    "size": 3011870,
+    "sha256": "53f70081427ffeca0f1598ede6cdc25cc86cdd9df037865a453b47c96959f5b4",
+    "html_sha256": "66b7baeb5d17f47d7bde8a9143bed052506299a390e8bb8b86334c87cbb278de"
+  },
+  {
+    "id": "2610.41563",
+    "version": 1,
+    "category": "cs.LG",
+    "title": "ORION: An Outcome-Driven LLM Advisor for RL-Based Multi-Domain 6G Slice Placement",
+    "authors": [
+      "Mahmoud S. Mayaleh",
+      "Fetia Bannour",
+      "Nour-El-Houda Yellas"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.41563v1",
+    "source_url": "https://export.arxiv.org/src/2610.41563v1",
+    "html_url": "https://arxiv.org/html/2610.41563v1",
+    "size": 85103,
+    "sha256": "6f8746993beb8a5b49f4bf4a8c1bb2454c1fff491a163c03e11a324b2f4ec070",
+    "html_sha256": "b29ad15bf219ecb8d85d35f5050e3782694e76cc73b62ed978e0ce0e1e29f79d"
+  },
+  {
+    "id": "2611.01500",
+    "version": 1,
+    "category": "cs.LG",
+    "title": "Improved Sample Complexity Analysis For First Order Bilevel Reinforcement Learning",
+    "authors": [
+      "Mudit Gaur",
+      "Naman Saxena",
+      "Vaneet Aggarwal"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.01500v1",
+    "source_url": "https://export.arxiv.org/src/2611.01500v1",
+    "html_url": "https://arxiv.org/html/2611.01500v1",
+    "size": 4150758,
+    "sha256": "491b21a0d1df90260972a977144521452f089891d56194eb8a11896141611253",
+    "html_sha256": "9eb11625108dcd3dbcd585f9889e13faa0123969cc1607dac1d9b5517de2640a"
+  },
+  {
+    "id": "2609.04710",
+    "version": 2,
+    "category": "cs.LG",
+    "title": "Simulation-free Unbalanced Dynamic Optimal Transport with General Growth Penalty",
+    "authors": [
+      "Junda Ying",
+      "Yuxuan Wang",
+      "Bowen Yang",
+      "Peijie Zhou",
+      "Lei Zhang"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2609.04710v2",
+    "source_url": "https://export.arxiv.org/src/2609.04710v2",
+    "html_url": "https://arxiv.org/html/2609.04710v2",
+    "size": 7269529,
+    "sha256": "dd8c5cdfbdb84341eeb3b8cd6ae05c0deca7e18a3f0d3fd4238b2e8293fa2a4a",
+    "html_sha256": "96f417a6453e02e2a32d9a56e2fe2898176304f636a0a4c86a25c2e748c34898"
+  },
+  {
+    "id": "2611.00875",
+    "version": 1,
+    "category": "cs.LG",
+    "title": "HamFormer: A Hamiltonian Flow-based SE(3)-Transformer for Conformation Optimization",
+    "authors": [
+      "Minjie Cheng",
+      "Zhenghao Liu",
+      "Yitian Wang",
+      "Fanmeng Wang",
+      "Anqi Dong",
+      "Hongteng Xu"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.00875v1",
+    "source_url": "https://export.arxiv.org/src/2611.00875v1",
+    "html_url": "https://arxiv.org/html/2611.00875v1",
+    "size": 3066931,
+    "sha256": "eaf9dee82d684dbdce9de5c946879f76e340892b9d43066af08918d8900e599e",
+    "html_sha256": "201b90aff90484e17fdb705d6058e4cadab6e3c6639a8aa6069ad7e156531620"
+  },
+  {
+    "id": "2611.01866",
+    "version": 1,
+    "category": "cs.LG",
+    "title": "The (Butter)fly Dream: Linear Separability of World-Model Rollouts in a Connectome-Constrained Visual Model",
+    "authors": [
+      "Junichiro Niimi"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.01866v1",
+    "source_url": "https://export.arxiv.org/src/2611.01866v1",
+    "html_url": "https://arxiv.org/html/2611.01866v1",
+    "size": 254390,
+    "sha256": "da758490424cf51d7964117d2b25937e2efbe11d9a00426dd90946d6b1f88891",
+    "html_sha256": "659a859adf0ae25c20c50b0b9eeb3db0475a5a739f5496b52c77e96f022a7198"
+  },
+  {
+    "id": "2611.02093",
+    "version": 1,
+    "category": "cs.LG",
+    "title": "Bernoulli On-Policy Distillation: Don't Ignore High-Confidence Student Tokens",
+    "authors": [
+      "Mingyu Cao",
+      "Yaokai Jin",
+      "Shiwei Liu",
+      "Lu Yin"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.02093v1",
+    "source_url": "https://export.arxiv.org/src/2611.02093v1",
+    "html_url": "https://arxiv.org/html/2611.02093v1",
+    "size": 179203,
+    "sha256": "6d419f7d0b81521c4108626af85e491f4588b7e0dcdbe736ee9c4abf71478a6d",
+    "html_sha256": "79e310a181bf1f4ae4afa5f6e27952134b3cf8348831cf57f9af3d0df0798bd2"
+  },
+  {
+    "id": "2610.06805",
+    "version": 2,
+    "category": "cs.LG",
+    "title": "H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning",
+    "authors": [
+      "Wancong Zhang",
+      "Basile Terver",
+      "Michael Rabbat",
+      "Yann LeCun",
+      "Randall Balestriero"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2610.06805v2",
+    "source_url": "https://export.arxiv.org/src/2610.06805v2",
+    "html_url": "https://arxiv.org/html/2610.06805v2",
+    "size": 14568499,
+    "sha256": "95035ed48f8c4cabbf1d309d1200aa13cd5caeaea0a84be17bdd78167870c418",
+    "html_sha256": "c39781b6448d4f9501b7390aa664aa81c4a4cad3eb53e8afc59a31510466f229"
+  },
+  {
+    "id": "2603.06952",
+    "version": 3,
+    "category": "cs.LG",
+    "title": "Not All Neighbors Matter: Understanding the Impact of Graph Sparsification on GNN Pipelines",
+    "authors": [
+      "Yuhang Song",
+      "Naima Abrar Shami",
+      "Romaric Duvignau",
+      "Vasiliki Kalavri"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2603.06952v3",
+    "source_url": "https://export.arxiv.org/src/2603.06952v3",
+    "html_url": "https://arxiv.org/html/2603.06952v3",
+    "size": 932382,
+    "sha256": "4a73988295a4b7a63c7da214ebc5447b415fc49d58acde27c3fc31fc46da5dae",
+    "html_sha256": "c4e3f91dbc81e80c93c26a048f3cac4d692d7c8dca4beee9707990c1b063270f"
+  },
+  {
+    "id": "2611.00640",
+    "version": 1,
+    "category": "cs.LG",
+    "title": "Bridging Singular Learning Theory and Mechanistic Interpretability at the Billion-Parameter Scale",
+    "authors": [
+      "Ethan Ji",
+      "Wei Wang",
+      "Yizhou Sun"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2611.00640v1",
+    "source_url": "https://export.arxiv.org/src/2611.00640v1",
+    "html_url": "https://arxiv.org/html/2611.00640v1",
+    "size": 1935765,
+    "sha256": "23d27b89489d7143b834c0d6af5cace206b6b69f8d17c955aa8b45976329228a",
+    "html_sha256": "ba29a92d5d7edb55c31b0862162941a8d6e24dd5c8f4d50313aaa6b0b54a7aed"
+  },
+  {
+    "id": "2506.01599",
+    "version": 3,
+    "category": "cs.LG",
+    "title": "Connecting Neural Models Latent Geometries with Relative Geodesic Representations",
+    "authors": [
+      "Hanlin Yu",
+      "Berfin Inal",
+      "Georgios Arvanitidis",
+      "Søren Hauberg",
+      "Francesco Locatello",
+      "Marco Fumero"
+    ],
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "abstract_url": "https://arxiv.org/abs/2506.01599v3",
+    "source_url": "https://export.arxiv.org/src/2506.01599v3",
+    "html_url": "https://arxiv.org/html/2506.01599v3",
+    "size": 2160662,
+    "sha256": "a9a4dee60f49fb57ba7c25fa6dbadb88d1ca19c8c86b45c11f938b9816ca441b",
+    "html_sha256": "7269091afb2fa4be110612e0a69176d496083bb3fab7bd7e0e35511b82485df2"
+  }
+]

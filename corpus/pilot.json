@@ -12,7 +12,9 @@
     "abstract_url": "https://arxiv.org/abs/2610.41519v1",
     "source_url": "https://export.arxiv.org/src/2610.41519v1",
     "size": 41163,
-    "sha256": "381c1384821486a0949364bce61fece9a789240480b480b44faf52d5be8d0d85"
+    "sha256": "381c1384821486a0949364bce61fece9a789240480b480b44faf52d5be8d0d85",
+    "html_url": "https://arxiv.org/html/2610.41519v1",
+    "html_sha256": "c0a44a682908a816e1dbc47577f1b89b0ed4e0996b7215fd16e5f147703feee8"
   },
   {
     "id": "2610.09157",
@@ -26,7 +28,9 @@
     "abstract_url": "https://arxiv.org/abs/2610.09157v2",
     "source_url": "https://export.arxiv.org/src/2610.09157v2",
     "size": 77562,
-    "sha256": "2bf4c7ff07b495b55194067b5a64f4c843a1116155ceb2b0cc6260914b55bb07"
+    "sha256": "2bf4c7ff07b495b55194067b5a64f4c843a1116155ceb2b0cc6260914b55bb07",
+    "html_url": "https://arxiv.org/html/2610.09157v2",
+    "html_sha256": "ccde2f069d65471775c110875789d60d4a1843ac388d518b9f116cf8f6ab2368"
   },
   {
     "id": "2610.24655",
@@ -41,7 +45,9 @@
     "abstract_url": "https://arxiv.org/abs/2610.24655v2",
     "source_url": "https://export.arxiv.org/src/2610.24655v2",
     "size": 46098,
-    "sha256": "20515b04c410e0c4c4681e2e3d2046d396842826b96f96611e5ae1580388a684"
+    "sha256": "20515b04c410e0c4c4681e2e3d2046d396842826b96f96611e5ae1580388a684",
+    "html_url": "https://arxiv.org/html/2610.24655v2",
+    "html_sha256": "7b8c679d43624b3b96d1f15929fd8bee2c71f36bdbfb783a7a65df0e1f0237da"
   },
   {
     "id": "2512.04601",
@@ -58,7 +64,9 @@
     "abstract_url": "https://arxiv.org/abs/2512.04601v3",
     "source_url": "https://export.arxiv.org/src/2512.04601v3",
     "size": 1252708,
-    "sha256": "5362406c65d437d082ec3b076e7c42af4223250bfa317762c855b6d551172579"
+    "sha256": "5362406c65d437d082ec3b076e7c42af4223250bfa317762c855b6d551172579",
+    "html_url": "https://arxiv.org/html/2512.04601v3",
+    "html_sha256": "e8f3ebe48e976b1d44c1c9ba4fd071729a1e118fa7f9225752e632be5b32dc19"
   },
   {
     "id": "2602.12444",
@@ -72,6 +80,8 @@
     "abstract_url": "https://arxiv.org/abs/2602.12444v3",
     "source_url": "https://export.arxiv.org/src/2602.12444v3",
     "size": 556162,
-    "sha256": "e7ceaf3cf3ecfd2a5bf56a775ce60cb6898dc8940b9fb5545d339770edfe3b5a"
+    "sha256": "e7ceaf3cf3ecfd2a5bf56a775ce60cb6898dc8940b9fb5545d339770edfe3b5a",
+    "html_url": "https://arxiv.org/html/2602.12444v3",
+    "html_sha256": "c14c00f9e9c9ab6da4719dcf5a7d70ae5a0d8653e505f18d7834aba8cd16cbb8"
   }
 ]
