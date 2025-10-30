@@ -4,21 +4,17 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
-	"path/filepath"
-	"strings"
 	"time"
 
+	"saline/internal/corpus"
 	"saline/internal/eval"
 	"saline/internal/latex"
-	"saline/internal/source"
-	"saline/internal/statement"
 )
 
 const (
@@ -26,25 +22,9 @@ const (
   eval fetch <manifest>
   eval run [-v] <manifest>`
 
-	dataDir      = "data"
 	requestDelay = 4 * time.Second // arXiv asks for at least three.
 	maxDownload  = 256 << 20
 )
-
-type paper struct {
-	ID         string `json:"id"`
-	Version    int    `json:"version"`
-	SourceURL  string `json:"source_url"`
-	SHA256     string `json:"sha256"`
-	HTMLURL    string `json:"html_url"`
-	HTMLSHA256 string `json:"html_sha256"`
-}
-
-func (p paper) name() string { return fmt.Sprintf("%sv%d", p.ID, p.Version) }
-
-func (p paper) file(ext string) string {
-	return filepath.Join(dataDir, strings.ReplaceAll(p.name(), "/", "_")+ext)
-}
 
 func main() {
 	if len(os.Args) < 3 {
@@ -55,7 +35,7 @@ func main() {
 	verbose := flags.Bool("v", false, "list every difference")
 	flags.Parse(os.Args[2:])
 
-	papers, err := readManifest(flags.Arg(0))
+	papers, err := corpus.ReadManifest(flags.Arg(0))
 	if err == nil {
 		switch os.Args[1] {
 		case "fetch":
@@ -72,25 +52,16 @@ func main() {
 	}
 }
 
-func readManifest(name string) ([]paper, error) {
-	data, err := os.ReadFile(name)
-	if err != nil {
-		return nil, err
-	}
-	var papers []paper
-	return papers, json.Unmarshal(data, &papers)
-}
-
 // fetch downloads the files that are not already in the data directory, one
 // at a time. A file that no longer matches the manifest is an error.
-func fetch(papers []paper) error {
-	if err := os.MkdirAll(dataDir, 0o755); err != nil {
+func fetch(papers []corpus.Paper) error {
+	if err := os.MkdirAll(corpus.DataDir, 0o755); err != nil {
 		return err
 	}
 	for _, p := range papers {
 		for _, f := range []struct{ url, name, sum string }{
-			{p.SourceURL, p.file(".src"), p.SHA256},
-			{p.HTMLURL, p.file(".html"), p.HTMLSHA256},
+			{p.SourceURL, p.SourceFile(), p.SHA256},
+			{p.HTMLURL, p.HTMLFile(), p.HTMLSHA256},
 		} {
 			if _, err := os.Stat(f.name); err == nil {
 				continue
@@ -136,7 +107,7 @@ func (t totals) String() string {
 	return fmt.Sprintf("| %d | %d | %d | %d | %d |", t.reference, t.found, t.matched, t.prose, t.math)
 }
 
-func run(papers []paper, verbose bool) error {
+func run(papers []corpus.Paper, verbose bool) error {
 	fmt.Println("| Paper | LaTeXML | Saline | Matched | Same prose | Same math |")
 	fmt.Println("|---|---:|---:|---:|---:|---:|")
 	var all totals
@@ -146,7 +117,7 @@ func run(papers []paper, verbose bool) error {
 		if err != nil {
 			return err // Without a reference the result would be misleading.
 		}
-		statements, problems, err := extract(p)
+		statements, problems, err := p.Statements()
 		c := eval.Compare(statements, references)
 		t := totals{reference: len(references), found: len(statements), matched: len(c.Pairs)}
 		for _, pair := range c.Pairs {
@@ -157,11 +128,11 @@ func run(papers []paper, verbose bool) error {
 				t.math++
 			}
 		}
-		fmt.Printf("| %s %s\n", p.name(), t)
+		fmt.Printf("| %s %s\n", p.Name(), t)
 		all = totals{all.reference + t.reference, all.found + t.found, all.matched + t.matched, all.prose + t.prose, all.math + t.math}
 		if err != nil {
 			failed++
-			fmt.Fprintf(os.Stderr, "%s: failed: %v\n", p.name(), err)
+			fmt.Fprintf(os.Stderr, "%s: failed: %v\n", p.Name(), err)
 		}
 		if verbose {
 			explain(p, c, problems)
@@ -172,8 +143,8 @@ func run(papers []paper, verbose bool) error {
 	return nil
 }
 
-func reference(p paper) ([]eval.Reference, error) {
-	f, err := os.Open(p.file(".html"))
+func reference(p corpus.Paper) ([]eval.Reference, error) {
+	f, err := os.Open(p.HTMLFile())
 	if err != nil {
 		return nil, fmt.Errorf("%w (run eval fetch first)", err)
 	}
@@ -181,42 +152,20 @@ func reference(p paper) ([]eval.Reference, error) {
 	return eval.ParseReference(f)
 }
 
-func extract(p paper) ([]statement.Statement, []latex.Problem, error) {
-	f, err := os.Open(p.file(".src"))
-	if err != nil {
-		return nil, nil, err
-	}
-	defer f.Close()
-	bundle, err := source.Load(f)
-	if err != nil {
-		return nil, nil, err
-	}
-	root, err := bundle.Root()
-	if err != nil {
-		return nil, nil, err
-	}
-	doc, err := latex.Flatten(bundle.Contents, root)
-	if err != nil {
-		return nil, nil, err
-	}
-	statements, problems := statement.Extract(doc, bundle.Contents)
-	return statements, append(doc.Problems, problems...), nil
-}
-
-func explain(p paper, c eval.Comparison, problems []latex.Problem) {
+func explain(p corpus.Paper, c eval.Comparison, problems []latex.Problem) {
 	for _, problem := range problems {
-		fmt.Fprintf(os.Stderr, "%s: problem: %s\n", p.name(), problem)
+		fmt.Fprintf(os.Stderr, "%s: problem: %s\n", p.Name(), problem)
 	}
 	for _, r := range c.Missing {
-		fmt.Fprintf(os.Stderr, "%s: missing: %s %q\n", p.name(), r.Environment, r.Heading)
+		fmt.Fprintf(os.Stderr, "%s: missing: %s %q\n", p.Name(), r.Environment, r.Heading)
 	}
 	for _, s := range c.Extra {
-		fmt.Fprintf(os.Stderr, "%s: extra: %s at %s:%d\n", p.name(), s.Environment, s.Path, s.Line)
+		fmt.Fprintf(os.Stderr, "%s: extra: %s at %s:%d\n", p.Name(), s.Environment, s.Path, s.Line)
 	}
 	for _, pair := range c.Pairs {
 		if !pair.SameProse || !pair.SameMath {
 			s := pair.Statement
-			fmt.Fprintf(os.Stderr, "%s: differs: %s at %s:%d prose=%v math=%v ours %.12q theirs %.12q\n", p.name(),
+			fmt.Fprintf(os.Stderr, "%s: differs: %s at %s:%d prose=%v math=%v ours %.12q theirs %.12q\n", p.Name(),
 				s.Environment, s.Path, s.Line, pair.SameProse, pair.SameMath, first(pair.OnlyOurs), first(pair.OnlyTheir))
 		}
 	}
