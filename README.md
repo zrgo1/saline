@@ -109,3 +109,8 @@ Macros with delimited parameters, `\NewDocumentCommand` and
 `\DeclarePairedDelimiter` are left as written. Statements inside custom wrapper
 environments are not found, text disabled with `\iffalse` is still listed, and
 printed numbers such as "Lemma 3.2" are not included yet.
+
+## Evaluate
+
+`eval` compares extraction with arXiv's HTML versions on pinned papers. See
+[`corpus/README.md`](corpus/README.md) for the method and results.

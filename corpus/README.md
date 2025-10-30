@@ -1,7 +1,59 @@
+# Corpora
+
+Only metadata and results are stored here. `eval fetch` downloads the papers
+from arXiv into `data/`, one request every four seconds, and checks each file
+against its manifest.
+
+```sh
+go run ./cmd/eval fetch corpus/eval.json
+go run ./cmd/eval run corpus/eval.json      # add -v to list every difference
+```
+
+## Evaluation set
+
+`eval.json` pins 50 CC BY 4.0 papers, 25 with primary category cs.DS and 25 with
+cs.LG. They were drawn from arXiv's listing of papers added or updated on 2 and
+3 November 2026, leaving out the pilot papers and withdrawn papers. The eligible
+papers (35 and 293) were shuffled with a fixed seed, and the first 25 usable
+ones in each category were kept. Three were skipped: one had no HTML version,
+one had no source, and one was PDF only.
+
+The reference is arXiv's HTML version, made by LaTeXML from the same source. It
+is independent software but not ground truth.
+
+| First run | |
+|---|---:|
+| Papers processed | 49 of 50 |
+| Statements LaTeXML shows | 980 |
+| Found by Saline | 976 |
+| Also in LaTeXML | 976 |
+| Same prose | 971 |
+| Same math | 886 |
+
+Per-paper results are in `results/eval.md`. These papers had not been used for
+development before this run. Once their failures guide fixes, later scores on
+them are no longer a fair test, and a new sample is needed.
+
+- **Matched** pairs statements in order by environment name.
+- **Same prose** means at least 90% of the words of four or more letters agree
+  in each direction.
+- **Same math** means the formulas contain exactly the same symbols after macro
+  expansion, ignoring order, grouping braces and styling. It is strict: one
+  different symbol fails the statement.
+
+What went wrong:
+
+- The four missing statements are in one paper with two root documents and no
+  `00README.json`, where Saline does not choose.
+- At least 35 of the 90 math differences are macros that Saline left
+  unexpanded, such as `\floor`, or conditionals such as `\ifthenelse`.
+- Many of the other 55 are only notation, for example `\ensuremath`, or `\dist`
+  against `dist`. They have not all been checked.
+
 # Pilot corpus
 
 `pilot.json` pins five CC BY 4.0 papers from arXiv, three from cs.DS and two
-from cs.LG. Only metadata is stored here. Fetch the sources from arXiv.
+from cs.LG. They were used during development.
 
 ## First look
 
@@ -32,13 +84,13 @@ these counts as notes, not benchmark results.
 ## Statement extraction
 
 `saline extract` was compared with arXiv's HTML version of each paper, which
-LaTeXML makes independently. The comparison script is not in the repository
-yet, so this is also a note, not a benchmark result.
+LaTeXML makes independently. `eval run corpus/pilot.json` repeats the check, and
+its output is in `results/pilot.md`.
 
 - LaTeXML shows 97 theorem-like blocks and Saline finds 95. The other two repeat
   an earlier theorem through a wrapper environment defined by the authors.
 - For all 95, the environment, printed name, presence of a title and prose words
   agree.
 - Formulas were compared after macro expansion, as unordered tokens with styling
-  and grouping braces removed. 92 of 95 statements match exactly. The other
-  three differ in how LaTeXML writes operators, `\substack` and text in math.
+  and grouping braces removed. 93 of 95 statements match exactly. The other
+  two differ in how LaTeXML writes operators and text in math.
