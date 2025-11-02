@@ -110,6 +110,32 @@ Macros with delimited parameters, `\NewDocumentCommand` and
 environments are not found, text disabled with `\iffalse` is still listed, and
 printed numbers such as "Lemma 3.2" are not included yet.
 
+## Search
+
+Search needs Postgres. `compose.yaml` runs one on port 5433, open only to this
+machine.
+
+```sh
+docker compose up -d --wait
+go run ./cmd/eval fetch corpus/eval.json       # download the papers, once
+go run ./cmd/saline index corpus/eval.json
+go run ./cmd/saline search "lower bound for online coloring"
+```
+
+Indexing a paper again replaces its statements. Set `SALINE_DATABASE_URL` to use
+another database.
+
+This is a keyword baseline. A statement matches if it shares any word with the
+query, after stemming. Formulas are indexed by symbol name, so `lambda` finds
+`$\lambda$`. Ranking is Postgres's `ts_rank`, which does not give rare words more
+weight. Search quality has not been measured yet.
+
+Store tests need a database and are skipped without one:
+
+```sh
+SALINE_TEST_DATABASE_URL=postgres://saline:saline@localhost:5433/saline go test ./...
+```
+
 ## Evaluate
 
 `eval` compares extraction with arXiv's HTML versions on pinned papers. See
