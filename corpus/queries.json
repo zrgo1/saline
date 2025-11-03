@@ -1,0 +1,546 @@
+[
+  {
+    "id": "q01",
+    "split": "test",
+    "query": "how many distinct records does one gcd phase process in modular subset sum",
+    "relevant": [
+      "2609.30992v4/sorting.tex:14"
+    ]
+  },
+  {
+    "id": "q02",
+    "split": "dev",
+    "query": "can two models have the same Fisher information matrix but different feature interactions",
+    "relevant": [
+      "2611.00640v1/sections/nonquadratic_theory.tex:38"
+    ]
+  },
+  {
+    "id": "q03",
+    "split": "test",
+    "query": "computing Huffman code length on a parallel machine with concurrent writes",
+    "relevant": [
+      "2610.09157v2/Sections/pram.tex:104"
+    ]
+  },
+  {
+    "id": "q04",
+    "split": "dev",
+    "query": "encoder that only captures the static background and stays constant within an episode",
+    "relevant": [
+      "2610.06805v2/main_release.tex:2800"
+    ]
+  },
+  {
+    "id": "q05",
+    "split": "dev",
+    "query": "what does it mean for an algorithm to be differentially private",
+    "relevant": [
+      "2611.00797v1/prelim.tex:39"
+    ]
+  },
+  {
+    "id": "q06",
+    "split": "test",
+    "query": "characterization of Gamma-free binary matrices using forests",
+    "relevant": [
+      "2610.29184v2/main_v2.tex:250"
+    ]
+  },
+  {
+    "id": "q07",
+    "split": "dev",
+    "query": "error bound for off-policy evaluation when the behaviour policy only partly covers the target policy",
+    "relevant": [
+      "2509.22964v5/arxiv_main.tex:526"
+    ]
+  },
+  {
+    "id": "q08",
+    "split": "test",
+    "query": "what is a balanced load vector for an assignment",
+    "relevant": [
+      "2610.41178v1/main_deterministic_tsp_independent_set.tex:180"
+    ]
+  },
+  {
+    "id": "q09",
+    "split": "dev",
+    "query": "assumption that language critiques of actions can be totally ordered",
+    "relevant": [
+      "2512.04601v3/method.tex:160"
+    ]
+  },
+  {
+    "id": "q10",
+    "split": "test",
+    "query": "when is being free of a fixed 2-connected subgraph testable with one-sided error in degenerate graphs",
+    "relevant": [
+      "2604.04466v2/main-new-4.tex:755"
+    ]
+  },
+  {
+    "id": "q11",
+    "split": "dev",
+    "query": "how often is a training point selected as a nearest neighbour of the others",
+    "relevant": [
+      "2610.41896v1/univ_metric_arXiv_v1.tex:1331"
+    ]
+  },
+  {
+    "id": "q12",
+    "split": "dev",
+    "query": "when is the unbalanced optimal transport cost between point masses jointly convex",
+    "relevant": [
+      "2609.04710v2/camera_ready.tex:358"
+    ]
+  },
+  {
+    "id": "q13",
+    "split": "test",
+    "query": "split the regret of a self-improving agent system into evolution and adaptation loss",
+    "relevant": [
+      "2606.01770v3/sections/method.tex:53"
+    ]
+  },
+  {
+    "id": "q14",
+    "split": "dev",
+    "query": "maintain a hypercube embedding while an adaptive adversary deletes edges",
+    "relevant": [
+      "2611.03457v1/main.tex:136"
+    ]
+  },
+  {
+    "id": "q15",
+    "split": "dev",
+    "query": "do slowly updated moving-average teachers still behave like a product of experts",
+    "relevant": [
+      "2605.20258v2/sections/appendix.tex:162"
+    ]
+  },
+  {
+    "id": "q16",
+    "split": "dev",
+    "query": "messages in a knowledge graph neural network change with the query entity",
+    "relevant": [
+      "2606.05639v2/main.tex:214"
+    ]
+  },
+  {
+    "id": "q17",
+    "split": "test",
+    "query": "number of oracle calls multiplicative weights needs for block packing constraints",
+    "relevant": [
+      "2611.01920v1/arxiv1.tex:237"
+    ]
+  },
+  {
+    "id": "q18",
+    "split": "dev",
+    "query": "lower bound on graph bandwidth from how many vertices lie within a given distance",
+    "relevant": [
+      "2505.10789v4/main.tex:291"
+    ]
+  },
+  {
+    "id": "q19",
+    "split": "test",
+    "query": "the coordinate predictor commutes with rotations and translations",
+    "relevant": [
+      "2611.00875v1/Hamformer_arxiv.tex:704"
+    ]
+  },
+  {
+    "id": "q20",
+    "split": "test",
+    "query": "how does the caching cost degrade as the total prediction error grows",
+    "relevant": [
+      "2610.16045v2/errors-new.tex:44"
+    ]
+  },
+  {
+    "id": "q21",
+    "split": "test",
+    "query": "does floating point error in the stored value of ln 2 matter",
+    "relevant": [
+      "1704.04538v3/log3_revised.tex:679"
+    ]
+  },
+  {
+    "id": "q22",
+    "split": "dev",
+    "query": "length and energy of a curve do not depend on the choice of coordinates",
+    "relevant": [
+      "2506.01599v3/sections/method.tex:44"
+    ]
+  },
+  {
+    "id": "q23",
+    "split": "test",
+    "query": "how much can the cut value differ between two probability vectors",
+    "relevant": [
+      "2611.03205v1/arxiv.tex:803"
+    ]
+  },
+  {
+    "id": "q24",
+    "split": "test",
+    "query": "why are two randomized Hadamard transforms not enough to decorrelate coordinates",
+    "relevant": [
+      "2605.06014v2/main.tex:533"
+    ]
+  },
+  {
+    "id": "q25",
+    "split": "dev",
+    "query": "Gaussian process confidence bounds for functions with bounded RKHS norm",
+    "relevant": [
+      "2602.12444v3/arxiv.tex:748"
+    ]
+  },
+  {
+    "id": "q26",
+    "split": "test",
+    "query": "do hopset size lower bounds still hold for bipartite graphs of degeneracy two",
+    "relevant": [
+      "2610.29624v3/sparse_two_hop_transfer.tex:68"
+    ]
+  },
+  {
+    "id": "q27",
+    "split": "test",
+    "query": "polynomial time construction of a length-constrained division hierarchy for planar graphs",
+    "relevant": [
+      "2510.09002v3/main.tex:977"
+    ]
+  },
+  {
+    "id": "q28",
+    "split": "test",
+    "query": "small circuit that outputs the clauses of a 3-CNF formula given an index",
+    "relevant": [
+      "2611.02560v1/main.tex:175"
+    ]
+  },
+  {
+    "id": "q29",
+    "split": "test",
+    "query": "correctness of the recursive Steiner tree procedure",
+    "relevant": [
+      "2610.41519v1/main.tex:520"
+    ]
+  },
+  {
+    "id": "q30",
+    "split": "dev",
+    "query": "approximation ratio for degree-bounded forests when every vertex has the same bound",
+    "relevant": [
+      "2611.01875v1/Iterative-Rounding.tex:136"
+    ]
+  },
+  {
+    "id": "q31",
+    "split": "test",
+    "query": "what happens when CBIP needs too many colors",
+    "relevant": [
+      "2610.41516v1/main.tex:1348"
+    ]
+  },
+  {
+    "id": "q32",
+    "split": "dev",
+    "query": "find k schedules that are far apart while each stays within a constant factor of the target makespan",
+    "relevant": [
+      "2610.28514v2/arxiv.tex:436"
+    ]
+  },
+  {
+    "id": "q33",
+    "split": "test",
+    "query": "linear time algorithm for subset sum modulo m",
+    "relevant": [
+      "2609.30992v4/main.tex:39"
+    ]
+  },
+  {
+    "id": "q34",
+    "split": "dev",
+    "query": "local learning coefficient when the Jacobian has constant rank",
+    "relevant": [
+      "2611.00640v1/sections/motivation.tex:15"
+    ]
+  },
+  {
+    "id": "q35",
+    "split": "test",
+    "query": "worked example of Huffman merging using sorted prefix sums",
+    "relevant": [
+      "2610.09157v2/Sections/pram.tex:283"
+    ]
+  },
+  {
+    "id": "q36",
+    "split": "dev",
+    "query": "a regularizer on the marginal embedding distribution cannot rule out trivial zero-loss solutions",
+    "relevant": [
+      "2610.06805v2/main_release.tex:2841"
+    ]
+  },
+  {
+    "id": "q37",
+    "split": "dev",
+    "query": "a sampler with few rounds learns at most one hidden block per round",
+    "relevant": [
+      "2610.09166v2/near_isotropic_LB.tex:269"
+    ]
+  },
+  {
+    "id": "q38",
+    "split": "test",
+    "query": "counting linear extensions with fixed positions as a mixed volume",
+    "relevant": [
+      "2611.01368v1/paper-v1.tex:249"
+    ]
+  },
+  {
+    "id": "q39",
+    "split": "dev",
+    "query": "which language classes can be generated under differential privacy",
+    "relevant": [
+      "2611.00797v1/intro.tex:22"
+    ]
+  },
+  {
+    "id": "q40",
+    "split": "test",
+    "query": "label size needed to look up entries of a Gamma-free matrix in constant time",
+    "relevant": [
+      "2610.29184v2/main_v2.tex:183"
+    ]
+  },
+  {
+    "id": "q41",
+    "split": "dev",
+    "query": "finite-time bound for stochastic approximation with Markovian noise",
+    "relevant": [
+      "2509.22964v5/iclr2027_appendix.tex:1265"
+    ]
+  },
+  {
+    "id": "q42",
+    "split": "test",
+    "query": "fast exponential algorithm for Hamiltonian cycle in weighted bipartite graphs",
+    "relevant": [
+      "2610.41178v1/main_deterministic_tsp_independent_set.tex:107"
+    ]
+  },
+  {
+    "id": "q43",
+    "split": "dev",
+    "query": "critic that explains in text whether an action was good based on possible futures",
+    "relevant": [
+      "2512.04601v3/method.tex:129"
+    ]
+  },
+  {
+    "id": "q44",
+    "split": "test",
+    "query": "total cost of relabeling blossoms with union by size",
+    "relevant": [
+      "2609.39457v2/arXiv.tex:1559"
+    ]
+  },
+  {
+    "id": "q45",
+    "split": "dev",
+    "query": "density of Lipschitz functions in Lp spaces",
+    "relevant": [
+      "2610.41896v1/univ_metric_arXiv_v1.tex:1380"
+    ]
+  },
+  {
+    "id": "q46",
+    "split": "test",
+    "query": "parameterized algorithm for merging vertices to obtain an interval or chordal graph",
+    "relevant": [
+      "2604.24325v2/idH-arxiv.tex:1547"
+    ]
+  },
+  {
+    "id": "q47",
+    "split": "dev",
+    "query": "the optimal path between two weighted point masses is a straight line",
+    "relevant": [
+      "2609.04710v2/camera_ready.tex:337"
+    ]
+  },
+  {
+    "id": "q48",
+    "split": "dev",
+    "query": "congestion of the compiled embedding is polylogarithmic",
+    "relevant": [
+      "2611.03457v1/main.tex:634"
+    ]
+  },
+  {
+    "id": "q49",
+    "split": "dev",
+    "query": "bound the contextual integrity loss by the self-distillation loss plus a Renyi divergence",
+    "relevant": [
+      "2605.20258v2/sections/appendix.tex:261"
+    ]
+  },
+  {
+    "id": "q50",
+    "split": "test",
+    "query": "measure of how many boxes the segments of a family cross weighted by length",
+    "relevant": [
+      "2611.01157v1/sections/cascade.tex:140"
+    ]
+  },
+  {
+    "id": "q51",
+    "split": "test",
+    "query": "multiplicative weights still works if small edge weights are truncated",
+    "relevant": [
+      "2611.01920v1/arxiv1.tex:564"
+    ]
+  },
+  {
+    "id": "q52",
+    "split": "dev",
+    "query": "hub labeling lower bound for sums of metric spaces where no point lies between two others",
+    "relevant": [
+      "2611.01106v1/sections/hamming.tex:35"
+    ]
+  },
+  {
+    "id": "q53",
+    "split": "dev",
+    "query": "reconstruct a graph of small bandwidth with few distance queries",
+    "relevant": [
+      "2505.10789v4/main.tex:902"
+    ]
+  },
+  {
+    "id": "q54",
+    "split": "test",
+    "query": "running time of one transformer layer that uses Sinkhorn normalization",
+    "relevant": [
+      "2611.00875v1/Hamformer_arxiv.tex:841"
+    ]
+  },
+  {
+    "id": "q55",
+    "split": "test",
+    "query": "variance of the randomized estimator for harmonic numbers",
+    "relevant": [
+      "1704.04538v3/log3_revised.tex:197"
+    ]
+  },
+  {
+    "id": "q56",
+    "split": "test",
+    "query": "three randomized Hadamard rotations make coordinates nearly uncorrelated",
+    "relevant": [
+      "2605.06014v2/main.tex:552"
+    ]
+  },
+  {
+    "id": "q57",
+    "split": "dev",
+    "query": "are the conditions for the ellipsoidal invariant set realistic in practice",
+    "relevant": [
+      "2602.12444v3/arxiv.tex:415"
+    ]
+  },
+  {
+    "id": "q58",
+    "split": "test",
+    "query": "contract a Boolean tensor network in subexponential time and polynomial space",
+    "relevant": [
+      "2611.02560v1/main.tex:154"
+    ]
+  },
+  {
+    "id": "q59",
+    "split": "dev",
+    "query": "best approximation for maximum weight forest with individual degree limits",
+    "relevant": [
+      "2611.01875v1/Iterative-Rounding.tex:300"
+    ]
+  },
+  {
+    "id": "q60",
+    "split": "test",
+    "query": "every deterministic online algorithm needs many colors on some 3-colorable graph",
+    "relevant": [
+      "2610.41516v1/main.tex:61"
+    ]
+  },
+  {
+    "id": "q61",
+    "split": "test",
+    "query": "number of connected vertex sets of a given size containing a fixed vertex in a bounded degree graph",
+    "relevant": [
+      "2610.10474v2/section/random-sat-structure.tex:511"
+    ]
+  },
+  {
+    "id": "q62",
+    "split": "dev",
+    "query": "rounding the linear program for diverse schedules after guessing the big jobs",
+    "relevant": [
+      "2610.28514v2/arxiv.tex:769"
+    ]
+  },
+  {
+    "id": "q63",
+    "split": "test",
+    "query": "when do subset sums of distinct units cover all residues",
+    "relevant": [
+      "2609.30992v4/sorting.tex:8"
+    ]
+  },
+  {
+    "id": "q64",
+    "split": "dev",
+    "query": "first correction to the local partition function beyond the quadratic approximation",
+    "relevant": [
+      "2611.00640v1/sections/nonquadratic_theory.tex:108"
+    ]
+  },
+  {
+    "id": "q65",
+    "split": "test",
+    "query": "massively parallel algorithm for optimal Huffman encoding length with sublinear memory per machine",
+    "relevant": [
+      "2610.09157v2/Sections/putting-pieces-together.tex:514"
+    ]
+  },
+  {
+    "id": "q66",
+    "split": "dev",
+    "query": "minimum inverse dynamics loss when the encoder has collapsed",
+    "relevant": [
+      "2610.06805v2/main_release.tex:2983"
+    ]
+  },
+  {
+    "id": "q67",
+    "split": "dev",
+    "query": "how many parallel rounds are needed to sample a nearly isotropic distribution",
+    "relevant": [
+      "2610.09166v2/near_isotropic_LB.tex:7"
+    ]
+  },
+  {
+    "id": "q68",
+    "split": "dev",
+    "query": "what makes a language class uniformly generatable",
+    "relevant": [
+      "2611.00797v1/prelim.tex:8"
+    ]
+  }
+]
