@@ -24,8 +24,6 @@ const usage = `usage:
 index and search use the database at SALINE_DATABASE_URL, by default the one
 in compose.yaml.`
 
-const defaultDatabaseURL = "postgres://saline:saline@localhost:5433/saline"
-
 func main() {
 	args := os.Args[1:]
 	var root string
@@ -122,14 +120,6 @@ func load(path string) (source.Bundle, error) {
 	return source.Load(file)
 }
 
-func openStore(ctx context.Context) (*store.Store, error) {
-	url := os.Getenv("SALINE_DATABASE_URL")
-	if url == "" {
-		url = defaultDatabaseURL
-	}
-	return store.Open(ctx, url)
-}
-
 // index extracts and stores every paper in a manifest. A paper that cannot be
 // read is reported and skipped.
 func index(manifest string) error {
@@ -138,7 +128,7 @@ func index(manifest string) error {
 		return err
 	}
 	ctx := context.Background()
-	db, err := openStore(ctx)
+	db, err := store.OpenDefault(ctx)
 	if err != nil {
 		return err
 	}
@@ -163,7 +153,7 @@ func index(manifest string) error {
 
 func search(query string) error {
 	ctx := context.Background()
-	db, err := openStore(ctx)
+	db, err := store.OpenDefault(ctx)
 	if err != nil {
 		return err
 	}

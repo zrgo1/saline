@@ -116,6 +116,11 @@ func TestStore(t *testing.T) {
 		t.Errorf("got %+v, %v", results, err)
 	}
 
+	keys, err := s.Keys(ctx)
+	if err != nil || len(keys) != 2 || !keys["1v2/a.tex:3"] || results[0].Key() != "1v2/a.tex:3" {
+		t.Errorf("keys %v, %v", keys, err)
+	}
+
 	// Storing a paper again replaces it.
 	paper.Version = 3
 	put(statement.Statement{Name: "Claim", Text: "New forest."})

@@ -2,6 +2,7 @@
 package main
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -10,17 +11,23 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"slices"
 	"time"
 
 	"saline/internal/corpus"
 	"saline/internal/eval"
 	"saline/internal/latex"
+	"saline/internal/store"
 )
 
 const (
 	usage = `usage:
   eval fetch <manifest>
-  eval run [-v] <manifest>`
+  eval run [-v] <manifest>
+  eval search [-v] <queries>
+
+search needs the papers to be indexed first. With -v it explains only the
+development queries, so that the test queries stay unseen.`
 
 	requestDelay = 4 * time.Second // arXiv asks for at least three.
 	maxDownload  = 256 << 20
@@ -35,16 +42,22 @@ func main() {
 	verbose := flags.Bool("v", false, "list every difference")
 	flags.Parse(os.Args[2:])
 
-	papers, err := corpus.ReadManifest(flags.Arg(0))
-	if err == nil {
-		switch os.Args[1] {
-		case "fetch":
-			err = fetch(papers)
-		case "run":
-			err = run(papers, *verbose)
-		default:
-			err = errors.New(usage)
+	var err error
+	switch os.Args[1] {
+	case "fetch", "run":
+		var papers []corpus.Paper
+		if papers, err = corpus.ReadManifest(flags.Arg(0)); err != nil {
+			break
 		}
+		if os.Args[1] == "fetch" {
+			err = fetch(papers)
+		} else {
+			err = run(papers, *verbose)
+		}
+	case "search":
+		err = search(flags.Arg(0), *verbose)
+	default:
+		err = errors.New(usage)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "eval:", err)
@@ -172,3 +185,62 @@ func explain(p corpus.Paper, c eval.Comparison, problems []latex.Problem) {
 }
 
 func first(items []string) []string { return items[:min(len(items), 12)] }
+
+// search measures how highly the first right answer to each query ranks.
+func search(name string, verbose bool) error {
+	queries, err := eval.ReadQueries(name)
+	if err != nil {
+		return err
+	}
+	ctx := context.Background()
+	db, err := store.OpenDefault(ctx)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	keys, err := db.Keys(ctx)
+	if err != nil {
+		return err
+	}
+
+	scores := map[string]*eval.SearchScore{"dev": {}, "test": {}}
+	var times []time.Duration
+	for _, q := range queries {
+		for _, key := range q.Relevant {
+			if !keys[key] {
+				return fmt.Errorf("%s: %s is not indexed", q.ID, key)
+			}
+		}
+		start := time.Now()
+		results, err := db.Search(ctx, q.Query, 10)
+		if err != nil {
+			return err
+		}
+		times = append(times, time.Since(start))
+		found := make([]string, len(results))
+		for i, r := range results {
+			found[i] = r.Key()
+		}
+		rank := q.Rank(found)
+		scores[q.Split].Add(rank)
+		if verbose && q.Split == "dev" && rank != 1 {
+			fmt.Fprintf(os.Stderr, "%s: rank %d: %s\n    want %s\n", q.ID, rank, q.Query, q.Relevant[0])
+			for _, r := range results[:min(len(results), 2)] {
+				fmt.Fprintf(os.Stderr, "    got  %s %s (%s)\n", r.Key(), r.Name, r.Title)
+			}
+		}
+	}
+
+	fmt.Printf("%d statements indexed\n\n", len(keys))
+	fmt.Println("| Split | Queries | Hit@1 | Hit@3 | Hit@10 | MRR@10 |")
+	fmt.Println("|---|---:|---:|---:|---:|---:|")
+	for _, split := range []string{"dev", "test"} {
+		s := scores[split]
+		fmt.Printf("| %s | %d | %d | %d | %d | %.3f |\n", split, s.Queries, s.Hit1, s.Hit3, s.Hit10, s.MRR())
+	}
+	slices.Sort(times)
+	if n := len(times); n > 0 {
+		fmt.Fprintf(os.Stderr, "query time: median %v, 95th percentile %v\n", times[n/2], times[n*95/100])
+	}
+	return nil
+}

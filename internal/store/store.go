@@ -4,6 +4,8 @@ package store
 import (
 	"context"
 	_ "embed"
+	"fmt"
+	"os"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -86,6 +88,40 @@ type Result struct {
 	Path        string
 	Line        int
 	Score       float32
+}
+
+// Key identifies a statement by its place in a pinned source, for example
+// "2610.41519v1/main.tex:142". It does not depend on how papers are parsed.
+func (r Result) Key() string {
+	return fmt.Sprintf("%sv%d/%s:%d", r.PaperID, r.Version, r.Path, r.Line)
+}
+
+// Keys returns the keys of all stored statements.
+func (s *Store) Keys(ctx context.Context) (map[string]bool, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT p.id || 'v' || p.version || '/' || s.path || ':' || s.line
+		FROM statements s JOIN papers p ON p.id = s.paper_id`)
+	if err != nil {
+		return nil, err
+	}
+	keys, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	set := make(map[string]bool, len(keys))
+	for _, key := range keys {
+		set[key] = true
+	}
+	return set, err
+}
+
+// DefaultURL is the database in compose.yaml.
+const DefaultURL = "postgres://saline:saline@localhost:5433/saline"
+
+// OpenDefault opens the database at SALINE_DATABASE_URL or DefaultURL.
+func OpenDefault(ctx context.Context) (*Store, error) {
+	url := os.Getenv("SALINE_DATABASE_URL")
+	if url == "" {
+		url = DefaultURL
+	}
+	return Open(ctx, url)
 }
 
 // Search returns the best keyword matches. A statement matches if it shares
