@@ -20,7 +20,8 @@
     "split": "test",
     "query": "computing Huffman code length on a parallel machine with concurrent writes",
     "relevant": [
-      "2610.09157v2/Sections/pram.tex:104"
+      "2610.09157v2/Sections/pram.tex:104",
+      "2610.09157v2/Sections/pram.tex:91"
     ]
   },
   {
@@ -44,7 +45,8 @@
     "split": "test",
     "query": "characterization of Gamma-free binary matrices using forests",
     "relevant": [
-      "2610.29184v2/main_v2.tex:250"
+      "2610.29184v2/main_v2.tex:250",
+      "2610.29184v2/main_v2.tex:1308"
     ]
   },
   {
@@ -52,7 +54,8 @@
     "split": "dev",
     "query": "error bound for off-policy evaluation when the behaviour policy only partly covers the target policy",
     "relevant": [
-      "2509.22964v5/arxiv_main.tex:526"
+      "2509.22964v5/arxiv_main.tex:526",
+      "2509.22964v5/iclr2027_appendix.tex:969"
     ]
   },
   {
@@ -76,7 +79,9 @@
     "split": "test",
     "query": "when is being free of a fixed 2-connected subgraph testable with one-sided error in degenerate graphs",
     "relevant": [
-      "2604.04466v2/main-new-4.tex:755"
+      "2604.04466v2/main-new-4.tex:755",
+      "2604.04466v2/main-new-4.tex:653",
+      "2604.04466v2/main-new-4.tex:405"
     ]
   },
   {
@@ -132,7 +137,10 @@
     "split": "test",
     "query": "number of oracle calls multiplicative weights needs for block packing constraints",
     "relevant": [
-      "2611.01920v1/arxiv1.tex:237"
+      "2611.01920v1/arxiv1.tex:237",
+      "2611.01920v1/arxiv1.tex:529",
+      "2611.01920v1/arxiv1.tex:540",
+      "2611.01920v1/arxiv1.tex:564"
     ]
   },
   {
@@ -156,7 +164,10 @@
     "split": "test",
     "query": "how does the caching cost degrade as the total prediction error grows",
     "relevant": [
-      "2610.16045v2/errors-new.tex:44"
+      "2610.16045v2/errors-new.tex:44",
+      "2610.16045v2/errors-new.tex:53",
+      "2610.16045v2/appendix_predictions.tex:151",
+      "2610.16045v2/introduction-new.tex:48"
     ]
   },
   {
@@ -180,7 +191,8 @@
     "split": "test",
     "query": "how much can the cut value differ between two probability vectors",
     "relevant": [
-      "2611.03205v1/arxiv.tex:803"
+      "2611.03205v1/arxiv.tex:803",
+      "2611.03205v1/arxiv.tex:2175"
     ]
   },
   {
@@ -212,7 +224,8 @@
     "split": "test",
     "query": "polynomial time construction of a length-constrained division hierarchy for planar graphs",
     "relevant": [
-      "2510.09002v3/main.tex:977"
+      "2510.09002v3/main.tex:977",
+      "2510.09002v3/main.tex:528"
     ]
   },
   {
@@ -236,7 +249,8 @@
     "split": "dev",
     "query": "approximation ratio for degree-bounded forests when every vertex has the same bound",
     "relevant": [
-      "2611.01875v1/Iterative-Rounding.tex:136"
+      "2611.01875v1/Iterative-Rounding.tex:136",
+      "2611.01875v1/Iterative-Rounding.tex:347"
     ]
   },
   {
@@ -252,7 +266,10 @@
     "split": "dev",
     "query": "find k schedules that are far apart while each stays within a constant factor of the target makespan",
     "relevant": [
-      "2610.28514v2/arxiv.tex:436"
+      "2610.28514v2/arxiv.tex:436",
+      "2610.28514v2/arxiv.tex:453",
+      "2610.28514v2/arxiv.tex:813",
+      "2610.28514v2/arxiv.tex:1490"
     ]
   },
   {
@@ -260,7 +277,8 @@
     "split": "test",
     "query": "linear time algorithm for subset sum modulo m",
     "relevant": [
-      "2609.30992v4/main.tex:39"
+      "2609.30992v4/main.tex:39",
+      "2609.30992v4/main.tex:55"
     ]
   },
   {
@@ -292,7 +310,8 @@
     "split": "dev",
     "query": "a sampler with few rounds learns at most one hidden block per round",
     "relevant": [
-      "2610.09166v2/near_isotropic_LB.tex:269"
+      "2610.09166v2/near_isotropic_LB.tex:269",
+      "2610.09166v2/appendix_simplified.tex:630"
     ]
   },
   {
@@ -308,7 +327,8 @@
     "split": "dev",
     "query": "which language classes can be generated under differential privacy",
     "relevant": [
-      "2611.00797v1/intro.tex:22"
+      "2611.00797v1/intro.tex:22",
+      "2611.00797v1/intro.tex:30"
     ]
   },
   {
@@ -436,7 +456,8 @@
     "split": "test",
     "query": "variance of the randomized estimator for harmonic numbers",
     "relevant": [
-      "1704.04538v3/log3_revised.tex:197"
+      "1704.04538v3/log3_revised.tex:197",
+      "1704.04538v3/log3_revised.tex:292"
     ]
   },
   {
@@ -468,7 +489,8 @@
     "split": "dev",
     "query": "best approximation for maximum weight forest with individual degree limits",
     "relevant": [
-      "2611.01875v1/Iterative-Rounding.tex:300"
+      "2611.01875v1/Iterative-Rounding.tex:300",
+      "2611.01875v1/Introduction.tex:39"
     ]
   },
   {
@@ -492,7 +514,8 @@
     "split": "dev",
     "query": "rounding the linear program for diverse schedules after guessing the big jobs",
     "relevant": [
-      "2610.28514v2/arxiv.tex:769"
+      "2610.28514v2/arxiv.tex:769",
+      "2610.28514v2/arxiv.tex:1597"
     ]
   },
   {
@@ -516,7 +539,10 @@
     "split": "test",
     "query": "massively parallel algorithm for optimal Huffman encoding length with sublinear memory per machine",
     "relevant": [
-      "2610.09157v2/Sections/putting-pieces-together.tex:514"
+      "2610.09157v2/Sections/putting-pieces-together.tex:514",
+      "2610.09157v2/Sections/our-results.tex:5",
+      "2610.09157v2/Sections/putting-pieces-together.tex:318",
+      "2610.09157v2/Sections/putting-pieces-together.tex:94"
     ]
   },
   {
@@ -532,7 +558,8 @@
     "split": "dev",
     "query": "how many parallel rounds are needed to sample a nearly isotropic distribution",
     "relevant": [
-      "2610.09166v2/near_isotropic_LB.tex:7"
+      "2610.09166v2/near_isotropic_LB.tex:7",
+      "2610.09166v2/introduction.tex:54"
     ]
   },
   {
@@ -540,7 +567,8 @@
     "split": "dev",
     "query": "what makes a language class uniformly generatable",
     "relevant": [
-      "2611.00797v1/prelim.tex:8"
+      "2611.00797v1/prelim.tex:8",
+      "2611.00797v1/prelim.tex:32"
     ]
   }
 ]

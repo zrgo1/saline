@@ -50,6 +50,47 @@ What went wrong:
 - Many of the other 55 are only notation, for example `\ensuremath`, or `\dist`
   against `dist`. They have not all been checked.
 
+## Search queries
+
+`queries.json` has 68 questions with the statements that answer them, for the
+papers in both `pilot.json` and `eval.json`. Index both first.
+
+```sh
+go run ./cmd/saline index corpus/pilot.json
+go run ./cmd/saline index corpus/eval.json
+go run ./cmd/eval search corpus/queries.json
+```
+
+**The queries and answers were written by an AI model (Claude), not by people
+searching for something.** Treat the scores as a way to compare versions of
+Saline, not as a measure of how well it serves real users.
+
+- 90 statements were drawn at random with a fixed seed, at most three per paper.
+  22 were skipped because they make no sense outside their proof. One query was
+  written for each of the other 68.
+- The wording was committed before any search was run with it. The author had
+  just read each statement, so queries share more words with their answers than
+  real ones would.
+- Other valid answers were then added by reading similar statements in the same
+  paper and the baseline's top five results. 19 queries have more than one.
+  Answers that neither method surfaced may be missing, which can favor the
+  baseline.
+- Queries are split by paper into `dev` and `test`. Use `dev` to find problems
+  and `test` only to report. `-v` explains `dev` queries only.
+
+Hit@k counts the queries with a right answer in the first k results. MRR@10 is
+the mean of 1/rank of the first right answer, or 0 if it is not in the top 10.
+With 34 queries per split, one query moves a score by about 3 points, so small
+differences mean little. Hit@10 is easy with so few statements.
+
+`results/search.md` has the latest scores. The first baseline, Postgres's
+`ts_rank`, scored:
+
+| Split | Queries | Hit@1 | Hit@3 | Hit@10 | MRR@10 |
+|---|---:|---:|---:|---:|---:|
+| dev | 34 | 20 | 23 | 28 | 0.658 |
+| test | 34 | 22 | 29 | 31 | 0.753 |
+
 # Pilot corpus
 
 `pilot.json` pins five CC BY 4.0 papers from arXiv, three from cs.DS and two

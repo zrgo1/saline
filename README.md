@@ -128,7 +128,7 @@ another database.
 This is a keyword baseline. A statement matches if it shares any word with the
 query, after stemming. Formulas are indexed by symbol name, so `lambda` finds
 `$\lambda$`. Ranking is Postgres's `ts_rank`, which does not give rare words more
-weight. Search quality has not been measured yet.
+weight. `corpus/README.md` describes how search quality is measured.
 
 Store tests need a database and are skipped without one:
 
