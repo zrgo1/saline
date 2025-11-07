@@ -23,6 +23,9 @@ const maxSearchText = 200_000
 
 type Store struct {
 	pool *pgxpool.Pool
+
+	// Ranking may be changed between searches. It needs no new indexing.
+	Ranking Ranking
 }
 
 // Open connects to the database and creates any missing tables.
@@ -35,7 +38,7 @@ func Open(ctx context.Context, url string) (*Store, error) {
 		pool.Close()
 		return nil, err
 	}
-	return &Store{pool: pool}, nil
+	return &Store{pool: pool, Ranking: DefaultRanking}, nil
 }
 
 func (s *Store) Close() { s.pool.Close() }
@@ -57,8 +60,7 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, statements []state
 		}
 		batch := &pgx.Batch{}
 		for i, st := range statements {
-			// A match in the statement's own title counts most, then its
-			// text, then the paper's title, then words such as "lemma".
+			// The letters only record which field a word came from.
 			batch.Queue(`
 				INSERT INTO statements (paper_id, ordinal, environment, name, title, labels, body, expanded, path, line, col, search)
 				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
@@ -68,6 +70,18 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, statements []state
 				clean(st.Body), clean(st.Text), clean(st.Path), st.Line, st.Column,
 				searchText(st.Title), searchText(st.Text), searchText(p.Title), searchText(st.Name))
 		}
+		batch.Queue(`
+			INSERT INTO postings (term, paper_id, ordinal, title, body, paper_title, name)
+			SELECT word.lexeme, s.paper_id, s.ordinal,
+				cardinality(array_positions(word.weights, 'A')), cardinality(array_positions(word.weights, 'B')),
+				cardinality(array_positions(word.weights, 'C')), cardinality(array_positions(word.weights, 'D'))
+			FROM statements s, unnest(s.search) AS word
+			WHERE s.paper_id = $1`, p.ID)
+		batch.Queue(`
+			UPDATE statements s
+			SET length = (SELECT coalesce(sum(title + body), 0) FROM postings p
+				WHERE p.paper_id = s.paper_id AND p.ordinal = s.ordinal)
+			WHERE s.paper_id = $1`, p.ID)
 		return tx.SendBatch(ctx, batch).Close()
 	})
 }
@@ -87,7 +101,7 @@ type Result struct {
 	Expanded    string
 	Path        string
 	Line        int
-	Score       float32
+	Score       float64
 }
 
 // Key identifies a statement by its place in a pinned source, for example
@@ -122,28 +136,6 @@ func OpenDefault(ctx context.Context) (*Store, error) {
 		url = DefaultURL
 	}
 	return Open(ctx, url)
-}
-
-// Search returns the best keyword matches. A statement matches if it shares
-// any word with the query. Ranking is Postgres's own, as a baseline: it counts
-// matches by weight, but does not know which words are rare.
-func (s *Store) Search(ctx context.Context, query string, limit int) ([]Result, error) {
-	// plainto_tsquery requires every word, which fails for questions, so the
-	// words are combined with "or" instead.
-	rows, err := s.pool.Query(ctx, `
-		SELECT p.id AS paper_id, p.version, p.title AS paper_title, p.authors, p.license, p.abstract_url,
-			s.ordinal, s.name, s.title, s.labels, s.expanded, s.path, s.line,
-			ts_rank(s.search, q, 1) AS score
-		FROM statements s
-		JOIN papers p ON p.id = s.paper_id,
-			CAST(replace(CAST(plainto_tsquery('english', $1) AS text), ' & ', ' | ') AS tsquery) q
-		WHERE s.search @@ q
-		ORDER BY score DESC, s.paper_id, s.ordinal
-		LIMIT $2`, searchText(query), limit)
-	if err != nil {
-		return nil, err
-	}
-	return pgx.CollectRows(rows, pgx.RowToStructByName[Result])
 }
 
 func searchText(s string) string {

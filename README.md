@@ -125,10 +125,12 @@ go run ./cmd/saline search "lower bound for online coloring"
 Indexing a paper again replaces its statements. Set `SALINE_DATABASE_URL` to use
 another database.
 
-This is a keyword baseline. A statement matches if it shares any word with the
-query, after stemming. Formulas are indexed by symbol name, so `lambda` finds
-`$\lambda$`. Ranking is Postgres's `ts_rank`, which does not give rare words more
-weight. `corpus/README.md` describes how search quality is measured.
+A statement matches if it shares any word with the query, after stemming.
+Formulas are indexed by symbol name, so `lambda` finds `$\lambda$`. Results are
+ranked with BM25, which gives rare words more weight. It also counts matches in
+the statement's title and the paper's title. Postgres does the stemming, and the
+inverted index and scoring are Saline's own. `corpus/README.md` describes how
+search quality is measured.
 
 Store tests need a database and are skipped without one:
 

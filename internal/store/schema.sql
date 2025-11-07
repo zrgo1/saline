@@ -19,8 +19,26 @@ CREATE TABLE IF NOT EXISTS statements (
     path        text NOT NULL,
     line        integer NOT NULL,
     col         integer NOT NULL,
-    search      tsvector NOT NULL,
+    search      tsvector NOT NULL, -- stemmed words, weighted A to D by field
+    length      integer NOT NULL DEFAULT 0, -- words in the title and text
     PRIMARY KEY (paper_id, ordinal)
 );
 
-CREATE INDEX IF NOT EXISTS statements_search ON statements USING gin (search);
+-- For databases made before the column existed.
+ALTER TABLE statements ADD COLUMN IF NOT EXISTS length integer NOT NULL DEFAULT 0;
+
+-- The inverted index: how often each word occurs in each field of a statement.
+CREATE TABLE IF NOT EXISTS postings (
+    term        text NOT NULL,
+    paper_id    text NOT NULL,
+    ordinal     integer NOT NULL,
+    title       smallint NOT NULL,
+    body        smallint NOT NULL,
+    paper_title smallint NOT NULL,
+    name        smallint NOT NULL,
+    PRIMARY KEY (term, paper_id, ordinal),
+    FOREIGN KEY (paper_id, ordinal) REFERENCES statements ON DELETE CASCADE
+);
+
+-- Used when a paper is replaced.
+CREATE INDEX IF NOT EXISTS postings_statement ON postings (paper_id, ordinal);

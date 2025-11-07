@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"fmt"
+	"math"
 	"net/url"
 	"os"
 	"reflect"
@@ -131,4 +132,44 @@ func TestStore(t *testing.T) {
 		t.Errorf("after replacing: %+v", results)
 	}
 	put(statement.Statement{Text: strings.Repeat("αβγ longword ", 100_000)})
+}
+
+func TestBM25(t *testing.T) {
+	ctx := context.Background()
+	s := open(t)
+	s.Ranking = Ranking{K1: 1.5, B: 0.5, Title: 3, Body: 1, PaperTitle: 0.5, Name: 0}
+	err := s.PutPaper(ctx, corpus.Paper{ID: "1", Title: "Forest"}, []statement.Statement{
+		{Name: "Lemma", Title: "tree", Text: "tree graph"}, // Length 3.
+		{Name: "Lemma", Text: "graph graph graph edge"},    // Length 4.
+		{Name: "Lemma", Text: "edge vertex"},               // Length 2.
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// The formula written out again, for a word found in n of 3 statements.
+	word := func(frequency, n, length float64) float64 {
+		idf := math.Log(1 + (3-n+0.5)/(n+0.5))
+		return idf * frequency * 2.5 / (frequency + 1.5*(0.5+0.5*length/3))
+	}
+	for query, want := range map[string]map[int]float64{
+		"tree graphs": {1: word(4, 1, 3) + word(1, 2, 3), 2: word(3, 2, 4)},
+		"graph graph": {2: word(3, 2, 4), 1: word(1, 2, 3)}, // Repeats in a query do not count.
+		"forest":      {1: word(0.5, 3, 3), 2: word(0.5, 3, 4), 3: word(0.5, 3, 2)},
+		"lemma":       {}, // Its field has no weight.
+	} {
+		results, err := s.Search(ctx, query, 10)
+		if err != nil || len(results) != len(want) {
+			t.Errorf("%q: got %d results, %v; want %d", query, len(results), err, len(want))
+			continue
+		}
+		for i, r := range results {
+			if math.Abs(r.Score-want[r.Ordinal]) > 1e-9 {
+				t.Errorf("%q, statement %d: score %f, want %f", query, r.Ordinal, r.Score, want[r.Ordinal])
+			}
+			if i > 0 && r.Score > results[i-1].Score {
+				t.Errorf("%q: results are out of order", query)
+			}
+		}
+	}
 }
