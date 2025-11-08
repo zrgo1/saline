@@ -83,13 +83,20 @@ the mean of 1/rank of the first right answer, or 0 if it is not in the top 10.
 With 34 queries per split, one query moves a score by about 3 points, so small
 differences mean little. Hit@10 is easy with so few statements.
 
-`results/search.md` has the latest scores. The first baseline, Postgres's
-`ts_rank`, scored:
+`results/search.md` has the latest scores. History:
 
-| Split | Queries | Hit@1 | Hit@3 | Hit@10 | MRR@10 |
-|---|---:|---:|---:|---:|---:|
-| dev | 34 | 20 | 23 | 28 | 0.658 |
-| test | 34 | 22 | 29 | 31 | 0.753 |
+| Ranking | Split | Hit@1 | Hit@3 | Hit@10 | MRR@10 |
+|---|---|---:|---:|---:|---:|
+| Postgres `ts_rank` | dev | 20 | 23 | 28 | 0.658 |
+| | test | 22 | 29 | 31 | 0.753 |
+| BM25 | dev | 21 | 28 | 33 | 0.744 |
+| | test | 24 | 31 | 32 | 0.795 |
+
+The BM25 settings were chosen before any tuning. A search over 288 other
+settings on `dev` reached an MRR of 0.774, a gain of about two queries. That is
+too little to tell from chance, so the settings were kept. The clearest signal
+was the paper's title: ignoring it lowered the average MRR from 0.723 to 0.649.
+The test queries were run once.
 
 # Pilot corpus
 
