@@ -158,7 +158,7 @@ func search(query string) error {
 		return err
 	}
 	defer db.Close()
-	results, err := db.Search(ctx, query, 10)
+	results, err := db.Search(ctx, query, "", 10)
 	if err != nil {
 		return err
 	}

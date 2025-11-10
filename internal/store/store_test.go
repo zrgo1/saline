@@ -65,7 +65,7 @@ func TestStore(t *testing.T) {
 	}
 	search := func(query string) string {
 		t.Helper()
-		results, err := s.Search(ctx, query, 10)
+		results, err := s.Search(ctx, query, "", 10)
 		if err != nil {
 			t.Fatalf("%q: %v", query, err)
 		}
@@ -104,7 +104,7 @@ func TestStore(t *testing.T) {
 		t.Errorf("paper title matched %d statements, want 5", got)
 	}
 
-	results, err := s.Search(ctx, "bound", 1)
+	results, err := s.Search(ctx, "bound", "", 1)
 	want := []Result{{
 		PaperID: "1", Version: 2, PaperTitle: "On Matchings", Authors: []string{"A. Author"}, License: "cc", AbstractURL: "url",
 		Ordinal: 2, Name: "Theorem", Title: "Leaf bound", Labels: []string{"thm:a"},
@@ -128,7 +128,7 @@ func TestStore(t *testing.T) {
 	if got := search("leaf"); got != "" {
 		t.Errorf("old statements remain: %q", got)
 	}
-	if results, _ := s.Search(ctx, "forest", 5); len(results) != 1 || results[0].Version != 3 {
+	if results, _ := s.Search(ctx, "forest", "", 5); len(results) != 1 || results[0].Version != 3 {
 		t.Errorf("after replacing: %+v", results)
 	}
 	put(statement.Statement{Text: strings.Repeat("αβγ longword ", 100_000)})
@@ -158,7 +158,7 @@ func TestBM25(t *testing.T) {
 		"forest":      {1: word(0.5, 3, 3), 2: word(0.5, 3, 4), 3: word(0.5, 3, 2)},
 		"lemma":       {}, // Its field has no weight.
 	} {
-		results, err := s.Search(ctx, query, 10)
+		results, err := s.Search(ctx, query, "", 10)
 		if err != nil || len(results) != len(want) {
 			t.Errorf("%q: got %d results, %v; want %d", query, len(results), err, len(want))
 			continue
@@ -171,5 +171,43 @@ func TestBM25(t *testing.T) {
 				t.Errorf("%q: results are out of order", query)
 			}
 		}
+	}
+}
+
+func TestLookup(t *testing.T) {
+	ctx := context.Background()
+	s := open(t)
+	for _, id := range []string{"math/0309136", "2"} {
+		err := s.PutPaper(ctx, corpus.Paper{ID: id, Version: 2, Title: "Trees"}, []statement.Statement{
+			{Name: "Definition", Labels: []string{"a", "b"}, Text: "tree", Path: "s/v1/a:b.tex", Line: 7},
+			{Name: "Lemma", Labels: []string{"c"}, Text: "tree tree", Path: "main.tex", Line: 7},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	results, err := s.Search(ctx, "tree", "2", 10)
+	if err != nil || len(results) != 2 || results[0].PaperID != "2" || results[1].PaperID != "2" {
+		t.Errorf("search in one paper: got %+v, %v", results, err)
+	}
+	for _, r := range results {
+		if got, err := s.Get(ctx, r.Key()); err != nil || got.Key() != r.Key() || got.Name != r.Name {
+			t.Errorf("Get(%q) = %+v, %v", r.Key(), got, err)
+		}
+	}
+	key := "math/0309136v2/s/v1/a:b.tex:7"
+	if got, err := s.Get(ctx, key); err != nil || got.Key() != key {
+		t.Errorf("Get(%q) = %+v, %v", key, got, err)
+	}
+	for _, key := range []string{"", "2", "2v1/main.tex:7", "2v2/main.tex:8", "2v2/main.tex", "2v2/main.tex:99999999999999999999"} {
+		if _, err := s.Get(ctx, key); err != ErrNotFound {
+			t.Errorf("Get(%q): got %v, want ErrNotFound", key, err)
+		}
+	}
+
+	results, err = s.WithLabels(ctx, "2", []string{"c", "b", "gone"})
+	if err != nil || len(results) != 2 || results[0].Name != "Definition" || results[1].Name != "Lemma" {
+		t.Errorf("labels: got %+v, %v", results, err)
 	}
 }

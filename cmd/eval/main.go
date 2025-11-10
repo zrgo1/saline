@@ -212,7 +212,7 @@ func search(name string, verbose bool) error {
 			}
 		}
 		start := time.Now()
-		results, err := db.Search(ctx, q.Query, 10)
+		results, err := db.Search(ctx, q.Query, "", 10)
 		if err != nil {
 			return err
 		}

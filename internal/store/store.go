@@ -4,8 +4,11 @@ package store
 import (
 	"context"
 	_ "embed"
+	"errors"
 	"fmt"
 	"os"
+	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -86,7 +89,8 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, statements []state
 	})
 }
 
-// Result is a statement that matches a query, with its paper's attribution.
+// Result is a stored statement with its paper's attribution. Score is zero
+// unless it came from a search.
 type Result struct {
 	PaperID     string
 	Version     int
@@ -104,10 +108,56 @@ type Result struct {
 	Score       float64
 }
 
+// resultColumns fills every field of Result except the score.
+const resultColumns = `p.id AS paper_id, p.version, p.title AS paper_title, p.authors, p.license, p.abstract_url,
+	s.ordinal, s.name, s.title, s.labels, s.expanded, s.path, s.line`
+
 // Key identifies a statement by its place in a pinned source, for example
 // "2610.41519v1/main.tex:142". It does not depend on how papers are parsed.
 func (r Result) Key() string {
 	return fmt.Sprintf("%sv%d/%s:%d", r.PaperID, r.Version, r.Path, r.Line)
+}
+
+// ErrNotFound means that no stored statement has the key.
+var ErrNotFound = errors.New("statement not found")
+
+var keyPattern = regexp.MustCompile(`^(.+?)v(\d{1,4})/(.+):(\d{1,9})$`)
+
+// Get returns the statement with a key.
+func (s *Store) Get(ctx context.Context, key string) (Result, error) {
+	m := keyPattern.FindStringSubmatch(clean(key))
+	if m == nil {
+		return Result{}, ErrNotFound
+	}
+	version, _ := strconv.Atoi(m[2])
+	line, _ := strconv.Atoi(m[4])
+	rows, err := s.pool.Query(ctx, `
+		SELECT `+resultColumns+`, 0::float8 AS score
+		FROM statements s JOIN papers p ON p.id = s.paper_id
+		WHERE p.id = $1 AND p.version = $2 AND s.path = $3 AND s.line = $4
+		ORDER BY s.ordinal LIMIT 1`, m[1], version, m[3], line)
+	if err != nil {
+		return Result{}, err
+	}
+	r, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[Result])
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Result{}, ErrNotFound
+	}
+	return r, err
+}
+
+// WithLabels returns a paper's statements that carry any of the labels, in
+// reading order.
+func (s *Store) WithLabels(ctx context.Context, paperID string, labels []string) ([]Result, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT `+resultColumns+`, 0::float8 AS score
+		FROM statements s JOIN papers p ON p.id = s.paper_id
+		WHERE p.id = $1 AND s.labels && $2
+		ORDER BY s.ordinal`, paperID, cleanAll(labels))
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByName[Result])
 }
 
 // Keys returns the keys of all stored statements.
