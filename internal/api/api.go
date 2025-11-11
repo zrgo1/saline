@@ -1,0 +1,148 @@
+// Package api serves statement search over HTTP and MCP.
+package api
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"regexp"
+	"slices"
+	"strings"
+
+	"saline/internal/statement"
+	"saline/internal/store"
+)
+
+const (
+	defaultLimit = 10
+	maxLimit     = 50
+	maxQuery     = 2000 // Bytes.
+)
+
+// Store is the part of store.Store that the API needs.
+type Store interface {
+	Search(ctx context.Context, query, paperID string, limit int) ([]store.Result, error)
+	Get(ctx context.Context, key string) (store.Result, error)
+	WithLabels(ctx context.Context, paperID string, labels []string) ([]store.Result, error)
+}
+
+// Server answers requests from either protocol.
+type Server struct {
+	Store Store
+	Log   *slog.Logger
+}
+
+// Statement is a statement as sent to clients.
+type Statement struct {
+	ID     string   `json:"id"`
+	Name   string   `json:"name"`
+	Title  string   `json:"title"`
+	Text   string   `json:"text"`
+	Labels []string `json:"labels"`
+	Path   string   `json:"path"`
+	Line   int      `json:"line"`
+	Paper  Paper    `json:"paper"`
+	Score  float64  `json:"score,omitempty"`
+}
+
+type Paper struct {
+	ID      string   `json:"id"`
+	Version int      `json:"version"`
+	Title   string   `json:"title"`
+	Authors []string `json:"authors"`
+	License string   `json:"license"`
+	URL     string   `json:"url"`
+}
+
+// Detail is a statement with the statements it refers to.
+type Detail struct {
+	Statement
+	References []Statement `json:"references"`
+
+	// Labels it refers to that are not on a stored statement. Most are
+	// equations, sections and algorithms.
+	UnresolvedLabels []string `json:"unresolved_labels"`
+}
+
+// requestError is a mistake in the request. Its text is safe to show.
+type requestError string
+
+func (e requestError) Error() string { return string(e) }
+
+var errInternal = errors.New("internal error")
+
+var versionSuffix = regexp.MustCompile(`v\d+$`)
+
+// search finds statements. An empty paper means all of them, and a zero limit
+// means the default.
+func (s *Server) search(ctx context.Context, query, paper string, limit int) ([]Statement, error) {
+	if limit == 0 {
+		limit = defaultLimit
+	}
+	switch {
+	case strings.TrimSpace(query) == "":
+		return nil, requestError("the query is empty")
+	case len(query) > maxQuery:
+		return nil, requestError(fmt.Sprintf("the query is longer than %d bytes", maxQuery))
+	case limit < 1 || limit > maxLimit:
+		return nil, requestError(fmt.Sprintf("the limit must be from 1 to %d", maxLimit))
+	}
+	results, err := s.Store.Search(ctx, query, versionSuffix.ReplaceAllString(strings.TrimSpace(paper), ""), limit)
+	if err != nil {
+		return nil, s.internal(ctx, "search", err)
+	}
+	return convertAll(results), nil
+}
+
+// get returns one statement. It returns store.ErrNotFound for an unknown ID.
+func (s *Server) get(ctx context.Context, id string) (Detail, error) {
+	result, err := s.Store.Get(ctx, strings.TrimSpace(id))
+	if errors.Is(err, store.ErrNotFound) {
+		return Detail{}, err
+	}
+	if err != nil {
+		return Detail{}, s.internal(ctx, "get", err)
+	}
+	detail := Detail{Statement: convert(result), References: []Statement{}, UnresolvedLabels: []string{}}
+	labels := slices.DeleteFunc(statement.References(result.Expanded), func(label string) bool {
+		return slices.Contains(result.Labels, label)
+	})
+	if len(labels) == 0 {
+		return detail, nil
+	}
+	referenced, err := s.Store.WithLabels(ctx, result.PaperID, labels)
+	if err != nil {
+		return Detail{}, s.internal(ctx, "references", err)
+	}
+	detail.References = convertAll(referenced)
+	for _, label := range labels {
+		if !slices.ContainsFunc(referenced, func(r store.Result) bool { return slices.Contains(r.Labels, label) }) {
+			detail.UnresolvedLabels = append(detail.UnresolvedLabels, label)
+		}
+	}
+	return detail, nil
+}
+
+// internal logs an error and returns one that reveals nothing.
+func (s *Server) internal(ctx context.Context, operation string, err error) error {
+	if ctx.Err() == nil { // Otherwise the client has gone.
+		s.Log.Error("request failed", "operation", operation, "error", err)
+	}
+	return errInternal
+}
+
+func convert(r store.Result) Statement {
+	return Statement{
+		ID: r.Key(), Name: r.Name, Title: r.Title, Text: r.Expanded, Labels: r.Labels, Path: r.Path, Line: r.Line, Score: r.Score,
+		Paper: Paper{ID: r.PaperID, Version: r.Version, Title: r.PaperTitle, Authors: r.Authors, License: r.License, URL: r.AbstractURL},
+	}
+}
+
+func convertAll(results []store.Result) []Statement {
+	statements := make([]Statement, len(results))
+	for i, r := range results {
+		statements[i] = convert(r)
+	}
+	return statements
+}
