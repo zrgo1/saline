@@ -1,8 +1,8 @@
 # Saline
 
-Saline aims to make the contents of research papers searchable. So far it reads
-local arXiv source bundles. Nothing is downloaded, extracted to disk, or
-executed.
+Saline aims to make the contents of research papers searchable. It reads arXiv source bundles, extracts their theorems, definitions
+and similar statements, and serves them to people and agents. Bundles are read
+in memory, and nothing in them is executed.
 
 ## Inspect a bundle
 
@@ -131,6 +131,49 @@ ranked with BM25, which gives rare words more weight. It also counts matches in
 the statement's title and the paper's title. Postgres does the stemming, and the
 inverted index and scoring are Saline's own. `corpus/README.md` describes how
 search quality is measured.
+
+## Use from an agent
+
+Saline is also an [MCP](https://modelcontextprotocol.io) server with two
+read-only tools:
+
+- `search_statements` finds statements by what they say, in all papers or one.
+- `get_statement` returns a statement and the ones it refers to in the same
+  paper, such as the definition behind `\cref{def:x}`.
+
+Build the program, then register it with your agent. For Claude Code:
+
+```sh
+go build -o bin/saline ./cmd/saline
+claude mcp add saline -- "$PWD/bin/saline" mcp
+```
+
+The database must be running. References are followed one step. Labels of
+equations, sections and algorithms are listed but not followed, because those
+are not indexed.
+
+## HTTP API
+
+```sh
+go run ./cmd/saline serve            # 127.0.0.1:8080, or give an address
+curl "localhost:8080/v1/search?q=differential+privacy&limit=3"
+curl "localhost:8080/v1/statements/2611.00797v1/prelim.tex:39"
+```
+
+| Endpoint | Returns |
+|---|---|
+| `GET /v1/search` | `results`, best first. Takes `q`, and optionally `paper` (an arXiv ID) and `limit` (1 to 50, default 10). |
+| `GET /v1/statements/{id}` | One statement with its `references` and `unresolved_labels`. |
+| `/mcp` | The MCP tools over streamable HTTP. |
+
+A statement's `id` is its paper, version, file and line. Errors are JSON with an
+`error` message. A version in `paper` is ignored, since only one version of each
+paper is stored.
+
+There is no authentication or rate limit, so keep the server on your own
+machine. For safety, `/mcp` rejects requests from web pages on other sites.
+
+## Test
 
 Store tests need a database and are skipped without one:
 

@@ -20,30 +20,36 @@ const usage = `usage:
   saline extract <file> [root]
   saline index <manifest>
   saline search <query>
+  saline serve [address]   HTTP API and MCP, by default on 127.0.0.1:8080
+  saline mcp               MCP over standard input and output
 
-index and search use the database at SALINE_DATABASE_URL, by default the one
-in compose.yaml.`
+The last four use the database at SALINE_DATABASE_URL, by default the one in
+compose.yaml.`
 
 func main() {
 	args := os.Args[1:]
-	var root string
-	if len(args) == 3 && (args[0] == "flatten" || args[0] == "extract") {
-		root = args[2]
-	} else if len(args) != 2 {
-		args = []string{"", ""}
+	arg := func(i int) string {
+		if i < len(args) {
+			return args[i]
+		}
+		return ""
 	}
 	var err error
-	switch args[0] {
-	case "inspect":
+	switch command, n := arg(0), len(args)-1; {
+	case command == "inspect" && n == 1:
 		err = inspect(args[1])
-	case "flatten":
-		err = flatten(args[1], root)
-	case "extract":
-		err = extract(args[1], root)
-	case "index":
+	case command == "flatten" && (n == 1 || n == 2):
+		err = flatten(args[1], arg(2))
+	case command == "extract" && (n == 1 || n == 2):
+		err = extract(args[1], arg(2))
+	case command == "index" && n == 1:
 		err = index(args[1])
-	case "search":
+	case command == "search" && n == 1:
 		err = search(args[1])
+	case command == "serve" && n <= 1:
+		err = serve(arg(1))
+	case command == "mcp" && n == 0:
+		err = serveMCP()
 	default:
 		fmt.Fprintln(os.Stderr, usage)
 		os.Exit(2)
