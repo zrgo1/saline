@@ -66,34 +66,51 @@ func main() {
 }
 
 // fetch downloads the files that are not already in the data directory, one
-// at a time. A file that no longer matches the manifest is an error.
+// at a time. It reports files that fail and goes on to the next.
 func fetch(papers []corpus.Paper) error {
 	if err := os.MkdirAll(corpus.DataDir, 0o755); err != nil {
 		return err
 	}
+	failed := 0
 	for _, p := range papers {
 		for _, f := range []struct{ url, name, sum string }{
 			{p.SourceURL, p.SourceFile(), p.SHA256},
 			{p.HTMLURL, p.HTMLFile(), p.HTMLSHA256},
 		} {
+			if f.url == "" {
+				continue // Only evaluation papers have an HTML version.
+			}
 			if _, err := os.Stat(f.name); err == nil {
 				continue
 			}
-			time.Sleep(requestDelay)
-			data, err := download(f.url)
-			if err != nil {
-				return fmt.Errorf("%s: %w", f.url, err)
-			}
-			if sum := sha256.Sum256(data); hex.EncodeToString(sum[:]) != f.sum {
-				return fmt.Errorf("%s: checksum does not match the manifest", f.url)
-			}
-			if err := os.WriteFile(f.name, data, 0o644); err != nil {
-				return err
+			if err := fetchFile(f.url, f.name, f.sum); err != nil {
+				failed++
+				fmt.Fprintf(os.Stderr, "%s: %v\n", f.url, err)
+				continue
 			}
 			fmt.Println("fetched", f.name)
 		}
 	}
+	if failed > 0 {
+		return fmt.Errorf("%d files failed; run the command again to retry them", failed)
+	}
 	return nil
+}
+
+// fetchFile leaves no file behind unless it is complete and matches sum.
+func fetchFile(url, name, sum string) error {
+	time.Sleep(requestDelay)
+	data, err := download(url)
+	if err != nil {
+		return err
+	}
+	if got := sha256.Sum256(data); hex.EncodeToString(got[:]) != sum {
+		return errors.New("checksum does not match the manifest")
+	}
+	if err := os.WriteFile(name+".part", data, 0o644); err != nil {
+		return err
+	}
+	return os.Rename(name+".part", name)
 }
 
 func download(url string) ([]byte, error) {
