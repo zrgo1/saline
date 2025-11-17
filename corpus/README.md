@@ -50,14 +50,45 @@ What went wrong:
 - Many of the other 55 are only notation, for example `\ensuremath`, or `\dist`
   against `dist`. They have not all been checked.
 
+## Large set
+
+`large.json` pins 1,000 CC BY 4.0 papers, 500 with primary category cs.DS and
+500 with cs.LG. They have no HTML version here, so they do not measure
+extraction accuracy. `eval fetch` takes over an hour to download them (1.6 GB).
+
+They were drawn with a fixed seed from arXiv's listings of papers added or
+updated from September to November 2026 for cs.DS (671 eligible) and in November
+2026 for cs.LG (2,448 eligible), leaving out withdrawn papers and the two sets
+above. 19 draws had no LaTeX source, mostly PDF submissions, and were replaced.
+
+| | cs.DS | cs.LG |
+|---|---:|---:|
+| Papers read | 498 of 500 | 496 of 500 |
+| Statements | 14,744 | 3,135 |
+| Median per paper | 26 | 0 |
+| Papers with no statements | 12 | 268 |
+
+- Four papers were skipped because they have two root documents, usually a
+  supplement, and two because they unpack to more than 64 MiB.
+- The 280 papers with no statements were searched for theorem-like text. About
+  15 have some that Saline misses, nearly always headings typed by hand, such as
+  `\paragraph{Proposition 1.}`. The others appear to have none.
+- 440 papers have an algorithm environment, including 81 of those 280. Saline
+  does not index algorithms yet.
+- 44 includes were not followed. Most have a file name built by a macro.
+- About 80 statements have LaTeX in their printed name, such as `\bf Lemma` or
+  `\protect\lemmaname`.
+
 ## Search queries
 
 `queries.json` has 68 questions with the statements that answer them, for the
-papers in both `pilot.json` and `eval.json`. Index both first.
+papers in `pilot.json` and `eval.json`. The papers in `large.json` only make the
+search harder. Index all three first.
 
 ```sh
 go run ./cmd/saline index corpus/pilot.json
 go run ./cmd/saline index corpus/eval.json
+go run ./cmd/saline index corpus/large.json
 go run ./cmd/eval search corpus/queries.json
 ```
 
@@ -81,22 +112,29 @@ Saline, not as a measure of how well it serves real users.
 Hit@k counts the queries with a right answer in the first k results. MRR@10 is
 the mean of 1/rank of the first right answer, or 0 if it is not in the top 10.
 With 34 queries per split, one query moves a score by about 3 points, so small
-differences mean little. Hit@10 is easy with so few statements.
+differences mean little.
 
 `results/search.md` has the latest scores. History:
 
-| Ranking | Split | Hit@1 | Hit@3 | Hit@10 | MRR@10 |
-|---|---|---:|---:|---:|---:|
-| Postgres `ts_rank` | dev | 20 | 23 | 28 | 0.658 |
-| | test | 22 | 29 | 31 | 0.753 |
-| BM25 | dev | 21 | 28 | 33 | 0.744 |
-| | test | 24 | 31 | 32 | 0.795 |
+| Statements | Ranking | Split | Hit@1 | Hit@3 | Hit@10 | MRR@10 |
+|---:|---|---|---:|---:|---:|---:|
+| 1,071 | Postgres `ts_rank` | dev | 20 | 23 | 28 | 0.658 |
+| | | test | 22 | 29 | 31 | 0.753 |
+| 1,071 | BM25 | dev | 21 | 28 | 33 | 0.744 |
+| | | test | 24 | 31 | 32 | 0.795 |
+| 18,950 | BM25 | dev | 18 | 22 | 29 | 0.618 |
+| | | test | 19 | 26 | 31 | 0.682 |
+
+The last two rows use the same ranking on a larger index. To see whether new
+papers also answer the old queries, the new statements among each query's top
+five were read. One did, a definition of differential privacy for q05, and it
+was added.
 
 The BM25 settings were chosen before any tuning. A search over 288 other
 settings on `dev` reached an MRR of 0.774, a gain of about two queries. That is
 too little to tell from chance, so the settings were kept. The clearest signal
 was the paper's title: ignoring it lowered the average MRR from 0.723 to 0.649.
-The test queries were run once.
+The test queries were run once per row.
 
 # Pilot corpus
 

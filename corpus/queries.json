@@ -37,7 +37,8 @@
     "split": "dev",
     "query": "what does it mean for an algorithm to be differentially private",
     "relevant": [
-      "2611.00797v1/prelim.tex:39"
+      "2611.00797v1/prelim.tex:39",
+      "2609.32606v1/main_iclr.tex:902"
     ]
   },
   {

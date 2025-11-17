@@ -122,7 +122,8 @@ go run ./cmd/saline index corpus/eval.json
 go run ./cmd/saline search "lower bound for online coloring"
 ```
 
-Indexing a paper again replaces its statements. Set `SALINE_DATABASE_URL` to use
+`corpus/large.json` lists 1,000 more papers. Downloading those takes over an
+hour. Indexing a paper again replaces its statements. Set `SALINE_DATABASE_URL` to use
 another database.
 
 A statement matches if it shares any word with the query, after stemming.
@@ -185,3 +186,9 @@ SALINE_TEST_DATABASE_URL=postgres://saline:saline@localhost:5433/saline go test 
 
 `eval` compares extraction with arXiv's HTML versions on pinned papers. See
 [`corpus/README.md`](corpus/README.md) for the method and results.
+
+## Acknowledgement
+
+Thank you to arXiv for use of its open access interoperability. Saline is not
+affiliated with or endorsed by arXiv. Each paper belongs to its authors, and
+every search result carries its license and a link to arXiv.
