@@ -22,7 +22,7 @@ const (
 
 // Store is the part of store.Store that the API needs.
 type Store interface {
-	Search(ctx context.Context, query, paperID string, limit int) ([]store.Result, error)
+	Search(ctx context.Context, query string, vector []float32, paperID string, limit int) ([]store.Result, error)
 	Get(ctx context.Context, key string) (store.Result, error)
 	WithLabels(ctx context.Context, paperID string, labels []string) ([]store.Result, error)
 }
@@ -31,6 +31,9 @@ type Store interface {
 type Server struct {
 	Store Store
 	Log   *slog.Logger
+
+	// Embed returns the vector to search with.
+	Embed func(ctx context.Context, query string) ([]float32, error)
 }
 
 // Statement is a statement as sent to clients.
@@ -74,25 +77,37 @@ var errInternal = errors.New("internal error")
 
 var versionSuffix = regexp.MustCompile(`v\d+$`)
 
+// Results holds the statements that a search found. KeywordsOnly means that the
+// embedding server could not be reached, so differently worded matches are
+// missing.
+type Results struct {
+	Statements   []Statement `json:"results"`
+	KeywordsOnly bool        `json:"keywords_only"`
+}
+
 // search finds statements. An empty paper means all of them, and a zero limit
 // means the default.
-func (s *Server) search(ctx context.Context, query, paper string, limit int) ([]Statement, error) {
+func (s *Server) search(ctx context.Context, query, paper string, limit int) (Results, error) {
 	if limit == 0 {
 		limit = defaultLimit
 	}
 	switch {
 	case strings.TrimSpace(query) == "":
-		return nil, requestError("the query is empty")
+		return Results{}, requestError("the query is empty")
 	case len(query) > maxQuery:
-		return nil, requestError(fmt.Sprintf("the query is longer than %d bytes", maxQuery))
+		return Results{}, requestError(fmt.Sprintf("the query is longer than %d bytes", maxQuery))
 	case limit < 1 || limit > maxLimit:
-		return nil, requestError(fmt.Sprintf("the limit must be from 1 to %d", maxLimit))
+		return Results{}, requestError(fmt.Sprintf("the limit must be from 1 to %d", maxLimit))
 	}
-	results, err := s.Store.Search(ctx, query, versionSuffix.ReplaceAllString(strings.TrimSpace(paper), ""), limit)
+	vector, err := s.Embed(ctx, query)
+	if err != nil && ctx.Err() == nil {
+		s.Log.Warn("searching by keywords only", "error", err)
+	}
+	results, err := s.Store.Search(ctx, query, vector, versionSuffix.ReplaceAllString(strings.TrimSpace(paper), ""), limit)
 	if err != nil {
-		return nil, s.internal(ctx, "search", err)
+		return Results{}, s.internal(ctx, "search", err)
 	}
-	return convertAll(results), nil
+	return Results{Statements: convertAll(results), KeywordsOnly: vector == nil}, nil
 }
 
 // get returns one statement. It returns store.ErrNotFound for an unknown ID.

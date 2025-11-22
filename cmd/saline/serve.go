@@ -14,6 +14,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"saline/internal/api"
+	"saline/internal/embed"
 	"saline/internal/store"
 )
 
@@ -36,7 +37,7 @@ func serve(address string) error {
 
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	server := &http.Server{
-		Handler:           (&api.Server{Store: db, Log: log}).Handler(),
+		Handler:           (&api.Server{Store: db, Log: log, Embed: embed.Default().Query}).Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      30 * time.Second,
@@ -67,7 +68,7 @@ func serveMCP() error {
 	}
 	defer db.Close()
 	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelWarn}))
-	err = (&api.Server{Store: db, Log: log}).MCP().Run(ctx, &mcp.StdioTransport{})
+	err = (&api.Server{Store: db, Log: log, Embed: embed.Default().Query}).MCP().Run(ctx, &mcp.StdioTransport{})
 	if errors.Is(err, context.Canceled) {
 		return nil
 	}

@@ -43,7 +43,7 @@ func open(t *testing.T) *Store {
 		t.Fatal(err)
 	}
 	values := u.Query()
-	values.Set("search_path", name)
+	values.Set("search_path", name+",public") // The vector type is in public.
 	u.RawQuery = values.Encode()
 	s, err := Open(ctx, u.String())
 	if err != nil {
@@ -65,7 +65,7 @@ func TestStore(t *testing.T) {
 	}
 	search := func(query string) string {
 		t.Helper()
-		results, err := s.Search(ctx, query, "", 10)
+		results, err := s.Search(ctx, query, nil, "", 10)
 		if err != nil {
 			t.Fatalf("%q: %v", query, err)
 		}
@@ -104,7 +104,7 @@ func TestStore(t *testing.T) {
 		t.Errorf("paper title matched %d statements, want 5", got)
 	}
 
-	results, err := s.Search(ctx, "bound", "", 1)
+	results, err := s.Search(ctx, "bound", nil, "", 1)
 	want := []Result{{
 		PaperID: "1", Version: 2, PaperTitle: "On Matchings", Authors: []string{"A. Author"}, License: "cc", AbstractURL: "url",
 		Ordinal: 2, Name: "Theorem", Title: "Leaf bound", Labels: []string{"thm:a"},
@@ -128,7 +128,7 @@ func TestStore(t *testing.T) {
 	if got := search("leaf"); got != "" {
 		t.Errorf("old statements remain: %q", got)
 	}
-	if results, _ := s.Search(ctx, "forest", "", 5); len(results) != 1 || results[0].Version != 3 {
+	if results, _ := s.Search(ctx, "forest", nil, "", 5); len(results) != 1 || results[0].Version != 3 {
 		t.Errorf("after replacing: %+v", results)
 	}
 	put(statement.Statement{Text: strings.Repeat("αβγ longword ", 100_000)})
@@ -158,7 +158,7 @@ func TestBM25(t *testing.T) {
 		"forest":      {1: word(0.5, 3, 3), 2: word(0.5, 3, 4), 3: word(0.5, 3, 2)},
 		"lemma":       {}, // Its field has no weight.
 	} {
-		results, err := s.Search(ctx, query, "", 10)
+		results, err := s.Search(ctx, query, nil, "", 10)
 		if err != nil || len(results) != len(want) {
 			t.Errorf("%q: got %d results, %v; want %d", query, len(results), err, len(want))
 			continue
@@ -187,7 +187,7 @@ func TestLookup(t *testing.T) {
 		}
 	}
 
-	results, err := s.Search(ctx, "tree", "2", 10)
+	results, err := s.Search(ctx, "tree", nil, "2", 10)
 	if err != nil || len(results) != 2 || results[0].PaperID != "2" || results[1].PaperID != "2" {
 		t.Errorf("search in one paper: got %+v, %v", results, err)
 	}
@@ -209,5 +209,88 @@ func TestLookup(t *testing.T) {
 	results, err = s.WithLabels(ctx, "2", []string{"c", "b", "gone"})
 	if err != nil || len(results) != 2 || results[0].Name != "Definition" || results[1].Name != "Lemma" {
 		t.Errorf("labels: got %+v, %v", results, err)
+	}
+}
+
+func TestHybrid(t *testing.T) {
+	ctx := context.Background()
+	s := open(t)
+	err := s.PutPaper(ctx, corpus.Paper{ID: "1", Title: "Forest"}, []statement.Statement{
+		{Name: "Lemma", Text: "zebra"},
+		{Name: "Lemma", Text: "tree graph"},
+		{Name: "Lemma", Text: "a longer graph"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	axis := func(x, y float32) []float32 {
+		v := make([]float32, 1024)
+		v[0], v[1] = x, y
+		return v
+	}
+
+	missing, err := s.Unembedded(ctx, 10)
+	if err != nil || len(missing) != 3 || missing[0].PaperTitle != "Forest" || missing[0].Expanded != "zebra" {
+		t.Fatalf("unembedded: got %+v, %v", missing, err)
+	}
+	// The longest, statement 3, stays without a vector.
+	if err := s.PutEmbeddings(ctx, missing[:2], [][]float32{axis(1, 0), axis(0, 2)}); err != nil {
+		t.Fatal(err)
+	}
+	if missing, err = s.Unembedded(ctx, 10); err != nil || len(missing) != 1 || missing[0].Ordinal != 3 {
+		t.Errorf("unembedded: got %+v, %v", missing, err)
+	}
+
+	s.Ranking.Match = 0.5
+	for _, tc := range []struct {
+		query  string
+		vector []float32
+		want   []int
+		scores []float64
+	}{
+		{"nothing shared", axis(3, 0), []int{1, 2}, []float64{1, 0}},
+		{"nothing shared", axis(0, 1), []int{2, 1}, []float64{1, 0}},
+	} {
+		results, err := s.Search(ctx, tc.query, tc.vector, "", 10)
+		if err != nil || len(results) != len(tc.want) {
+			t.Fatalf("%q: got %+v, %v", tc.query, results, err)
+		}
+		for i, r := range results {
+			if r.Ordinal != tc.want[i] || math.Abs(r.Score-tc.scores[i]) > 1e-6 {
+				t.Errorf("%q result %d: got statement %d with %f", tc.query, i, r.Ordinal, r.Score)
+			}
+		}
+	}
+
+	// The keyword part is the BM25 score over the highest it could be.
+	keyword, err := s.Search(ctx, "zebra graph", nil, "", 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	idf := func(n float64) float64 { return math.Log(1 + (3-n+0.5)/(n+0.5)) }
+	highest := (idf(1) + idf(2)) * (s.Ranking.K1 + 1)
+	similarity := map[int]float64{1: 0, 2: 1, 3: 0}
+	hybrid, err := s.Search(ctx, "zebra graph", axis(0, 1), "", 10)
+	if err != nil || len(hybrid) != 3 || len(keyword) != 3 {
+		t.Fatalf("got %+v, %v", hybrid, err)
+	}
+	for _, k := range keyword {
+		for _, h := range hybrid {
+			want := similarity[k.Ordinal] + 0.5*k.Score/highest
+			if h.Ordinal == k.Ordinal && math.Abs(h.Score-want) > 1e-6 {
+				t.Errorf("statement %d: score %f, want %f", h.Ordinal, h.Score, want)
+			}
+		}
+	}
+
+	if results, err := s.Search(ctx, "graph", axis(1, 0), "2", 10); err != nil || len(results) != 0 {
+		t.Errorf("other paper: got %+v, %v", results, err)
+	}
+	// Replacing a paper drops its vectors.
+	if err := s.PutPaper(ctx, corpus.Paper{ID: "1"}, []statement.Statement{{Text: "new"}}); err != nil {
+		t.Fatal(err)
+	}
+	if missing, err = s.Unembedded(ctx, 10); err != nil || len(missing) != 1 {
+		t.Errorf("after replacing: got %+v, %v", missing, err)
 	}
 }

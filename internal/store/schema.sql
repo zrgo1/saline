@@ -1,3 +1,5 @@
+CREATE EXTENSION IF NOT EXISTS vector SCHEMA public;
+
 CREATE TABLE IF NOT EXISTS papers (
     id           text PRIMARY KEY, -- arXiv identifier without the version
     version      integer NOT NULL,
@@ -42,3 +44,12 @@ CREATE TABLE IF NOT EXISTS postings (
 
 -- Used when a paper is replaced.
 CREATE INDEX IF NOT EXISTS postings_statement ON postings (paper_id, ordinal);
+
+-- Kept apart from the text so that a search reads as little as possible.
+CREATE TABLE IF NOT EXISTS embeddings (
+    paper_id text NOT NULL,
+    ordinal  integer NOT NULL,
+    vector   halfvec(1024) STORAGE PLAIN NOT NULL,
+    PRIMARY KEY (paper_id, ordinal),
+    FOREIGN KEY (paper_id, ordinal) REFERENCES statements ON DELETE CASCADE
+);

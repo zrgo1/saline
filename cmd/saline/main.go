@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"saline/internal/corpus"
+	"saline/internal/embed"
 	"saline/internal/latex"
 	"saline/internal/source"
 	"saline/internal/statement"
@@ -19,12 +20,14 @@ const usage = `usage:
   saline flatten <file> [root]
   saline extract <file> [root]
   saline index <manifest>
+  saline embed             add vectors to statements that have none
   saline search <query>
   saline serve [address]   HTTP API and MCP, by default on 127.0.0.1:8080
   saline mcp               MCP over standard input and output
 
-The last four use the database at SALINE_DATABASE_URL, by default the one in
-compose.yaml.`
+The last five use the database at SALINE_DATABASE_URL, by default the one in
+compose.yaml, and an embedding server at SALINE_EMBED_URL, by default
+` + embed.DefaultURL + `. Without that server, search uses keywords only.`
 
 func main() {
 	args := os.Args[1:]
@@ -44,6 +47,8 @@ func main() {
 		err = extract(args[1], arg(2))
 	case command == "index" && n == 1:
 		err = index(args[1])
+	case command == "embed" && n == 0:
+		err = embedAll()
 	case command == "search" && n == 1:
 		err = search(args[1])
 	case command == "serve" && n <= 1:
@@ -157,6 +162,41 @@ func index(manifest string) error {
 	return nil
 }
 
+// embedAll can be stopped and started again. It continues where it was.
+func embedAll() error {
+	ctx := context.Background()
+	db, err := store.OpenDefault(ctx)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	client := embed.Default()
+	for done := 0; ; {
+		statements, err := db.Unembedded(ctx, 64)
+		if err != nil {
+			return err
+		}
+		if len(statements) == 0 {
+			fmt.Printf("embedded %d statements\n", done)
+			return nil
+		}
+		texts := make([]string, len(statements))
+		for i, s := range statements {
+			texts[i] = embed.Document(s.PaperTitle, s.Name, s.Title, s.Expanded)
+		}
+		vectors, err := client.Documents(ctx, texts)
+		if err != nil {
+			return err
+		}
+		if err := db.PutEmbeddings(ctx, statements, vectors); err != nil {
+			return err
+		}
+		if done += len(statements); done%1024 == 0 {
+			fmt.Fprintln(os.Stderr, "embedded", done)
+		}
+	}
+}
+
 func search(query string) error {
 	ctx := context.Background()
 	db, err := store.OpenDefault(ctx)
@@ -164,7 +204,11 @@ func search(query string) error {
 		return err
 	}
 	defer db.Close()
-	results, err := db.Search(ctx, query, "", 10)
+	vector, err := embed.Default().Query(ctx, query)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "searching by keywords only:", err)
+	}
+	results, err := db.Search(ctx, query, vector, "", 10)
 	if err != nil {
 		return err
 	}

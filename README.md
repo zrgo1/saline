@@ -112,26 +112,40 @@ printed numbers such as "Lemma 3.2" are not included yet.
 
 ## Search
 
-Search needs Postgres. `compose.yaml` runs one on port 5433, open only to this
-machine.
+Search needs Postgres and, to match by meaning, a local embedding model.
+`compose.yaml` runs Postgres on port 5433, open only to this machine. The model
+is Qwen3-Embedding-0.6B (0.6 GB), run by llama.cpp's `llama-server` in a second
+terminal. It uses about 1.8 GB of memory.
 
 ```sh
 docker compose up -d --wait
+llama-server -hf Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0 --embedding --pooling last \
+  -c 8192 -np 1 -b 8192 -ub 8192 --host 127.0.0.1 --port 8091
+```
+
+```sh
 go run ./cmd/eval fetch corpus/eval.json       # download the papers, once
 go run ./cmd/saline index corpus/eval.json
+go run ./cmd/saline embed                      # add the missing vectors
 go run ./cmd/saline search "lower bound for online coloring"
 ```
 
 `corpus/large.json` lists 1,000 more papers. Downloading those takes over an
-hour. Indexing a paper again replaces its statements. Set `SALINE_DATABASE_URL` to use
-another database.
+hour, and embedding their statements about six minutes on an M5 Max. `embed` can
+be stopped and started again. Indexing a paper again replaces its statements and
+drops their vectors.
 
-A statement matches if it shares any word with the query, after stemming.
-Formulas are indexed by symbol name, so `lambda` finds `$\lambda$`. Results are
-ranked with BM25, which gives rare words more weight. It also counts matches in
-the statement's title and the paper's title. Postgres does the stemming, and the
-inverted index and scoring are Saline's own. `corpus/README.md` describes how
-search quality is measured.
+Set `SALINE_DATABASE_URL` or `SALINE_EMBED_URL` to use other servers. If the
+embedding server is not running, search says so and matches keywords only.
+
+A result's score is the similarity of its vector to the query's, plus 0.3 times
+the share of the query that its words match. Vectors find statements that are
+worded differently, and words find exact names. The word score is BM25, which
+gives rare words more weight. It covers the text, the statement's title and the
+paper's title, and formulas are indexed by symbol name, so `lambda` finds
+`$\lambda$`. Postgres does the stemming and stores the vectors. The inverted
+index and the scoring are Saline's own. `corpus/README.md` describes how search
+quality is measured.
 
 ## Use from an agent
 
@@ -149,7 +163,7 @@ go build -o bin/saline ./cmd/saline
 claude mcp add saline -- "$PWD/bin/saline" mcp
 ```
 
-The database must be running. References are followed one step. Labels of
+The database must be running, and the embedding server should be. References are followed one step. Labels of
 equations, sections and algorithms are listed but not followed, because those
 are not indexed.
 
@@ -163,7 +177,7 @@ curl "localhost:8080/v1/statements/2611.00797v1/prelim.tex:39"
 
 | Endpoint | Returns |
 |---|---|
-| `GET /v1/search` | `results`, best first. Takes `q`, and optionally `paper` (an arXiv ID) and `limit` (1 to 50, default 10). |
+| `GET /v1/search` | `results`, best first. Takes `q`, and optionally `paper` (an arXiv ID) and `limit` (1 to 50, default 10). `keywords_only` is true if the embedding server could not be reached. |
 | `GET /v1/statements/{id}` | One statement with its `references` and `unresolved_labels`. |
 | `/mcp` | The MCP tools over streamable HTTP. |
 

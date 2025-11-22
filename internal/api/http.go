@@ -24,7 +24,7 @@ func (s *Server) Handler() http.Handler {
 			}
 		}
 		results, err := s.search(r.Context(), params.Get("q"), params.Get("paper"), limit)
-		s.reply(w, map[string]any{"results": results}, err)
+		s.reply(w, results, err)
 	})
 	mux.HandleFunc("GET /v1/statements/{id...}", func(w http.ResponseWriter, r *http.Request) {
 		detail, err := s.get(r.Context(), r.PathValue("id"))

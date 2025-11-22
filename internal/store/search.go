@@ -2,15 +2,23 @@ package store
 
 import (
 	"context"
+	"strconv"
 
 	"github.com/jackc/pgx/v5"
 )
 
-// Ranking holds the BM25 parameters.
+// Ranking holds the search parameters.
 //
-// A word's frequency in a statement is a weighted sum over fields, as in the
-// simple form of BM25F. K1 controls how soon repeats stop helping, and B how
-// much long statements are held back, from 0 to 1.
+// Keywords are scored with BM25. A word's frequency in a statement is a
+// weighted sum over fields, as in the simple form of BM25F. K1 controls how
+// soon repeats stop helping, and B how much long statements are held back, from
+// 0 to 1.
+//
+// With a query vector, the score is the cosine similarity plus Match times the
+// share of the query that the keywords match. That share is the BM25 score
+// divided by the highest score the query could get. It is near 1 for a rare
+// name found exactly and small for a long question, which is where vectors do
+// better.
 type Ranking struct {
 	K1, B float64
 
@@ -18,54 +26,134 @@ type Ranking struct {
 	Body       float64
 	PaperTitle float64
 	Name       float64 // Words such as "lemma".
+
+	Match float64
 }
 
-// DefaultRanking uses the common values of K1 and B.
-var DefaultRanking = Ranking{K1: 1.2, B: 0.75, Title: 2, Body: 1, PaperTitle: 0.5, Name: 0.5}
+// DefaultRanking uses the common values of K1 and B. corpus/README.md explains
+// how Match was chosen.
+var DefaultRanking = Ranking{K1: 1.2, B: 0.75, Title: 2, Body: 1, PaperTitle: 0.5, Name: 0.5, Match: 0.3}
 
-// Search returns the best keyword matches. A statement matches if it shares
-// any word with the query. The score adds up over shared words, and a word
-// that few statements contain counts for more.
+// keywordScores defines the relation keywords (paper_id, ordinal, score,
+// share).
+//
+// shortcut: the average length scans every statement. Store it when the table
+// is large enough for that to show in query times.
+//
+// MATERIALIZED makes sure that happens once per query. Without it, a plan that
+// Postgres reuses between queries did it once per match.
+const keywordScores = `
+	WITH words AS (
+		SELECT lexeme AS term FROM unnest(to_tsvector('english', $1))
+	), corpus AS MATERIALIZED (
+		SELECT count(*)::float8 AS size, greatest(avg(length), 1)::float8 AS average_length FROM statements
+	), matches AS MATERIALIZED (
+		SELECT term, paper_id, ordinal,
+			$3::float8 * title + $4::float8 * body + $5::float8 * paper_title + $6::float8 * name AS frequency,
+			count(*) OVER (PARTITION BY term) AS containing
+		FROM postings JOIN words USING (term)
+	), rarity AS MATERIALIZED (
+		SELECT term, ln(1 + (size - containing + 0.5) / (containing + 0.5)) * ($7::float8 + 1) AS highest
+		FROM (SELECT DISTINCT term, containing FROM matches) AS counts CROSS JOIN corpus
+	), keywords AS MATERIALIZED (
+		SELECT paper_id, ordinal, score, score / (SELECT sum(highest) FROM rarity) AS share
+		FROM (
+			SELECT paper_id, ordinal, sum(
+				highest * frequency /
+				(frequency + $7::float8 * (1 - $8::float8 + $8::float8 * length / average_length))
+			) AS score
+			FROM matches JOIN rarity USING (term) JOIN statements USING (paper_id, ordinal) CROSS JOIN corpus
+			WHERE frequency > 0 AND ($9 = '' OR paper_id = $9)
+			GROUP BY paper_id, ordinal
+		) AS scores
+	)`
+
+const keywordRanking = keywordScores + `, ranked AS (
+		SELECT paper_id, ordinal, score FROM keywords
+		ORDER BY score DESC, paper_id, ordinal LIMIT $2
+	)`
+
+// shortcut: this compares the query with every vector, which is exact. Add an
+// HNSW index when that is too slow.
+//
+// It adds up a list of partial scores because Postgres cannot tell how many
+// keyword matches there are, and joined them to the vectors one by one. The
+// inner SELECT makes it read the query vector once, not once per row.
+const hybridRanking = keywordScores + `, ranked AS (
+		SELECT paper_id, ordinal, sum(part) AS score
+		FROM (
+			SELECT paper_id, ordinal, 1 - (vector <=> (SELECT $10::text::halfvec)) AS part FROM embeddings
+			WHERE $9 = '' OR paper_id = $9
+			UNION ALL
+			SELECT paper_id, ordinal, $11::float8 * share FROM keywords
+		) AS parts
+		GROUP BY paper_id, ordinal
+		ORDER BY score DESC, paper_id, ordinal LIMIT $2
+	)`
+
+// Search returns the best matches.
+//
+// With a nil vector, a statement matches if it shares any word with the query.
+// The score adds up over shared words, and a word that few statements contain
+// counts for more. With a vector, every statement that has one is ranked, and the
+// others are found by keywords alone.
 //
 // A nonempty paperID keeps only that paper's statements. Their scores are the
 // same as in a search over all papers.
-func (s *Store) Search(ctx context.Context, query, paperID string, limit int) ([]Result, error) {
-	// shortcut: the average length scans every statement. Store it when the
-	// table is large enough for that to show in query times.
-	//
-	// MATERIALIZED makes sure that happens once per query. Without it, a plan
-	// that Postgres reuses between queries did it once per match.
-	rows, err := s.pool.Query(ctx, `
-		WITH words AS (
-			SELECT lexeme AS term FROM unnest(to_tsvector('english', $1))
-		), corpus AS MATERIALIZED (
-			SELECT count(*)::float8 AS size, greatest(avg(length), 1)::float8 AS average_length FROM statements
-		), matches AS (
-			SELECT paper_id, ordinal,
-				$3::float8 * title + $4::float8 * body + $5::float8 * paper_title + $6::float8 * name AS frequency,
-				count(*) OVER (PARTITION BY term) AS containing
-			FROM postings JOIN words USING (term)
-		), ranked AS (
-			SELECT paper_id, ordinal, sum(
-				ln(1 + (size - containing + 0.5) / (containing + 0.5)) *
-				frequency * ($7::float8 + 1) /
-				(frequency + $7::float8 * (1 - $8::float8 + $8::float8 * length / average_length))
-			) AS score
-			FROM matches JOIN statements USING (paper_id, ordinal) CROSS JOIN corpus
-			WHERE frequency > 0 AND ($9 = '' OR paper_id = $9)
-			GROUP BY paper_id, ordinal
-			ORDER BY score DESC, paper_id, ordinal
-			LIMIT $2
-		)
+func (s *Store) Search(ctx context.Context, query string, vector []float32, paperID string, limit int) ([]Result, error) {
+	ranking := keywordRanking
+	args := []any{searchText(query), limit, s.Ranking.Title, s.Ranking.Body, s.Ranking.PaperTitle, s.Ranking.Name,
+		s.Ranking.K1, s.Ranking.B, clean(paperID)}
+	if vector != nil {
+		ranking = hybridRanking
+		args = append(args, vectorText(vector), s.Ranking.Match)
+	}
+	rows, err := s.pool.Query(ctx, ranking+`
 		SELECT `+resultColumns+`, r.score
 		FROM ranked r
 		JOIN statements s USING (paper_id, ordinal)
 		JOIN papers p ON p.id = r.paper_id
-		ORDER BY r.score DESC, r.paper_id, r.ordinal`,
-		searchText(query), limit, s.Ranking.Title, s.Ranking.Body, s.Ranking.PaperTitle, s.Ranking.Name,
-		s.Ranking.K1, s.Ranking.B, clean(paperID))
+		ORDER BY r.score DESC, r.paper_id, r.ordinal`, args...)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, pgx.RowToStructByName[Result])
+}
+
+// Unembedded returns statements that have no vector yet, shortest first so that
+// a batch holds texts of similar length.
+func (s *Store) Unembedded(ctx context.Context, limit int) ([]Result, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT `+resultColumns+`, 0::float8 AS score
+		FROM statements s JOIN papers p ON p.id = s.paper_id
+		WHERE NOT EXISTS (SELECT FROM embeddings e WHERE e.paper_id = s.paper_id AND e.ordinal = s.ordinal)
+		ORDER BY length(s.expanded), s.paper_id, s.ordinal LIMIT $1`, limit)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByName[Result])
+}
+
+// PutEmbeddings stores one vector for each statement.
+func (s *Store) PutEmbeddings(ctx context.Context, statements []Result, vectors [][]float32) error {
+	batch := &pgx.Batch{}
+	for i, st := range statements {
+		batch.Queue(`
+			INSERT INTO embeddings (paper_id, ordinal, vector) VALUES ($1, $2, $3::text::halfvec)
+			ON CONFLICT (paper_id, ordinal) DO UPDATE SET vector = excluded.vector`,
+			st.PaperID, st.Ordinal, vectorText(vectors[i]))
+	}
+	return s.pool.SendBatch(ctx, batch).Close()
+}
+
+// vectorText writes a vector the way pgvector reads it.
+func vectorText(vector []float32) string {
+	out := []byte{'['}
+	for i, x := range vector {
+		if i > 0 {
+			out = append(out, ',')
+		}
+		out = strconv.AppendFloat(out, float64(x), 'g', -1, 32)
+	}
+	return string(append(out, ']'))
 }

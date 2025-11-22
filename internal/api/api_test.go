@@ -17,9 +17,10 @@ import (
 )
 
 type fakeStore struct {
-	paper string
-	limit int
-	fail  bool
+	vector []float32
+	paper  string
+	limit  int
+	fail   bool
 }
 
 var lemma = store.Result{
@@ -29,8 +30,15 @@ var lemma = store.Result{
 }
 var definition = store.Result{PaperID: "math/01", Version: 2, Name: "Definition", Labels: []string{"def:t"}, Expanded: "A tree.", Path: "s/a.tex", Line: 1}
 
-func (f *fakeStore) Search(_ context.Context, query, paper string, limit int) ([]store.Result, error) {
-	f.paper, f.limit = paper, limit
+func embed(_ context.Context, query string) ([]float32, error) {
+	if query == "offline" {
+		return nil, errors.New("connection refused")
+	}
+	return []float32{1}, nil
+}
+
+func (f *fakeStore) Search(_ context.Context, query string, vector []float32, paper string, limit int) ([]store.Result, error) {
+	f.paper, f.limit, f.vector = paper, limit, vector
 	if f.fail {
 		return nil, errors.New("password is hunter2")
 	}
@@ -56,14 +64,15 @@ func (f *fakeStore) WithLabels(_ context.Context, paper string, labels []string)
 
 func TestHTTP(t *testing.T) {
 	db := &fakeStore{}
-	h := (&Server{Store: db, Log: slog.New(slog.DiscardHandler)}).Handler()
+	h := (&Server{Store: db, Log: slog.New(slog.DiscardHandler), Embed: embed}).Handler()
 	for _, tc := range []struct {
 		url    string
 		status int
 		want   string // Part of the body.
 	}{
 		{"/v1/search?q=tree", 200, `"text":"If $a<b$ by`}, // No \u003c.
-		{"/v1/search?q=nothing", 200, `{"results":[]}`},
+		{"/v1/search?q=nothing", 200, `{"results":[],"keywords_only":false}`},
+		{"/v1/search?q=offline", 200, `"keywords_only":true`},
 		{"/v1/search", 400, "query is empty"},
 		{"/v1/search?q=" + strings.Repeat("a", maxQuery+1), 400, "longer than"},
 		{"/v1/search?q=a&limit=0", 400, "limit must be"},
@@ -82,7 +91,7 @@ func TestHTTP(t *testing.T) {
 
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest("GET", "/v1/search?q=a&paper=math/01v2&limit=3", nil))
-	if db.paper != "math/01" || db.limit != 3 {
+	if db.paper != "math/01" || db.limit != 3 || db.vector == nil {
 		t.Errorf("store got paper %q, limit %d", db.paper, db.limit)
 	}
 	var detail Detail
@@ -103,7 +112,7 @@ func TestHTTP(t *testing.T) {
 func TestMCP(t *testing.T) {
 	ctx := context.Background()
 	db := &fakeStore{}
-	s := &Server{Store: db, Log: slog.New(slog.DiscardHandler)}
+	s := &Server{Store: db, Log: slog.New(slog.DiscardHandler), Embed: embed}
 	web := httptest.NewServer(s.Handler())
 	defer web.Close()
 	local, remote := mcp.NewInMemoryTransports()
@@ -144,6 +153,7 @@ func TestMCP(t *testing.T) {
 		call("search_statements", map[string]any{"query": "tree"}, false,
 			"## Lemma (Key)\nid: math/01v2/s/a.tex:7\npaper: Trees, by A; B\nlink: url (license: cc)", `$a<b$`, `$\lambda$`)
 		call("search_statements", map[string]any{"query": "nothing", "paper": "1"}, false, "may not be indexed")
+		call("search_statements", map[string]any{"query": "offline"}, false, "only exact words were matched", "## Lemma")
 		call("search_statements", map[string]any{"query": " "}, true, "query is empty")
 		call("search_statements", map[string]any{}, true, "query")
 		call("get_statement", map[string]any{"id": lemma.Key()}, false, "# Statements it refers to\n\n## Definition", "eq:gone")

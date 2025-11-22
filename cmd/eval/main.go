@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"saline/internal/corpus"
+	"saline/internal/embed"
 	"saline/internal/eval"
 	"saline/internal/latex"
 	"saline/internal/store"
@@ -24,9 +25,10 @@ const (
 	usage = `usage:
   eval fetch <manifest>
   eval run [-v] <manifest>
-  eval search [-v] <queries>
+  eval search [-v] [-keywords] <queries>
 
-search needs the papers to be indexed first. With -v it explains only the
+search needs the papers to be indexed and embedded first. With -keywords it does
+without embeddings. With -v it explains only the
 development queries, so that the test queries stay unseen.`
 
 	requestDelay = 4 * time.Second // arXiv asks for at least three.
@@ -40,6 +42,7 @@ func main() {
 	}
 	flags := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
 	verbose := flags.Bool("v", false, "list every difference")
+	keywords := flags.Bool("keywords", false, "search by keywords only")
 	flags.Parse(os.Args[2:])
 
 	var err error
@@ -55,7 +58,7 @@ func main() {
 			err = run(papers, *verbose)
 		}
 	case "search":
-		err = search(flags.Arg(0), *verbose)
+		err = search(flags.Arg(0), *verbose, *keywords)
 	default:
 		err = errors.New(usage)
 	}
@@ -204,7 +207,7 @@ func explain(p corpus.Paper, c eval.Comparison, problems []latex.Problem) {
 func first(items []string) []string { return items[:min(len(items), 12)] }
 
 // search measures how highly the first right answer to each query ranks.
-func search(name string, verbose bool) error {
+func search(name string, verbose, keywords bool) error {
 	queries, err := eval.ReadQueries(name)
 	if err != nil {
 		return err
@@ -220,6 +223,15 @@ func search(name string, verbose bool) error {
 		return err
 	}
 
+	if !keywords {
+		if missing, err := db.Unembedded(ctx, 1); err != nil {
+			return err
+		} else if len(missing) > 0 {
+			return errors.New("some statements have no vector (run saline embed first)")
+		}
+	}
+
+	client := embed.Default()
 	scores := map[string]*eval.SearchScore{"dev": {}, "test": {}}
 	var times []time.Duration
 	for _, q := range queries {
@@ -229,7 +241,13 @@ func search(name string, verbose bool) error {
 			}
 		}
 		start := time.Now()
-		results, err := db.Search(ctx, q.Query, "", 10)
+		var vector []float32
+		if !keywords {
+			if vector, err = client.Query(ctx, q.Query); err != nil {
+				return err
+			}
+		}
+		results, err := db.Search(ctx, q.Query, vector, "", 10)
 		if err != nil {
 			return err
 		}
