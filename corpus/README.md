@@ -83,13 +83,14 @@ above. 19 draws had no LaTeX source, mostly PDF submissions, and were replaced.
 
 `queries.json` has 68 questions with the statements that answer them, for the
 papers in `pilot.json` and `eval.json`. The papers in `large.json` only make the
-search harder. Index all three first.
+search harder. Index all three first, and start the embedding server.
 
 ```sh
 go run ./cmd/saline index corpus/pilot.json
 go run ./cmd/saline index corpus/eval.json
 go run ./cmd/saline index corpus/large.json
-go run ./cmd/eval search corpus/queries.json
+go run ./cmd/saline embed
+go run ./cmd/eval search corpus/queries.json   # add -keywords to leave out vectors
 ```
 
 **The queries and answers were written by an AI model (Claude), not by people
@@ -124,8 +125,12 @@ differences mean little.
 | | | test | 24 | 31 | 32 | 0.795 |
 | 18,950 | BM25 | dev | 18 | 22 | 29 | 0.618 |
 | | | test | 19 | 26 | 31 | 0.682 |
+| 18,950 | Vectors only | dev | 25 | 32 | 33 | 0.826 |
+| | | test | 26 | 32 | 34 | 0.860 |
+| 18,950 | Vectors and BM25 | dev | 26 | 30 | 33 | 0.839 |
+| | | test | 27 | 33 | 34 | 0.877 |
 
-The last two rows use the same ranking on a larger index. To see whether new
+The two BM25 results use the same ranking on a larger index. To see whether new
 papers also answer the old queries, the new statements among each query's top
 five were read. One did, a definition of differential privacy for q05, and it
 was added.
@@ -135,6 +140,30 @@ settings on `dev` reached an MRR of 0.774, a gain of about two queries. That is
 too little to tell from chance, so the settings were kept. The clearest signal
 was the paper's title: ignoring it lowered the average MRR from 0.723 to 0.649.
 The test queries were run once per row.
+
+### Vectors
+
+Choices were made on `dev`, with these results:
+
+- **Model:** Qwen3-Embedding 0.6B put a right answer first for 25 queries and
+  4B for 24. The 4B is about six times slower, so the 0.6B is used.
+- **Text:** leaving out the paper's title lowered MRR from 0.776 to 0.724.
+  Removing `\label` lowered it from 0.826 to 0.776, so labels are kept.
+- **Mixing:** ranking by vectors alone is good for questions but misses exact
+  names, which the queries hardly cover. So 160 names that occur in one paper
+  only, such as `SMAWK`, were drawn at random. 60 were used to choose how much
+  words count (0.3; anything from 0.15 to 0.4 did about as well on `dev`), and
+  100 to check it:
+
+| Names, 100 held out | Name in first result | In top 10 |
+|---|---:|---:|
+| BM25 | 82 | 87 |
+| Vectors only | 45 | 67 |
+| Both | 78 | 87 |
+
+For names, a result counts if it contains the name. This favors word search by
+design. The new results that vectors bring up were not read for extra right
+answers, so the vector scores may be slightly low.
 
 # Pilot corpus
 
