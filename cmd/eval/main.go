@@ -18,6 +18,7 @@ import (
 	"saline/internal/embed"
 	"saline/internal/eval"
 	"saline/internal/latex"
+	"saline/internal/statement"
 	"saline/internal/store"
 )
 
@@ -140,46 +141,70 @@ func (t totals) String() string {
 	return fmt.Sprintf("| %d | %d | %d | %d | %d |", t.reference, t.found, t.matched, t.prose, t.math)
 }
 
+func (t totals) add(u totals) totals {
+	return totals{t.reference + u.reference, t.found + u.found, t.matched + u.matched, t.prose + u.prose, t.math + u.math}
+}
+
+func count(c eval.Comparison) totals {
+	t := totals{reference: len(c.Pairs) + len(c.Missing), found: len(c.Pairs) + len(c.Extra), matched: len(c.Pairs)}
+	for _, pair := range c.Pairs {
+		if pair.SameProse {
+			t.prose++
+		}
+		if pair.SameMath {
+			t.math++
+		}
+	}
+	return t
+}
+
 func run(papers []corpus.Paper, verbose bool) error {
 	fmt.Println("| Paper | LaTeXML | Saline | Matched | Same prose | Same math |")
 	fmt.Println("|---|---:|---:|---:|---:|---:|")
-	var all totals
+	var all, boxes totals
 	failed := 0
 	for _, p := range papers {
-		references, err := reference(p)
+		references, algorithms, err := reference(p)
 		if err != nil {
 			return err // Without a reference the result would be misleading.
 		}
 		statements, problems, err := p.Statements()
-		c := eval.Compare(statements, references)
-		t := totals{reference: len(references), found: len(statements), matched: len(c.Pairs)}
-		for _, pair := range c.Pairs {
-			if pair.SameProse {
-				t.prose++
-			}
-			if pair.SameMath {
-				t.math++
+		var theorems, captions []statement.Statement
+		for _, s := range statements {
+			if s.Algorithm {
+				s.Environment, s.Text = "algorithm", s.Title
+				captions = append(captions, s)
+			} else {
+				theorems = append(theorems, s)
 			}
 		}
+		c := eval.Compare(theorems, references)
+		t := count(c)
+		box := eval.Compare(captions, algorithms)
+		boxes = boxes.add(count(box))
 		fmt.Printf("| %s %s\n", p.Name(), t)
-		all = totals{all.reference + t.reference, all.found + t.found, all.matched + t.matched, all.prose + t.prose, all.math + t.math}
+		all = all.add(t)
 		if err != nil {
 			failed++
 			fmt.Fprintf(os.Stderr, "%s: failed: %v\n", p.Name(), err)
 		}
 		if verbose {
 			explain(p, c, problems)
+			explain(p, box, nil)
 		}
 	}
 	fmt.Printf("| **Total** %s\n\n", all)
-	fmt.Printf("Papers: %d, failed: %d\n", len(papers), failed)
+	fmt.Printf("Papers: %d, failed: %d\n\n", len(papers), failed)
+	fmt.Println("| | LaTeXML | Saline | Matched | Same caption | Same caption math |")
+	fmt.Println("|---|---:|---:|---:|---:|---:|")
+	fmt.Printf("| Algorithms %s\n", boxes)
 	return nil
 }
 
-func reference(p corpus.Paper) ([]eval.Reference, error) {
+func reference(p corpus.Paper) (theorems, algorithms []eval.Reference, err error) {
 	f, err := os.Open(p.HTMLFile())
 	if err != nil {
-		return nil, fmt.Errorf("%w (run eval fetch first)", err)
+		return nil, nil, fmt.Errorf("%w (run eval fetch first)", err)
 	}
 	defer f.Close()
 	return eval.ParseReference(f)
@@ -271,6 +296,9 @@ func search(name string, verbose, keywords bool) error {
 	fmt.Println("|---|---:|---:|---:|---:|---:|")
 	for _, split := range []string{"dev", "test"} {
 		s := scores[split]
+		if s.Queries == 0 {
+			continue
+		}
 		fmt.Printf("| %s | %d | %d | %d | %d | %.3f |\n", split, s.Queries, s.Hit1, s.Hit3, s.Hit10, s.MRR())
 	}
 	slices.Sort(times)

@@ -9,12 +9,16 @@ import (
 )
 
 func TestParseReference(t *testing.T) {
-	got, err := ParseReference(strings.NewReader(`<p>outside</p>
+	got, boxes, err := ParseReference(strings.NewReader(`<p>outside</p>
 <div class="ltx_theorem ltx_theorem_lemma"><h6 class="ltx_title ltx_title_theorem">Lemma 1 <math alttext="h">h</math>(T).</h6>
 <p>Let <math alttext="x^{\prime}"><mi>x</mi></math> be<br>as in <a class="ltx_ref">Theorem 9</a><cite class="ltx_cite">[Key]</cite><span class="ltx_ERROR">\bad</span>.</p>
-<div class="ltx_theorem ltx_theorem_claim"><p>inner</p></div>after</div>`))
-	if err != nil || len(got) != 2 {
-		t.Fatalf("got %+v, %v", got, err)
+<div class="ltx_theorem ltx_theorem_claim"><p>inner</p></div>after</div>
+<figure class="ltx_float ltx_float_algorithm"><figcaption class="ltx_caption"><span class="ltx_tag">Algorithm 1</span> Find <math alttext="k">k</math></figcaption><p>body</p></figure>`))
+	if err != nil || len(got) != 2 || len(boxes) != 1 {
+		t.Fatalf("got %+v, %+v, %v", got, boxes, err)
+	}
+	if b := boxes[0]; b.Environment != "algorithm" || strings.TrimSpace(b.Prose) != "Find" || !reflect.DeepEqual(b.Formulas, []string{"k"}) {
+		t.Errorf("algorithm %+v", b)
 	}
 	lemma := got[0]
 	if lemma.Environment != "lemma" || lemma.Heading != "Lemma 1 (T)." ||

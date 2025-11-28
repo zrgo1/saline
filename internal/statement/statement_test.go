@@ -132,3 +132,43 @@ func TestExtractExpandsMacros(t *testing.T) {
 		t.Errorf("problems %v", problems)
 	}
 }
+
+func TestExtractAlgorithms(t *testing.T) {
+	for _, tc := range []struct{ name, src, env, title, label string }{
+		{"placement is not a title", `\begin{algorithm}[H]\caption{Greedy}\label{a}x\end{algorithm}`, "algorithm", "Greedy", "a"},
+		{"label in caption", `\begin{algorithm*}\caption[Short]{Long \label{a}one}x\end{algorithm*}`, "algorithm*", "Long one", "a"},
+		{"caption in minipage", `\begin{algorithm2e}\begin{minipage}{1cm}\caption*{Inner}\end{minipage}\end{algorithm2e}`, "algorithm2e", "Inner", ""},
+		{"first caption wins", `\begin{algo}\caption{A}\caption{B}\end{algo}`, "algo", "A", ""},
+		{"captionof", `\begin{algorithm}\captionof{figure}{No}\captionof{algorithm}{Yes}\end{algorithm}`, "algorithm", "Yes", ""},
+		{"macro in caption", `\newcommand{\n}{Name}\begin{algorithm}\caption{\n}\end{algorithm}`, "algorithm", "Name", ""},
+		{"line label", `\begin{algorithm}\begin{algorithmic}\State\label{line}\end{algorithmic}\end{algorithm}`, "algorithm", "", "line"},
+		{"no caption", `\begin{algorithm}x\end{algorithm}\caption{Outside}`, "algorithm", "", ""},
+		{"malformed caption", `\begin{algorithm}\caption\end{algorithm}`, "algorithm", "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, _ := extract(t, map[string]string{"main.tex": tc.src})
+			if len(got) != 1 {
+				t.Fatalf("got %+v", got)
+			}
+			label := ""
+			if len(got[0].Labels) > 0 {
+				label = got[0].Labels[0]
+			}
+			if s := got[0]; !s.Algorithm || s.Name != "Algorithm" || s.Environment != tc.env || s.Title != tc.title || label != tc.label {
+				t.Errorf("got %+v", s)
+			}
+		})
+	}
+
+	// A theorem declaration takes priority, and its option is a title.
+	got, _ := extract(t, map[string]string{"main.tex": `\newtheorem{algorithm}{Procedure}\begin{algorithm}[Greedy]\caption{x}\end{algorithm}`})
+	if len(got) != 1 || got[0].Algorithm || got[0].Name != "Procedure" || got[0].Title != "Greedy" {
+		t.Errorf("declared: got %+v", got)
+	}
+
+	// Comments go, but a percent sign in a listing stays.
+	got, _ = extract(t, map[string]string{"main.tex": "\\begin{algorithm}% no\n\\begin{lstlisting}\na % b\n\\end{lstlisting}\\end{algorithm}"})
+	if len(got) != 1 || got[0].Text != "\\begin{lstlisting}\na % b\n\\end{lstlisting}" {
+		t.Errorf("listing: got %+v", got)
+	}
+}

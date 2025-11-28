@@ -8,3 +8,7 @@
 | **Total** | 97 | 95 | 95 | 95 | 93 |
 
 Papers: 5, failed: 0
+
+| | LaTeXML | Saline | Matched | Same caption | Same caption math |
+|---|---:|---:|---:|---:|---:|
+| Algorithms | 7 | 7 | 7 | 7 | 7 |

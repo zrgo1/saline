@@ -18,13 +18,15 @@ type Reference struct {
 	Formulas    []string // TeX source of each formula, with macros expanded.
 }
 
-// ParseReference returns the theorem-like blocks in document order.
-func ParseReference(r io.Reader) ([]Reference, error) {
+// ParseReference returns the theorem-like blocks and the algorithm boxes, each
+// in document order. For an algorithm, Prose and Formulas cover the caption
+// only, because LaTeXML does not read every pseudocode package.
+func ParseReference(r io.Reader) (theorems, algorithms []Reference, err error) {
 	root, err := html.Parse(r)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	var blocks []*Reference
+	var blocks, boxes []*Reference
 	var visit func(n *html.Node, block *Reference, heading bool)
 	visit = func(n *html.Node, block *Reference, heading bool) {
 		if n.Type == html.TextNode && block != nil {
@@ -46,6 +48,9 @@ func ParseReference(r io.Reader) ([]Reference, error) {
 				}
 				blocks = append(blocks, block)
 			}
+			if slices.Contains(classes, "ltx_float_algorithm") || slices.Contains(classes, "ltx_algorithm") {
+				boxes = append(boxes, algorithm(n))
+			}
 			switch {
 			case n.Data == "math":
 				if block != nil && !heading {
@@ -65,12 +70,43 @@ func ParseReference(r io.Reader) ([]Reference, error) {
 	}
 	visit(root, nil, false)
 
+	return tidy(blocks), tidy(boxes), nil
+}
+
+func tidy(blocks []*Reference) []Reference {
 	out := make([]Reference, len(blocks))
 	for i, block := range blocks {
 		out[i] = *block
 		out[i].Heading = strings.Join(strings.Fields(block.Heading), " ")
 	}
-	return out, nil
+	return out
+}
+
+// algorithm reads the caption of an algorithm box.
+func algorithm(box *html.Node) *Reference {
+	ref := &Reference{Environment: "algorithm"}
+	var visit func(n *html.Node, caption bool)
+	visit = func(n *html.Node, caption bool) {
+		if n.Type == html.TextNode && caption {
+			ref.Prose += n.Data
+		}
+		classes := strings.Fields(attr(n, "class"))
+		switch {
+		case n.Data == "math" && caption:
+			ref.Formulas = append(ref.Formulas, attr(n, "alttext"))
+			ref.Prose += " "
+			return
+		case slices.Contains(classes, "ltx_tag"), slices.Contains(classes, "ltx_ref"), slices.Contains(classes, "ltx_cite"):
+			return
+		case slices.Contains(classes, "ltx_caption"):
+			caption = true
+		}
+		for child := n.FirstChild; child != nil; child = child.NextSibling {
+			visit(child, caption)
+		}
+	}
+	visit(box, false)
+	return ref
 }
 
 func attr(n *html.Node, key string) string {

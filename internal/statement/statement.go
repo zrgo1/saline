@@ -1,4 +1,4 @@
-// Package statement finds theorem-like statements in a paper.
+// Package statement finds theorem-like statements and algorithms in a paper.
 package statement
 
 import (
@@ -13,6 +13,8 @@ import (
 // Statement is a theorem, lemma, definition or similar. Body is what the
 // author wrote. Text and Title have the paper's macros expanded and comments
 // removed.
+//
+// An algorithm box is also a statement. Its title is its caption.
 type Statement struct {
 	Environment string   `json:"environment"`
 	Name        string   `json:"name"`
@@ -23,6 +25,10 @@ type Statement struct {
 	Path        string   `json:"path"`
 	Line        int      `json:"line"`
 	Column      int      `json:"column"`
+
+	// Algorithm is true for an algorithm box. It is false for a theorem-like
+	// environment that the paper happens to call an algorithm.
+	Algorithm bool `json:"-"`
 }
 
 // open is an environment whose \end has not been reached.
@@ -65,12 +71,17 @@ func Extract(doc *latex.Document, files map[string]string) ([]Statement, []latex
 		case `\begin`:
 			next := open{env: env, offset: cmd.Offset, index: -1}
 			theorem, title, ok := header(r, env)
-			if printed, declared := names[theorem]; ok && declared {
+			printed, declared := names[theorem]
+			box := !declared && isAlgorithm(env)
+			if box {
+				printed, title = "Algorithm", "" // What header read is a placement such as [ht].
+			}
+			if ok && (declared || box) {
 				pos := doc.Position(cmd.Offset)
 				next.index, next.bodyStart = len(found), r.Offset()
 				found = append(found, Statement{
 					Environment: theorem, Name: printed, Title: title, Labels: []string{},
-					Path: pos.Path, Line: pos.Line, Column: pos.Column,
+					Path: pos.Path, Line: pos.Line, Column: pos.Column, Algorithm: box,
 				})
 			}
 			stack = append(stack, next)
@@ -97,14 +108,31 @@ func Extract(doc *latex.Document, files map[string]string) ([]Statement, []latex
 				stack = stack[:i]
 				break
 			}
+		case `\caption`, `\captionof`, `\TitleOfAlgo`:
+			// A caption may be inside a minipage or similar.
+			for i := len(stack) - 1; i >= 0; i-- {
+				if n := stack[i].index; n >= 0 {
+					if found[n].Algorithm && found[n].Title == "" {
+						found[n].Title = caption(src, cmd)
+					}
+					break
+				}
+			}
 		case `\label`:
 			// A label inside a nested equation or list belongs to that instead.
-			if len(stack) == 0 || stack[len(stack)-1].index < 0 {
-				continue
-			}
-			if arg, err := r.Required(); err == nil {
-				s := &found[stack[len(stack)-1].index]
-				s.Labels = append(s.Labels, arg.Body)
+			// In an algorithm it often marks a line, and a reference to a line
+			// is best answered with the whole algorithm.
+			for i := len(stack) - 1; i >= 0; i-- {
+				n := stack[i].index
+				if n < 0 {
+					continue
+				}
+				if i == len(stack)-1 || found[n].Algorithm {
+					if arg, err := r.Required(); err == nil {
+						found[n].Labels = append(found[n].Labels, arg.Body)
+					}
+				}
+				break
 			}
 		}
 	}
@@ -173,4 +201,48 @@ func header(r *latex.ArgReader, env string) (theorem, title string, ok bool) {
 		return "", "", false
 	}
 	return inner.Body, title, true
+}
+
+// isAlgorithm reports whether an environment is an algorithm box. The names
+// come from the algorithm, algorithm2e and algo packages, and from common
+// wrappers.
+func isAlgorithm(env string) bool {
+	switch strings.ToLower(strings.TrimSuffix(env, "*")) {
+	case "algorithm", "algorithm2e", "algo", "algocf", "breakablealgorithm", "lyxalgorithm":
+		return true
+	}
+	return false
+}
+
+// caption returns the text of a caption command without any label in it, or
+// an empty string if it cannot be read.
+func caption(src string, cmd latex.Command) string {
+	start := cmd.End
+	if strings.HasPrefix(src[start:], "*") {
+		start++
+	}
+	r := latex.NewArgReader(src, start)
+	if cmd.Name == `\captionof` {
+		if kind, err := r.Required(); err != nil || !isAlgorithm(kind.Body) {
+			return ""
+		}
+	}
+	if _, _, err := r.Optional(); err != nil { // A short form for the list of algorithms.
+		return ""
+	}
+	arg, err := r.Required()
+	if err != nil || !strings.HasPrefix(arg.Raw, "{") {
+		return ""
+	}
+	text := arg.Body
+	for label := range latex.Commands(arg.Body) {
+		if label.Name != `\label` {
+			continue
+		}
+		r := latex.NewArgReader(arg.Body, label.End)
+		if _, err := r.Required(); err == nil {
+			text = strings.Replace(text, arg.Body[label.Offset:r.Offset()], "", 1)
+		}
+	}
+	return strings.TrimSpace(text)
 }

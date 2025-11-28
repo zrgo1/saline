@@ -20,6 +20,17 @@ var skipped = map[string]int{
 	`\text`: 0, `\textbf`: 0, `\textit`: 0, `\textsc`: 0, `\textsf`: 0, `\texttt`: 0, `\textrm`: 0, `\textnormal`: 0,
 	`\emph`: 0, `\mathrm`: 0, `\mathbf`: 0, `\mathbb`: 0, `\mathcal`: 0, `\mathsf`: 0, `\mathit`: 0, `\mathfrak`: 0,
 	`\boldsymbol`: 0, `\bm`: 0, `\operatorname`: 0, `\ensuremath`: 0, `\mbox`: 0,
+	// Pseudocode. Words such as "if" and "return" carry little meaning, and
+	// "state" is misleading.
+	`\State`: 0, `\Statex`: 0, `\STATE`: 0, `\STATEx`: 0, `\If`: 0, `\IF`: 0, `\ElsIf`: 0, `\ELSIF`: 0, `\Else`: 0, `\ELSE`: 0,
+	`\EndIf`: 0, `\ENDIF`: 0, `\For`: 0, `\FOR`: 0, `\ForAll`: 0, `\FORALL`: 0, `\EndFor`: 0, `\ENDFOR`: 0,
+	`\While`: 0, `\WHILE`: 0, `\EndWhile`: 0, `\ENDWHILE`: 0, `\Return`: 0, `\RETURN`: 0, `\Comment`: 0, `\COMMENT`: 0,
+	`\Require`: 0, `\REQUIRE`: 0, `\Ensure`: 0, `\ENSURE`: 0, `\Procedure`: 0, `\EndProcedure`: 0, `\Function`: 0, `\EndFunction`: 0,
+	`\Call`: 0, `\uIf`: 0, `\eIf`: 0, `\ForEach`: 0, `\KwIn`: 0, `\KwOut`: 0, `\KwData`: 0, `\KwResult`: 0, `\KwTo`: 0,
+	`\tcp`: 0, `\tcc`: 0, `\DontPrintSemicolon`: 0, `\LinesNumbered`: 0, `\SetAlgoLined`: 0,
+	`\SetKwInOut`: 2, `\SetKwInput`: 2, `\SetKwFunction`: 2, `\SetKw`: 2, `\algrenewcommand`: 2,
+	`\caption`: 0, `\centering`: 0, `\small`: 0, `\footnotesize`: 0,
+
 	`\displaystyle`: 0, `\quad`: 0, `\qquad`: 0, `\item`: 0, `\nonumber`: 0, `\noindent`: 0,
 }
 

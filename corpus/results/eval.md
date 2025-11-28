@@ -53,3 +53,7 @@
 | **Total** | 980 | 976 | 976 | 971 | 886 |
 
 Papers: 50, failed: 1
+
+| | LaTeXML | Saline | Matched | Same caption | Same caption math |
+|---|---:|---:|---:|---:|---:|
+| Algorithms | 57 | 55 | 55 | 54 | 54 |
