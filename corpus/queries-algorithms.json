@@ -1,0 +1,210 @@
+[
+  {
+    "id": "a01",
+    "split": "test",
+    "query": "repeatedly discard the worst items until only logarithmically many candidates remain",
+    "relevant": [
+      "2610.15896v1/Source/twoalgos.tex:3"
+    ]
+  },
+  {
+    "id": "a02",
+    "split": "test",
+    "query": "compute graph edit distance recursively with a balanced separator",
+    "relevant": [
+      "2608.04583v2/arxiv_update.tex:408"
+    ]
+  },
+  {
+    "id": "a03",
+    "split": "test",
+    "query": "peeling algorithm for directed densest subgraph when the ratio of the two sides is guessed",
+    "relevant": [
+      "2610.00846v1/examples.tex:65"
+    ]
+  },
+  {
+    "id": "a04",
+    "split": "test",
+    "query": "approximate feedback vertex set by repeatedly rounding variables that are at least one half",
+    "relevant": [
+      "2609.04414v1/algo-SD-2.tex:98"
+    ]
+  },
+  {
+    "id": "a05",
+    "split": "test",
+    "query": "sample a random temporal walk recursively starting from a set of vertices",
+    "relevant": [
+      "2610.30123v1/main.tex:1289"
+    ]
+  },
+  {
+    "id": "a06",
+    "split": "test",
+    "query": "Python code for exponentiation by repeated squaring without recursion",
+    "relevant": [
+      "1803.07199v3/fib.tex:325"
+    ]
+  },
+  {
+    "id": "a07",
+    "split": "test",
+    "query": "answer a query for the nearest minimum cut between two vertices",
+    "relevant": [
+      "2609.31290v1/main_ArXiv.tex:1225"
+    ]
+  },
+  {
+    "id": "a08",
+    "split": "test",
+    "query": "enumerate the tuples of node visit counts for paths in a trinomial tree",
+    "relevant": [
+      "2510.02727v2/main_elsarticle.tex:3683"
+    ]
+  },
+  {
+    "id": "a10",
+    "split": "test",
+    "query": "upper confidence bound bandit where several objectives are combined with fixed weights",
+    "relevant": [
+      "2611.19634v2/main.tex:3119"
+    ]
+  },
+  {
+    "id": "a11",
+    "split": "test",
+    "query": "recompute only the most sensitive components of a composed function in higher precision",
+    "relevant": [
+      "2601.21623v3/main.tex:332"
+    ]
+  },
+  {
+    "id": "a12",
+    "split": "test",
+    "query": "list all Pareto optimal intervention sets of a causal graph",
+    "relevant": [
+      "2611.19634v2/main.tex:695"
+    ]
+  },
+  {
+    "id": "a13",
+    "split": "test",
+    "query": "local edge cut test that grows a DFS tree and reverses the path to a random edge",
+    "relevant": [
+      "2610.21531v2/arxiv.tex:1294"
+    ]
+  },
+  {
+    "id": "a14",
+    "split": "test",
+    "query": "5-approximation for multi-depot vehicle routing with split deliveries",
+    "relevant": [
+      "2601.01841v2/main.tex:703"
+    ]
+  },
+  {
+    "id": "a16",
+    "split": "test",
+    "query": "multi-depot vehicle routing approximation that starts from a spanning forest with one depot per tree",
+    "relevant": [
+      "2601.01841v2/main.tex:1134"
+    ]
+  },
+  {
+    "id": "a17",
+    "split": "test",
+    "query": "approximate the elementwise product of two tensor trains by sketching",
+    "relevant": [
+      "2611.13862v1/app_tn_multiplications.tex:151"
+    ]
+  },
+  {
+    "id": "a18",
+    "split": "test",
+    "query": "compute a Fibonacci number by multiplying 2x2 matrices in a loop",
+    "relevant": [
+      "1803.07199v3/fib.tex:725"
+    ]
+  },
+  {
+    "id": "a19",
+    "split": "test",
+    "query": "interaction between a private mechanism and an analyst who picks each query after seeing earlier answers",
+    "relevant": [
+      "2611.05602v1/MAIN.tex:475"
+    ]
+  },
+  {
+    "id": "a20",
+    "split": "test",
+    "query": "join two treaps from the bottom up",
+    "relevant": [
+      "2609.14746v1/A1_treaps.tex:13"
+    ]
+  },
+  {
+    "id": "a21",
+    "split": "test",
+    "query": "greedily cover a text corpus with the word bundle that has the best ratio, falling back to single characters",
+    "relevant": [
+      "2611.15074v1/sections/binary-bicriteria-reorganized.tex:101"
+    ]
+  },
+  {
+    "id": "a22",
+    "split": "test",
+    "query": "train a neural network by solving the last layer in closed form on every minibatch",
+    "relevant": [
+      "2510.04606v3/neurips_2026.tex:940"
+    ]
+  },
+  {
+    "id": "a23",
+    "split": "test",
+    "query": "policy update with a projected critic for partially observable reinforcement learning",
+    "relevant": [
+      "2611.07069v1/algorithm_layout_trial.tex:111"
+    ]
+  },
+  {
+    "id": "a24",
+    "split": "test",
+    "query": "energy natural gradient optimizer for physics-informed neural networks",
+    "relevant": [
+      "2611.18409v1/arxiv_version.tex:769"
+    ]
+  },
+  {
+    "id": "a26",
+    "split": "test",
+    "query": "couple one step of a mean-field nonlinear dynamics started from two distributions",
+    "relevant": [
+      "2607.29016v2/final_version/journal_version.tex:1728"
+    ]
+  },
+  {
+    "id": "a27",
+    "split": "test",
+    "query": "learn a flow matching prior from corrupted measurements by alternating guided sampling and training",
+    "relevant": [
+      "2611.05202v1/main.tex:411"
+    ]
+  },
+  {
+    "id": "a29",
+    "split": "test",
+    "query": "interdiction for a linear minimization problem using a Lagrangian multiplier and knapsack subproblems",
+    "relevant": [
+      "2604.23334v2/main.tex:393"
+    ]
+  },
+  {
+    "id": "a30",
+    "split": "test",
+    "query": "infer a causal graph from how interpretable representations change over time",
+    "relevant": [
+      "2610.42028v1/example_paper.tex:257"
+    ]
+  }
+]
