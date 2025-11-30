@@ -17,10 +17,8 @@ import (
 )
 
 type fakeStore struct {
-	vector []float32
-	paper  string
-	limit  int
-	fail   bool
+	query store.Query
+	fail  bool
 }
 
 var lemma = store.Result{
@@ -37,12 +35,12 @@ func embed(_ context.Context, query string) ([]float32, error) {
 	return []float32{1}, nil
 }
 
-func (f *fakeStore) Search(_ context.Context, query string, vector []float32, paper string, limit int) ([]store.Result, error) {
-	f.paper, f.limit, f.vector = paper, limit, vector
+func (f *fakeStore) Search(_ context.Context, q store.Query) ([]store.Result, error) {
+	f.query = q
 	if f.fail {
 		return nil, errors.New("password is hunter2")
 	}
-	if query == "nothing" {
+	if q.Text == "nothing" {
 		return nil, nil
 	}
 	return []store.Result{lemma}, nil
@@ -90,9 +88,9 @@ func TestHTTP(t *testing.T) {
 	}
 
 	w := httptest.NewRecorder()
-	h.ServeHTTP(w, httptest.NewRequest("GET", "/v1/search?q=a&paper=math/01v2&limit=3", nil))
-	if db.paper != "math/01" || db.limit != 3 || db.vector == nil {
-		t.Errorf("store got paper %q, limit %d", db.paper, db.limit)
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/v1/search?q=a&paper=math/01v2&kind=algorithm&limit=3", nil))
+	if db.query.Paper != "math/01" || db.query.Kind != "algorithm" || db.query.Limit != 3 || db.query.Vector == nil {
+		t.Errorf("store got paper %q, limit %d", db.query.Paper, db.query.Limit)
 	}
 	var detail Detail
 	w = httptest.NewRecorder()
@@ -172,5 +170,17 @@ func TestMCPRejectsOtherSites(t *testing.T) {
 	h.ServeHTTP(w, r)
 	if w.Code != http.StatusForbidden {
 		t.Errorf("got %d", w.Code)
+	}
+}
+
+func TestCut(t *testing.T) {
+	if got := cut("éé", 2); got != "éé" {
+		t.Errorf("short: got %q", got)
+	}
+	if got := cut("ééé", 2); !strings.HasPrefix(got, "éé\n[cut") {
+		t.Errorf("long: got %q", got)
+	}
+	if got := cut("ééé", 0); got != "ééé" {
+		t.Errorf("no limit: got %q", got)
 	}
 }

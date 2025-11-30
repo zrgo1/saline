@@ -208,7 +208,7 @@ func search(query string) error {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "searching by keywords only:", err)
 	}
-	results, err := db.Search(ctx, query, vector, "", 10)
+	results, err := db.Search(ctx, store.Query{Text: query, Vector: vector, Limit: 10})
 	if err != nil {
 		return err
 	}

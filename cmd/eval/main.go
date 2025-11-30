@@ -26,7 +26,7 @@ const (
 	usage = `usage:
   eval fetch <manifest>
   eval run [-v] <manifest>
-  eval search [-v] [-keywords] <queries>
+  eval search [-v] [-keywords] [-kind name] <queries>
 
 search needs the papers to be indexed and embedded first. With -keywords it does
 without embeddings. With -v it explains only the
@@ -44,6 +44,7 @@ func main() {
 	flags := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
 	verbose := flags.Bool("v", false, "list every difference")
 	keywords := flags.Bool("keywords", false, "search by keywords only")
+	kind := flags.String("kind", "", "return only statements with this printed name, such as algorithm")
 	flags.Parse(os.Args[2:])
 
 	var err error
@@ -59,7 +60,7 @@ func main() {
 			err = run(papers, *verbose)
 		}
 	case "search":
-		err = search(flags.Arg(0), *verbose, *keywords)
+		err = search(flags.Arg(0), *kind, *verbose, *keywords)
 	default:
 		err = errors.New(usage)
 	}
@@ -232,7 +233,7 @@ func explain(p corpus.Paper, c eval.Comparison, problems []latex.Problem) {
 func first(items []string) []string { return items[:min(len(items), 12)] }
 
 // search measures how highly the first right answer to each query ranks.
-func search(name string, verbose, keywords bool) error {
+func search(name, kind string, verbose, keywords bool) error {
 	queries, err := eval.ReadQueries(name)
 	if err != nil {
 		return err
@@ -272,7 +273,7 @@ func search(name string, verbose, keywords bool) error {
 				return err
 			}
 		}
-		results, err := db.Search(ctx, q.Query, vector, "", 10)
+		results, err := db.Search(ctx, store.Query{Text: q.Query, Vector: vector, Kind: kind, Limit: 10})
 		if err != nil {
 			return err
 		}

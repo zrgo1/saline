@@ -23,7 +23,9 @@ func (s *Server) Handler() http.Handler {
 				limit = -1 // Rejected by search.
 			}
 		}
-		results, err := s.search(r.Context(), params.Get("q"), params.Get("paper"), limit)
+		results, err := s.search(r.Context(), store.Query{
+			Text: params.Get("q"), Paper: params.Get("paper"), Kind: params.Get("kind"), Limit: limit,
+		})
 		s.reply(w, results, err)
 	})
 	mux.HandleFunc("GET /v1/statements/{id...}", func(w http.ResponseWriter, r *http.Request) {

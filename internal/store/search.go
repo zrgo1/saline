@@ -68,8 +68,11 @@ const keywordScores = `
 		) AS scores
 	)`
 
+// ofKind keeps statements with a printed name. An empty name keeps them all.
+const ofKind = `($10 = '' OR (paper_id, ordinal) IN (SELECT paper_id, ordinal FROM statements WHERE lower(name) = lower($10)))`
+
 const keywordRanking = keywordScores + `, ranked AS (
-		SELECT paper_id, ordinal, score FROM keywords
+		SELECT paper_id, ordinal, score FROM keywords WHERE ` + ofKind + `
 		ORDER BY score DESC, paper_id, ordinal LIMIT $2
 	)`
 
@@ -82,14 +85,24 @@ const keywordRanking = keywordScores + `, ranked AS (
 const hybridRanking = keywordScores + `, ranked AS (
 		SELECT paper_id, ordinal, sum(part) AS score
 		FROM (
-			SELECT paper_id, ordinal, 1 - (vector <=> (SELECT $10::text::halfvec)) AS part FROM embeddings
+			SELECT paper_id, ordinal, 1 - (vector <=> (SELECT $11::text::halfvec)) AS part FROM embeddings
 			WHERE $9 = '' OR paper_id = $9
 			UNION ALL
-			SELECT paper_id, ordinal, $11::float8 * share FROM keywords
+			SELECT paper_id, ordinal, $12::float8 * share FROM keywords
 		) AS parts
+		WHERE ` + ofKind + `
 		GROUP BY paper_id, ordinal
 		ORDER BY score DESC, paper_id, ordinal LIMIT $2
 	)`
+
+// Query is a search request. Only Text and Limit are required.
+type Query struct {
+	Text   string
+	Vector []float32 // Made from Text by the embedding model.
+	Paper  string    // An arXiv identifier without the version.
+	Kind   string    // A printed name such as "Algorithm", in any case.
+	Limit  int
+}
 
 // Search returns the best matches.
 //
@@ -98,15 +111,14 @@ const hybridRanking = keywordScores + `, ranked AS (
 // counts for more. With a vector, every statement that has one is ranked, and the
 // others are found by keywords alone.
 //
-// A nonempty paperID keeps only that paper's statements. Their scores are the
-// same as in a search over all papers.
-func (s *Store) Search(ctx context.Context, query string, vector []float32, paperID string, limit int) ([]Result, error) {
+// Paper and Kind only leave results out. The scores of the others stay the same.
+func (s *Store) Search(ctx context.Context, q Query) ([]Result, error) {
 	ranking := keywordRanking
-	args := []any{searchText(query), limit, s.Ranking.Title, s.Ranking.Body, s.Ranking.PaperTitle, s.Ranking.Name,
-		s.Ranking.K1, s.Ranking.B, clean(paperID)}
-	if vector != nil {
+	args := []any{searchText(q.Text), q.Limit, s.Ranking.Title, s.Ranking.Body, s.Ranking.PaperTitle, s.Ranking.Name,
+		s.Ranking.K1, s.Ranking.B, clean(q.Paper), clean(q.Kind)}
+	if q.Vector != nil {
 		ranking = hybridRanking
-		args = append(args, vectorText(vector), s.Ranking.Match)
+		args = append(args, vectorText(q.Vector), s.Ranking.Match)
 	}
 	rows, err := s.pool.Query(ctx, ranking+`
 		SELECT `+resultColumns+`, r.score

@@ -1,7 +1,7 @@
 # Saline
 
-Saline aims to make the contents of research papers searchable. It reads arXiv source bundles, extracts their theorems, definitions
-and similar statements, and serves them to people and agents. Bundles are read
+Saline aims to make the contents of research papers searchable. It reads arXiv source bundles, extracts their theorems, definitions,
+algorithms and similar statements, and serves them to people and agents. Bundles are read
 in memory, and nothing in them is executed.
 
 ## Inspect a bundle
@@ -69,8 +69,8 @@ local packages, and `\import` or `\subfile` are not followed.
 
 ## Extract statements
 
-`extract` lists the paper's theorems, lemmas, definitions and similar
-statements in reading order, as JSON.
+`extract` lists the paper's theorems, lemmas, definitions, algorithms and
+similar statements in reading order, as JSON.
 
 ```sh
 go run ./cmd/saline extract paper.tar.gz
@@ -96,6 +96,11 @@ Environments come from `\newtheorem` and `\declaretheorem`, in the paper or in
 style and class files in the bundle. Common names such as `theorem` and `lemma`
 also work without a declaration. `restatable` environments are supported.
 `labels` leaves out labels that belong to a nested equation or list.
+
+Algorithms come from the `algorithm`, `algorithm2e` and `algo` environments and
+a few common wrappers. The name is `Algorithm` and the title is the caption. The
+pseudocode stays as LaTeX, whichever package it uses, and `labels` includes the
+labels of its lines. Pseudocode outside such a box is not found.
 
 `body` is what the author wrote. `text` and `title` have the paper's own macros
 expanded and comments removed. Macros come from `\newcommand` and its variants,
@@ -152,7 +157,8 @@ quality is measured.
 Saline is also an [MCP](https://modelcontextprotocol.io) server with two
 read-only tools:
 
-- `search_statements` finds statements by what they say, in all papers or one.
+- `search_statements` finds statements by what they say, in all papers or one. It
+  can return one kind only, such as algorithms.
 - `get_statement` returns a statement and the ones it refers to in the same
   paper, such as the definition behind `\cref{def:x}`.
 
@@ -164,8 +170,8 @@ claude mcp add saline -- "$PWD/bin/saline" mcp
 ```
 
 The database must be running, and the embedding server should be. References are followed one step. Labels of
-equations, sections and algorithms are listed but not followed, because those
-are not indexed.
+equations and sections are listed but not followed, because those are not
+indexed.
 
 ## HTTP API
 
@@ -177,7 +183,7 @@ curl "localhost:8080/v1/statements/2611.00797v1/prelim.tex:39"
 
 | Endpoint | Returns |
 |---|---|
-| `GET /v1/search` | `results`, best first. Takes `q`, and optionally `paper` (an arXiv ID) and `limit` (1 to 50, default 10). `keywords_only` is true if the embedding server could not be reached. |
+| `GET /v1/search` | `results`, best first. Takes `q`, and optionally `paper` (an arXiv ID), `kind` (a printed name such as `algorithm`) and `limit` (1 to 50, default 10). `keywords_only` is true if the embedding server could not be reached. |
 | `GET /v1/statements/{id}` | One statement with its `references` and `unresolved_labels`. |
 | `/mcp` | The MCP tools over streamable HTTP. |
 
