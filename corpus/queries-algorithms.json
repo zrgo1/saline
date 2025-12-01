@@ -20,7 +20,8 @@
     "split": "test",
     "query": "peeling algorithm for directed densest subgraph when the ratio of the two sides is guessed",
     "relevant": [
-      "2610.00846v1/examples.tex:65"
+      "2610.00846v1/examples.tex:65",
+      "2610.00846v1/examples.tex:13"
     ]
   },
   {
@@ -124,7 +125,8 @@
     "split": "test",
     "query": "compute a Fibonacci number by multiplying 2x2 matrices in a loop",
     "relevant": [
-      "1803.07199v3/fib.tex:725"
+      "1803.07199v3/fib.tex:725",
+      "1803.07199v3/fib.tex:792"
     ]
   },
   {
@@ -156,7 +158,8 @@
     "split": "test",
     "query": "train a neural network by solving the last layer in closed form on every minibatch",
     "relevant": [
-      "2510.04606v3/neurips_2026.tex:940"
+      "2510.04606v3/neurips_2026.tex:940",
+      "2510.04606v3/neurips_2026.tex:381"
     ]
   },
   {

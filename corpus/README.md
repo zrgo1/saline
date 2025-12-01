@@ -30,6 +30,22 @@ is independent software but not ground truth.
 | Same prose | 971 |
 | Same math | 886 |
 
+Algorithms were added later and compared by caption, since LaTeXML does not read
+every pseudocode package. The papers below include the five pilot papers.
+
+| Algorithms | |
+|---|---:|
+| Boxes LaTeXML shows | 64 |
+| Found by Saline | 62 |
+| Also in LaTeXML | 62 |
+| Same caption | 61 |
+
+The two missing boxes are in the paper with two root documents. The caption that
+differs has the same words, but LaTeXML puts them outside the formula. The text
+of 30 random algorithms from all 1,241 was also read by eye. All were real
+algorithms with the right caption, or with none in the paper. About five
+contained layout commands such as `\setlength`, which are left in.
+
 Per-paper results are in `results/eval.md`. These papers had not been used for
 development before this run. Once their failures guide fixes, later scores on
 them are no longer a fair test, and a new sample is needed.
@@ -73,8 +89,8 @@ above. 19 draws had no LaTeX source, mostly PDF submissions, and were replaced.
 - The 280 papers with no statements were searched for theorem-like text. About
   15 have some that Saline misses, nearly always headings typed by hand, such as
   `\paragraph{Proposition 1.}`. The others appear to have none.
-- 440 papers have an algorithm environment, including 81 of those 280. Saline
-  does not index algorithms yet.
+- 440 papers have an algorithm environment, including 81 of those 280. These
+  counts are from before Saline read algorithms.
 - 44 includes were not followed. Most have a file name built by a macro.
 - About 80 statements have LaTeX in their printed name, such as `\bf Lemma` or
   `\protect\lemmaname`.
@@ -129,6 +145,8 @@ differences mean little.
 | | | test | 26 | 32 | 34 | 0.860 |
 | 18,950 | Vectors and BM25 | dev | 26 | 30 | 33 | 0.839 |
 | | | test | 27 | 33 | 34 | 0.877 |
+| 20,190 | Same, with algorithms indexed | dev | 25 | 30 | 33 | 0.819 |
+| | | test | 27 | 33 | 34 | 0.877 |
 
 The two BM25 results use the same ranking on a larger index. To see whether new
 papers also answer the old queries, the new statements among each query's top
@@ -140,6 +158,25 @@ settings on `dev` reached an MRR of 0.774, a gain of about two queries. That is
 too little to tell from chance, so the settings were kept. The clearest signal
 was the paper's title: ignoring it lowered the average MRR from 0.723 to 0.649.
 The test queries were run once per row.
+
+### Algorithms
+
+`queries-algorithms.json` has one query for each of 26 algorithms, from a random
+draw of 30. Four were skipped as unclear on their own. The queries were written
+and committed like the others. Reading the top results then added a second
+answer to three of them. Nothing was tuned on these queries, but the `kind`
+filter was added after seeing them: theorems about an algorithm often outrank
+the algorithm itself.
+
+| 26 queries, 20,190 statements | Hit@1 | Hit@3 | Hit@10 | MRR@10 |
+|---|---:|---:|---:|---:|
+| BM25 | 9 | 14 | 19 | 0.466 |
+| Vectors and BM25 | 15 | 20 | 25 | 0.691 |
+| Vectors and BM25, algorithms only | 23 | 25 | 26 | 0.920 |
+
+```sh
+go run ./cmd/eval search -kind algorithm corpus/queries-algorithms.json
+```
 
 ### Vectors
 
