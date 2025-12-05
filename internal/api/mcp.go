@@ -98,7 +98,7 @@ func text(format string, args ...any) *mcp.CallToolResult {
 }
 
 // maxPreview is the most text to show for each search result, in characters.
-// Nearly all theorems and about 60% of algorithms are shorter.
+// 71% of algorithms and 97% of other statements are no longer than this.
 const maxPreview = 1500
 
 // list writes statements for a language model to read. A positive limit cuts
