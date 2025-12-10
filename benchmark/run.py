@@ -168,8 +168,10 @@ def attempt_in(folder, task, arm, model, claude):
                 refusal = f"Claude Code reports API key source {event.get('apiKeySource')!r}"
             elif connected != list(servers):
                 refusal = f"MCP servers {connected}, expected {list(servers)}"
-            if refusal:
-                agent.kill()
+        if event.get("rate_limit_info", {}).get("isUsingOverage"):
+            refusal = "the plan's limit is reached, and this would use paid extra usage"
+        if refusal:
+            agent.kill()
     agent.wait()
     timer.cancel()
     reader.join()
@@ -187,13 +189,13 @@ def attempt_in(folder, task, arm, model, claude):
     solution = work / "solution.py"
     passed, total, problem = grade(task, solution, folder)
     calls = [part for e in events if e.get("type") == "assistant" for part in e["message"]["content"] if part.get("type") == "tool_use"]
-    usage = last.get("usage", {})
+    usage = last.get("modelUsage", {}).values()  # Includes the small model that reads web pages.
     return {
         "task": task, "arm": arm, "passed": passed, "total": total, "problem": problem,
         "model": next((e["model"] for e in events if e.get("subtype") == "init"), model),
         "seconds": round(time.time() - start), "turns": last.get("num_turns"),
-        "input_tokens": sum(usage.get(k, 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")),
-        "output_tokens": usage.get("output_tokens", 0),
+        "input_tokens": sum(u.get(k, 0) for u in usage for k in ("inputTokens", "cacheCreationInputTokens", "cacheReadInputTokens")),
+        "output_tokens": sum(u.get("outputTokens", 0) for u in usage),
         "tools": {n: sum(c["name"] == n for c in calls) for n in sorted({c["name"] for c in calls})},
         "timed_out": not last, "transcript": name,
         "solution": solution.read_text() if solution.exists() else None,
@@ -204,7 +206,7 @@ def finished():
     return [json.loads(line) for line in RESULTS.read_text().splitlines()] if RESULTS.exists() else []
 
 
-def run(model, repeat, claude):
+def run(model, repeat, claude, tasks):
     if not selftest():
         sys.exit("the hidden tests are broken")
     if not (REPO / "bin" / "saline").exists():
@@ -212,7 +214,7 @@ def run(model, repeat, claude):
     require_subscription(claude)
     done = [(r["task"], r["arm"]) for r in finished()]
     todo = []
-    for task in TASKS:
+    for task in tasks:
         for arm in ARMS:
             todo += [(task, arm)] * (repeat - done.count((task, arm)))
     random.Random(len(todo)).shuffle(todo)  # So that neither arm always goes first.
@@ -243,6 +245,7 @@ if __name__ == "__main__":
     parser.add_argument("command", choices=["selftest", "run", "report"])
     parser.add_argument("--model")
     parser.add_argument("--repeat", type=int, default=1)
+    parser.add_argument("--task", choices=TASKS, help="run only this task")
     parser.add_argument("--claude", default="claude", help="the Claude Code program")
     options = parser.parse_args()
     if options.command == "selftest":
@@ -252,4 +255,4 @@ if __name__ == "__main__":
     elif not options.model:
         parser.error("run needs --model")
     else:
-        run(options.model, options.repeat, options.claude)
+        run(options.model, options.repeat, options.claude, [options.task] if options.task else TASKS)
