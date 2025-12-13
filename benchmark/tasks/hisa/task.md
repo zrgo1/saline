@@ -1,4 +1,4 @@
-Paper: "HISA: Efficient Hierarchical Indexing for Fine-Grained Sparse Attention"
+Paper: "HISA: Efficient Hierarchical Indexing for Fine-Grained Sparse Attention" (arXiv 2603.28458, version 5)
 Algorithm: the complete HISA indexer, for a single query position that comes after all tokens
 
     def select_tokens(queries, gates, keys, block_size, block_budget, token_budget):

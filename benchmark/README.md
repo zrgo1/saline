@@ -42,3 +42,41 @@ runs the database and embedding server from the main README.
   are not.
 - An AI model (Claude) chose the tasks and wrote the tests and references.
 - The tasks test one algorithm at a time, not a whole project.
+
+## Results
+
+One run per task and setup, on Claude Sonnet 5.5 in Claude Code 2.1.333,
+December 2026.
+
+| | Web | Web + Saline |
+|---|---:|---:|
+| Tasks solved (every test passes) | 8 of 10 | 8 of 10 |
+| Median time | 35 s | 14 s |
+| Median input tokens, all models | 195,383 | 42,492 |
+| Median input tokens, Sonnet only | 58,181 | 42,492 |
+| Median output tokens, all models | 4,951 | 1,396 |
+
+**Saline did not make solutions more correct here. It made them quicker to
+reach**, in 9 of the 10 tasks. In the tenth, `density`, the agent without Saline
+answered without looking anything up. Agents with Saline never used the web.
+Most of the input tokens without Saline belong to Claude Haiku, the smaller
+model Claude Code uses to read web pages.
+
+The four failures were all mistakes in the solutions. Correcting the faulty rule
+in each makes every test pass.
+
+| Task | Setup | Mistake |
+|---|---|---|
+| `knapsack` | Saline | Had the right algorithm, but one wrong variable in its own helper |
+| `prim` | Saline | Guessed how the edge set is weighed. The definition is in the text before the algorithm, which Saline does not index |
+| `prim` | Web | Left out a stopping rule that it had read |
+| `vaccination` | Web | Stopped its eigenvalue iteration too early |
+
+**Excluded pair.** `hisa` was run twice. The first prompt did not name a version
+of the paper, and the web agent followed version 1, which has a different rule
+from version 5, on which the tests are based. It scored 45 of 60, against 60 of
+60 with Saline. The prompt now names the version, and both setups were run again.
+The first pair is still in `results.jsonl`, marked as excluded.
+
+With one run per task, a difference of one or two solved tasks would mean
+little. Scores can change from run to run.

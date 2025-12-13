@@ -203,7 +203,9 @@ def attempt_in(folder, task, arm, model, claude):
 
 
 def finished():
-    return [json.loads(line) for line in RESULTS.read_text().splitlines()] if RESULTS.exists() else []
+    """Return the recorded runs, without those marked as excluded by hand."""
+    lines = RESULTS.read_text().splitlines() if RESULTS.exists() else []
+    return [r for r in map(json.loads, lines) if "excluded" not in r]
 
 
 def run(model, repeat, claude, tasks):
