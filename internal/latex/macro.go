@@ -33,11 +33,11 @@ var internalName = regexp.MustCompile(`\\[A-Za-z]*@`)
 
 // CollectMacros reads the definitions in a document and in its local style
 // files. A definition applies from where it appears to the end of its group or
-// environment. Style definitions apply everywhere, but those using package
-// internals are ignored, since they are about layout and not notation.
+// environment. Style definitions apply everywhere.
 //
 // Definitions with delimited parameters or made by \NewDocumentCommand are not
-// supported. Uses of those macros stay as written.
+// supported. Nor are those in styles that use package internals, since they
+// are about layout and not notation. Uses of those macros stay as written.
 func CollectMacros(text string, styles ...string) *Macros {
 	m := &Macros{defs: map[string][]*macro{}}
 	for _, style := range styles {
@@ -102,9 +102,12 @@ func (m *Macros) collect(src string, style bool) {
 			}
 		default:
 			name, def, ok := m.definition(src, cmd, at)
-			if !ok || style && internalName.MatchString(def.body) {
+			if !ok {
 				continue
 			}
+			// It still replaces an earlier definition. Conference styles first
+			// define \section as empty, and then as their own layout.
+			def.opaque = def.opaque || style && internalName.MatchString(def.body)
 			if cmd.Name == `\providecommand` && m.lookup(name, at) != nil {
 				continue
 			}

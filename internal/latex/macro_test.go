@@ -83,9 +83,9 @@ func TestMacroScope(t *testing.T) {
 
 func TestMacroStyles(t *testing.T) {
 	m := CollectMacros(`\newcommand\b{paper}\def\c@x{no}`,
-		`\newcommand\a{style}\newcommand\b{style}\newcommand\STATE{\ALC@it}{\newcommand\d{no}}\newcommand\c{ok}`)
-	got, err := m.Expand(`\a \b \STATE \d \c`, 40)
-	if want := `style paper \STATE \d ok`; err != nil || got != want {
+		`\newcommand\a{style}\newcommand\b{style}\newcommand\STATE{\ALC@it}{\newcommand\d{no}}\newcommand\c{ok}\providecommand\e{}\renewcommand\e{\x@y}`)
+	got, err := m.Expand(`\a \b \STATE \d \c \e`, 40)
+	if want := `style paper \STATE \d ok \e`; err != nil || got != want {
 		t.Fatalf("got %q, %v; want %q", got, err, want)
 	}
 }
