@@ -27,6 +27,9 @@ func TestExtract(t *testing.T) {
   \end{thm}
 \begin{proof}\label{no}\end{proof}`,
 	})
+	for i := range got {
+		got[i].Before, got[i].After = "", "" // See TestSurroundingText.
+	}
 	want := []Statement{{
 		Environment: "thm", Name: "Main Theorem", Labels: []string{"thm:a"},
 		Title: "Bound for $[0,1{]}$", // Braces protect a bracket in the title.

@@ -26,6 +26,11 @@ type Statement struct {
 	Line        int      `json:"line"`
 	Column      int      `json:"column"`
 
+	// Before and After are the nearest paragraphs in the same section, with
+	// macros expanded. They often define the symbols that a statement uses.
+	Before string `json:"before,omitempty"`
+	After  string `json:"after,omitempty"`
+
 	// Algorithm is true for an algorithm box. It is false for a theorem-like
 	// environment that the paper happens to call an algorithm.
 	Algorithm bool `json:"-"`
@@ -49,11 +54,16 @@ func Extract(doc *latex.Document, files map[string]string) ([]Statement, []latex
 	var found []Statement
 	var problems []latex.Problem
 	var stack []open
-	closed := map[int]bool{}
+	closed := map[int]span{}
+	var page layout
 
 	for cmd := range latex.Commands(src) {
 		name, r := cmd.Name, latex.NewArgReader(src, cmd.End)
 		var env string
+		if isHeading(name) {
+			page.headings = append(page.headings, cmd.Offset)
+			continue
+		}
 		if name == `\begin` || name == `\end` {
 			arg, err := r.Required()
 			if err != nil {
@@ -69,6 +79,9 @@ func Extract(doc *latex.Document, files map[string]string) ([]Statement, []latex
 
 		switch name {
 		case `\begin`:
+			if env == "document" {
+				page.headings = append(page.headings, r.Offset())
+			}
 			next := open{env: env, offset: cmd.Offset, index: -1}
 			theorem, title, ok := header(r, env)
 			printed, declared := names[theorem]
@@ -86,10 +99,17 @@ func Extract(doc *latex.Document, files map[string]string) ([]Statement, []latex
 			}
 			stack = append(stack, next)
 		case `\end`:
+			if env == "document" {
+				page.headings = append(page.headings, cmd.Offset)
+			}
 			// Drop anything left open inside. Ignore an \end without a \begin.
 			for i := len(stack) - 1; i >= 0; i-- {
 				if stack[i].env != env {
 					continue
+				}
+				whole := span{stack[i].offset, r.Offset()}
+				if isDropped(env) || isAlgorithm(env) {
+					page.dropped = append(page.dropped, whole)
 				}
 				if n := stack[i].index; n >= 0 {
 					s := &found[n]
@@ -103,7 +123,8 @@ func Extract(doc *latex.Document, files map[string]string) ([]Statement, []latex
 						s.Title = title
 					}
 					s.Text = strings.TrimSpace(s.Text)
-					closed[n] = true
+					closed[n] = whole
+					page.whole = append(page.whole, whole)
 				}
 				stack = stack[:i]
 				break
@@ -139,7 +160,8 @@ func Extract(doc *latex.Document, files map[string]string) ([]Statement, []latex
 
 	statements := []Statement{}
 	for i, s := range found {
-		if closed[i] {
+		if at, ok := closed[i]; ok {
+			s.Before, s.After = page.around(src, macros, at)
 			statements = append(statements, s)
 			continue
 		}
