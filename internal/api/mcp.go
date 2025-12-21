@@ -63,14 +63,14 @@ func (s *Server) MCP() *mcp.Server {
 		if results.KeywordsOnly {
 			note = "Note: only exact words were matched, because search by meaning is not running. Other terms may find more.\n\n"
 		}
-		return text("%s%s", note, list(results.Statements, maxPreview)), nil, nil
+		return text("%s%s\n\n%s", note, list(results.Statements, maxPreview), nextStep), nil, nil
 	})
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:  "get_statement",
-		Title: "Read a statement and what it refers to",
-		Description: "Get one statement by id, together with the statements in the same paper that it refers to, " +
-			"such as the definition behind \\cref{def:x}. Use it when a search result depends on something it does not explain.",
+		Title: "Read a statement in context",
+		Description: "Get one statement by id, together with the paragraphs around it in the paper and the statements that it refers to, " +
+			"such as the definition behind \\cref{def:x}. Use it when a search result uses a symbol or term that it does not define.",
 		Annotations: annotations,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in getInput) (*mcp.CallToolResult, any, error) {
 		detail, err := s.get(ctx, in.ID)
@@ -82,6 +82,12 @@ func (s *Server) MCP() *mcp.Server {
 		}
 		var out strings.Builder
 		out.WriteString(list([]Statement{detail.Statement}, 0))
+		if detail.Before != "" {
+			out.WriteString("\n\n# Text before it in the paper\n\n" + detail.Before)
+		}
+		if detail.After != "" {
+			out.WriteString("\n\n# Text after it in the paper\n\n" + detail.After)
+		}
 		if len(detail.References) > 0 {
 			out.WriteString("\n\n# Statements it refers to\n\n" + list(detail.References, 0))
 		}
@@ -96,6 +102,11 @@ func (s *Server) MCP() *mcp.Server {
 func text(format string, args ...any) *mcp.CallToolResult {
 	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: fmt.Sprintf(format, args...)}}}
 }
+
+// nextStep ends every list of results. Without it, agents that met an undefined
+// symbol searched again or guessed, and did not call get_statement.
+const nextStep = "If a statement uses a symbol or term that it does not define, call get_statement with its id. " +
+	"That returns the paper's text around it, which often has the definition."
 
 // maxPreview is the most text to show for each search result, in characters.
 // 71% of algorithms and 97% of other statements are no longer than this.

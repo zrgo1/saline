@@ -179,7 +179,7 @@ func TestLookup(t *testing.T) {
 	s := open(t)
 	for _, id := range []string{"math/0309136", "2"} {
 		err := s.PutPaper(ctx, corpus.Paper{ID: id, Version: 2, Title: "Trees"}, []statement.Statement{
-			{Name: "Definition", Labels: []string{"a", "b"}, Text: "tree", Path: "s/v1/a:b.tex", Line: 7},
+			{Name: "Definition", Labels: []string{"a", "b"}, Text: "tree", Path: "s/v1/a:b.tex", Line: 7, Before: "Let\x00 it", After: "be."},
 			{Name: "Lemma", Labels: []string{"c"}, Text: "tree tree", Path: "main.tex", Line: 7},
 		})
 		if err != nil {
@@ -197,7 +197,7 @@ func TestLookup(t *testing.T) {
 		}
 	}
 	key := "math/0309136v2/s/v1/a:b.tex:7"
-	if got, err := s.Get(ctx, key); err != nil || got.Key() != key {
+	if got, err := s.Get(ctx, key); err != nil || got.Key() != key || got.Before != "Let it" || got.After != "be." {
 		t.Errorf("Get(%q) = %+v, %v", key, got, err)
 	}
 	for _, key := range []string{"", "2", "2v1/main.tex:7", "2v2/main.tex:8", "2v2/main.tex", "2v2/main.tex:99999999999999999999"} {

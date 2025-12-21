@@ -23,11 +23,16 @@ CREATE TABLE IF NOT EXISTS statements (
     col         integer NOT NULL,
     search      tsvector NOT NULL, -- stemmed words, weighted A to D by field
     length      integer NOT NULL DEFAULT 0, -- words in the title and text
+    before      text NOT NULL DEFAULT '', -- nearby paragraphs, not searched
+    after       text NOT NULL DEFAULT '',
     PRIMARY KEY (paper_id, ordinal)
 );
 
--- For databases made before the column existed.
-ALTER TABLE statements ADD COLUMN IF NOT EXISTS length integer NOT NULL DEFAULT 0;
+-- For databases made before these columns existed.
+ALTER TABLE statements
+    ADD COLUMN IF NOT EXISTS length integer NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS before text NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS after text NOT NULL DEFAULT '';
 
 -- The inverted index: how often each word occurs in each field of a statement.
 CREATE TABLE IF NOT EXISTS postings (

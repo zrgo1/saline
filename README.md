@@ -159,8 +159,9 @@ read-only tools:
 
 - `search_statements` finds statements by what they say, in all papers or one. It
   can return one kind only, such as algorithms.
-- `get_statement` returns a statement and the ones it refers to in the same
-  paper, such as the definition behind `\cref{def:x}`.
+- `get_statement` returns a statement with the paragraphs around it, which often
+  define its symbols. It adds the statements that it refers to in the same paper,
+  such as the definition behind `\cref{def:x}`.
 
 Build the program, then register it with your agent. For Claude Code:
 
@@ -184,7 +185,7 @@ curl "localhost:8080/v1/statements/2611.00797v1/prelim.tex:39"
 | Endpoint | Returns |
 |---|---|
 | `GET /v1/search` | `results`, best first. Takes `q`, and optionally `paper` (an arXiv ID), `kind` (a printed name such as `algorithm`) and `limit` (1 to 50, default 10). `keywords_only` is true if the embedding server could not be reached. |
-| `GET /v1/statements/{id}` | One statement with its `references` and `unresolved_labels`. |
+| `GET /v1/statements/{id}` | One statement with the text `before` and `after` it, its `references` and its `unresolved_labels`. |
 | `/mcp` | The MCP tools over streamable HTTP. |
 
 A statement's `id` is its paper, version, file and line. Errors are JSON with an

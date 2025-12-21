@@ -23,7 +23,7 @@ const (
 // Store is the part of store.Store that the API needs.
 type Store interface {
 	Search(ctx context.Context, q store.Query) ([]store.Result, error)
-	Get(ctx context.Context, key string) (store.Result, error)
+	Get(ctx context.Context, key string) (store.Detail, error)
 	WithLabels(ctx context.Context, paperID string, labels []string) ([]store.Result, error)
 }
 
@@ -61,6 +61,12 @@ type Paper struct {
 // Detail is a statement with the statements it refers to.
 type Detail struct {
 	Statement
+
+	// The nearest paragraphs in the same section. They often define the symbols
+	// that the statement uses.
+	Before string `json:"before"`
+	After  string `json:"after"`
+
 	References []Statement `json:"references"`
 
 	// Labels it refers to that are not on a stored statement. Most are
@@ -122,7 +128,7 @@ func (s *Server) get(ctx context.Context, id string) (Detail, error) {
 	if err != nil {
 		return Detail{}, s.internal(ctx, "get", err)
 	}
-	detail := Detail{Statement: convert(result), References: []Statement{}, UnresolvedLabels: []string{}}
+	detail := Detail{Statement: convert(result.Result), Before: result.Before, After: result.After, References: []Statement{}, UnresolvedLabels: []string{}}
 	labels := slices.DeleteFunc(statement.References(result.Expanded), func(label string) bool {
 		return slices.Contains(result.Labels, label)
 	})

@@ -46,11 +46,11 @@ func (f *fakeStore) Search(_ context.Context, q store.Query) ([]store.Result, er
 	return []store.Result{lemma}, nil
 }
 
-func (f *fakeStore) Get(_ context.Context, key string) (store.Result, error) {
+func (f *fakeStore) Get(_ context.Context, key string) (store.Detail, error) {
 	if key != lemma.Key() {
-		return store.Result{}, store.ErrNotFound
+		return store.Detail{}, store.ErrNotFound
 	}
-	return lemma, nil
+	return store.Detail{Result: lemma, Before: "Let $a$ be the size.", After: "This is tight."}, nil
 }
 
 func (f *fakeStore) WithLabels(_ context.Context, paper string, labels []string) ([]store.Result, error) {
@@ -95,7 +95,8 @@ func TestHTTP(t *testing.T) {
 	var detail Detail
 	w = httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest("GET", "/v1/statements/"+lemma.Key(), nil))
-	if err := json.Unmarshal(w.Body.Bytes(), &detail); err != nil || len(detail.References) != 1 || detail.References[0].ID != definition.Key() {
+	if err := json.Unmarshal(w.Body.Bytes(), &detail); err != nil || len(detail.References) != 1 || detail.References[0].ID != definition.Key() ||
+		detail.Before != "Let $a$ be the size." || detail.After != "This is tight." {
 		t.Errorf("detail: got %s, %v", w.Body, err)
 	}
 
@@ -149,12 +150,13 @@ func TestMCP(t *testing.T) {
 			}
 		}
 		call("search_statements", map[string]any{"query": "tree"}, false,
-			"## Lemma (Key)\nid: math/01v2/s/a.tex:7\npaper: Trees, by A; B\nlink: url (license: cc)", `$a<b$`, `$\lambda$`)
+			"## Lemma (Key)\nid: math/01v2/s/a.tex:7\npaper: Trees, by A; B\nlink: url (license: cc)", `$a<b$`, `$\lambda$`, "\n\n"+nextStep)
 		call("search_statements", map[string]any{"query": "nothing", "paper": "1"}, false, "may not be indexed")
 		call("search_statements", map[string]any{"query": "offline"}, false, "only exact words were matched", "## Lemma")
 		call("search_statements", map[string]any{"query": " "}, true, "query is empty")
 		call("search_statements", map[string]any{}, true, "query")
-		call("get_statement", map[string]any{"id": lemma.Key()}, false, "# Statements it refers to\n\n## Definition", "eq:gone")
+		call("get_statement", map[string]any{"id": lemma.Key()}, false,
+			"\n\n# Text before it in the paper\n\nLet $a$", "\n\n# Text after it in the paper\n\nThis is", "# Statements it refers to\n\n## Definition", "eq:gone")
 		call("get_statement", map[string]any{"id": "x"}, true, "use an id from search_statements")
 		db.fail = true
 		call("search_statements", map[string]any{"query": "tree"}, true, "internal error")

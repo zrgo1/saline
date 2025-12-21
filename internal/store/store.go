@@ -65,13 +65,14 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, statements []state
 		for i, st := range statements {
 			// The letters only record which field a word came from.
 			batch.Queue(`
-				INSERT INTO statements (paper_id, ordinal, environment, name, title, labels, body, expanded, path, line, col, search)
-				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
+				INSERT INTO statements (paper_id, ordinal, environment, name, title, labels, body, expanded, path, line, col, before, after, search)
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $16, $17,
 					setweight(to_tsvector('english', $12), 'A') || setweight(to_tsvector('english', $13), 'B') ||
 					setweight(to_tsvector('english', $14), 'C') || setweight(to_tsvector('english', $15), 'D'))`,
 				p.ID, i+1, clean(st.Environment), clean(st.Name), clean(st.Title), cleanAll(st.Labels),
 				clean(st.Body), clean(st.Text), clean(st.Path), st.Line, st.Column,
-				searchText(st.Title), searchText(st.Text), searchText(p.Title), searchText(st.Name))
+				searchText(st.Title), searchText(st.Text), searchText(p.Title), searchText(st.Name),
+				clean(st.Before), clean(st.After))
 		}
 		batch.Queue(`
 			INSERT INTO postings (term, paper_id, ordinal, title, body, paper_title, name)
@@ -108,6 +109,13 @@ type Result struct {
 	Score       float64
 }
 
+// Detail is a stored statement with the paper's text around it.
+type Detail struct {
+	Result
+	Before string
+	After  string
+}
+
 // resultColumns fills every field of Result except the score.
 const resultColumns = `p.id AS paper_id, p.version, p.title AS paper_title, p.authors, p.license, p.abstract_url,
 	s.ordinal, s.name, s.title, s.labels, s.expanded, s.path, s.line`
@@ -124,24 +132,24 @@ var ErrNotFound = errors.New("statement not found")
 var keyPattern = regexp.MustCompile(`^(.+?)v(\d{1,4})/(.+):(\d{1,9})$`)
 
 // Get returns the statement with a key.
-func (s *Store) Get(ctx context.Context, key string) (Result, error) {
+func (s *Store) Get(ctx context.Context, key string) (Detail, error) {
 	m := keyPattern.FindStringSubmatch(clean(key))
 	if m == nil {
-		return Result{}, ErrNotFound
+		return Detail{}, ErrNotFound
 	}
 	version, _ := strconv.Atoi(m[2])
 	line, _ := strconv.Atoi(m[4])
 	rows, err := s.pool.Query(ctx, `
-		SELECT `+resultColumns+`, 0::float8 AS score
+		SELECT `+resultColumns+`, 0::float8 AS score, s.before, s.after
 		FROM statements s JOIN papers p ON p.id = s.paper_id
 		WHERE p.id = $1 AND p.version = $2 AND s.path = $3 AND s.line = $4
 		ORDER BY s.ordinal LIMIT 1`, m[1], version, m[3], line)
 	if err != nil {
-		return Result{}, err
+		return Detail{}, err
 	}
-	r, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[Result])
+	r, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[Detail])
 	if errors.Is(err, pgx.ErrNoRows) {
-		return Result{}, ErrNotFound
+		return Detail{}, ErrNotFound
 	}
 	return r, err
 }
