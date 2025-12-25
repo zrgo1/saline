@@ -38,14 +38,15 @@ ENVIRONMENT = ["HOME", "PATH", "USER", "LOGNAME", "SHELL", "LANG", "TERM", "TMPD
 
 PROMPT = """Implement the algorithm below, from a research paper on arXiv, in a file named solution.py in the current directory.
 
-Use Python 3.9 and its standard library only. Follow the paper: where it defines something in a particular way, that definition counts. The functions must have exactly these names and parameters. Hidden tests will import solution.py and call them. Nobody can answer questions, so decide for yourself and finish.
+Use Python 3.9 and its standard library only. Follow the paper: where it defines something in a particular way, that definition counts. The functions must have exactly these names and parameters. Hidden tests will import solution.py and call them. Nobody can answer questions, so decide for yourself and finish. Keep temporary files in the current directory, because /tmp is blocked.
 
 """
 
-# The answers are in this repository, so agents may not read it.
+# The answers are in this repository, so agents may not read it. Nor may they
+# use /tmp, where one run could find papers that another downloaded.
 SANDBOX = """(version 1)
 (allow default)
-(deny file-read* file-write* (subpath "{repo}"))
+(deny file-read* file-write* (subpath "{repo}") (subpath "/private/tmp"))
 """
 NO_SALINE = '(deny network-outbound (remote tcp "localhost:5433") (remote tcp "localhost:8080") (remote tcp "localhost:8091"))\n'
 GRADING = "(deny network*)\n(deny file-write*)\n"
@@ -132,8 +133,9 @@ def attempt(task, arm, model, claude):
 
 
 def attempt_in(folder, task, arm, model, claude):
-    work = folder / "work"
+    work, temporary = folder / "work", folder / "tmp"
     work.mkdir()
+    temporary.mkdir()
     servers, tools, profile = {}, list(TOOLS), SANDBOX.format(repo=REPO)
     if arm == "web+saline":
         shutil.copy(REPO / "bin" / "saline", folder / "saline")
@@ -148,7 +150,8 @@ def attempt_in(folder, task, arm, model, claude):
                "--setting-sources", "", "--disable-slash-commands", "--strict-mcp-config", "--mcp-config", str(config),
                "--permission-mode", "dontAsk", "--tools", ",".join(TOOLS), "--allowedTools", ",".join(tools)]
     start = time.time()
-    agent = subprocess.Popen(command, cwd=work, env=environment(), stdin=subprocess.DEVNULL,
+    agent = subprocess.Popen(command, cwd=work, env=environment() | {
+        "TMPDIR": str(temporary), "CLAUDE_CODE_TMPDIR": str(temporary), "TMPPREFIX": str(temporary / "zsh")}, stdin=subprocess.DEVNULL,
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     timer = threading.Timer(RUN_LIMIT, agent.kill)
     timer.start()
