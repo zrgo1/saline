@@ -246,3 +246,17 @@ its output is in `results/pilot.md`.
 - Formulas were compared after macro expansion, as unordered tokens with styling
   and grouping braces removed. 93 of 95 statements match exactly. The other
   two differ in how LaTeXML writes operators and text in math.
+
+## Text around statements
+
+`get_statement` returns up to about 2,000 characters before a statement and 1,000
+after it, in whole paragraphs from the same section. Proofs, figures, tables and
+other algorithm boxes are left out. These limits were chosen after reading a
+random sample of 10 algorithms.
+
+To see how much this explains, another 12 algorithms were drawn at random and read
+by hand (by Claude). Their boxes used about 29 symbols or procedures that they did
+not explain. The surrounding text explained about 9 of them. The others were
+mostly defined in a numbered equation that the box refers to, or much earlier in
+the paper. Deciding what needs explaining is a judgment, so these are rough
+counts.

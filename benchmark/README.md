@@ -30,8 +30,9 @@ runs the database and embedding server from the main README.
   and at least two plausible wrong ones. `selftest` checks that the tests accept
   the first and reject the others.
 - **Isolation.** Agents run in a sandbox that cannot read this repository, where
-  the answers are. Without Saline, its database is blocked too. User settings
-  and other MCP servers are off.
+  the answers are, or use `/tmp`, where one run could find what another left.
+  Without Saline, its database is blocked too. User settings and other MCP
+  servers are off.
 - **Billing.** The runner passes on no API keys and stops unless Claude Code
   reports that it uses the subscription.
 
@@ -58,8 +59,8 @@ December 2026.
 
 **Saline did not make solutions more correct here. It made them quicker to
 reach**, in 9 of the 10 tasks. In the tenth, `density`, the agent without Saline
-answered without looking anything up. Agents with Saline never used the web.
-Most of the input tokens without Saline belong to Claude Haiku, the smaller
+answered without looking anything up. One agent with Saline, on `testing`, also
+downloaded the paper's source from arXiv. The others used only Saline. Most of the input tokens without Saline belong to Claude Haiku, the smaller
 model Claude Code uses to read web pages.
 
 The four failures were all mistakes in the solutions. Correcting the faulty rule
@@ -80,3 +81,32 @@ The first pair is still in `results.jsonl`, marked as excluded.
 
 With one run per task, a difference of one or two solved tasks would mean
 little. Scores can change from run to run.
+
+These runs came before `/tmp` was blocked and the prompt said so. Their
+transcripts show no agent reading files that another run had left.
+
+## Follow-up: the text around a statement
+
+`get_statement` now also returns the paragraphs around a statement, and search
+results point to it. In the first runs no agent had called it. The task `prim`
+had failed for lack of a definition in that text, so it was run again five times
+on each version. The records are in `results-context.jsonl`.
+
+| `prim`, with Saline | Before | After |
+|---|---:|---:|
+| Solved | 3 of 5 | 5 of 5 |
+| Solved without downloading the paper | 0 of 5 | 5 of 5 |
+| Median time | 18 s | 11 s |
+| Median input tokens | 121,955 | 64,741 |
+
+All five agents on the new version called `get_statement`. The other nine tasks
+were run once each on the new version and all were solved, including `knapsack`,
+which had failed through a slip in the agent's own code. That is luck rather than
+an effect of the change.
+
+This change was made because `prim` failed, so the task shows that the fix works,
+not how often it helps. `corpus/README.md` has a check on other papers.
+
+Two earlier attempts at this comparison were discarded. In the first, some agents
+found paper sources that other runs had left in `/tmp`. In the second, blocking
+`/tmp` also broke the shell and the agents' downloads.
