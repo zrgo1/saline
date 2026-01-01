@@ -46,8 +46,9 @@ func Open(ctx context.Context, url string) (*Store, error) {
 
 func (s *Store) Close() { s.pool.Close() }
 
-// PutPaper stores a paper and its statements, replacing any earlier version.
-func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, statements []statement.Statement) error {
+// PutPaper stores a paper and what was read from it, replacing any earlier
+// version.
+func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, extracted statement.Extracted) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		_, err := tx.Exec(ctx, `
 			INSERT INTO papers (id, version, title, authors, license, abstract_url)
@@ -61,8 +62,15 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, statements []state
 		if _, err := tx.Exec(ctx, `DELETE FROM statements WHERE paper_id = $1`, p.ID); err != nil {
 			return err
 		}
+		if _, err := tx.Exec(ctx, `DELETE FROM equations WHERE paper_id = $1`, p.ID); err != nil {
+			return err
+		}
 		batch := &pgx.Batch{}
-		for i, st := range statements {
+		for i, eq := range extracted.Equations {
+			batch.Queue(`INSERT INTO equations (paper_id, ordinal, labels, text, path, line) VALUES ($1, $2, $3, $4, $5, $6)`,
+				p.ID, i+1, cleanAll(eq.Labels), clean(eq.Text), clean(eq.Path), eq.Line)
+		}
+		for i, st := range extracted.Statements {
 			// The letters only record which field a word came from.
 			batch.Queue(`
 				INSERT INTO statements (paper_id, ordinal, environment, name, title, labels, body, expanded, path, line, col, before, after, search)
@@ -166,6 +174,19 @@ func (s *Store) WithLabels(ctx context.Context, paperID string, labels []string)
 		return nil, err
 	}
 	return pgx.CollectRows(rows, pgx.RowToStructByName[Result])
+}
+
+// Equations returns a paper's equations that carry any of the labels, in
+// reading order.
+func (s *Store) Equations(ctx context.Context, paperID string, labels []string) ([]statement.Equation, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT labels, text, path, line FROM equations
+		WHERE paper_id = $1 AND labels && $2
+		ORDER BY ordinal`, paperID, cleanAll(labels))
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByName[statement.Equation])
 }
 
 // Keys returns the keys of all stored statements.

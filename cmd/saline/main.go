@@ -89,12 +89,12 @@ func extract(path, root string) error {
 	if err != nil {
 		return err
 	}
-	statements, problems := statement.Extract(doc, bundle.Contents)
-	report(problems)
+	extracted := statement.Extract(doc, bundle.Contents)
+	report(extracted.Problems)
 	out := json.NewEncoder(os.Stdout)
 	out.SetEscapeHTML(false)
 	out.SetIndent("", "  ")
-	return out.Encode(statements)
+	return out.Encode(extracted.Statements)
 }
 
 // read loads and flattens a paper. An empty root means the bundle's only one.
@@ -147,16 +147,16 @@ func index(manifest string) error {
 
 	indexed, total := 0, 0
 	for _, paper := range papers {
-		statements, _, err := paper.Statements()
+		extracted, err := paper.Extract()
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "%s: skipped: %v\n", paper.Name(), err)
 			continue
 		}
-		if err := db.PutPaper(ctx, paper, statements); err != nil {
+		if err := db.PutPaper(ctx, paper, extracted); err != nil {
 			return fmt.Errorf("%s: %w", paper.Name(), err)
 		}
 		indexed++
-		total += len(statements)
+		total += len(extracted.Statements)
 	}
 	fmt.Printf("indexed %d of %d papers, %d statements\n", indexed, len(papers), total)
 	return nil

@@ -59,7 +59,7 @@ func TestStore(t *testing.T) {
 	paper := corpus.Paper{ID: "1", Version: 2, Title: "On Matchings", Authors: []string{"A. Author"}, License: "cc", AbstractURL: "url"}
 	put := func(statements ...statement.Statement) {
 		t.Helper()
-		if err := s.PutPaper(ctx, paper, statements); err != nil {
+		if err := s.PutPaper(ctx, paper, statement.Extracted{Statements: statements}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -138,11 +138,11 @@ func TestBM25(t *testing.T) {
 	ctx := context.Background()
 	s := open(t)
 	s.Ranking = Ranking{K1: 1.5, B: 0.5, Title: 3, Body: 1, PaperTitle: 0.5, Name: 0}
-	err := s.PutPaper(ctx, corpus.Paper{ID: "1", Title: "Forest"}, []statement.Statement{
+	err := s.PutPaper(ctx, corpus.Paper{ID: "1", Title: "Forest"}, statement.Extracted{Statements: []statement.Statement{
 		{Name: "Lemma", Title: "tree", Text: "tree graph"}, // Length 3.
 		{Name: "Lemma", Text: "graph graph graph edge"},    // Length 4.
 		{Name: "Lemma", Text: "edge vertex"},               // Length 2.
-	})
+	}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -178,10 +178,13 @@ func TestLookup(t *testing.T) {
 	ctx := context.Background()
 	s := open(t)
 	for _, id := range []string{"math/0309136", "2"} {
-		err := s.PutPaper(ctx, corpus.Paper{ID: id, Version: 2, Title: "Trees"}, []statement.Statement{
+		err := s.PutPaper(ctx, corpus.Paper{ID: id, Version: 2, Title: "Trees"}, statement.Extracted{Statements: []statement.Statement{
 			{Name: "Definition", Labels: []string{"a", "b"}, Text: "tree", Path: "s/v1/a:b.tex", Line: 7, Before: "Let\x00 it", After: "be."},
 			{Name: "Lemma", Labels: []string{"c"}, Text: "tree tree", Path: "main.tex", Line: 7},
-		})
+		}, Equations: []statement.Equation{
+			{Labels: []string{"eq:1"}, Text: "no"},
+			{Labels: []string{"eq:2", "eq:3"}, Text: "x\x00 \\label{eq:2}", Path: "main.tex", Line: 9},
+		}})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -206,6 +209,11 @@ func TestLookup(t *testing.T) {
 		}
 	}
 
+	equations, err := s.Equations(ctx, "2", []string{"eq:2", "gone"})
+	if err != nil || len(equations) != 1 || equations[0].Text != "x \\label{eq:2}" || equations[0].Line != 9 {
+		t.Errorf("equations: got %+v, %v", equations, err)
+	}
+
 	results, err = s.WithLabels(ctx, "2", []string{"c", "b", "gone"})
 	if err != nil || len(results) != 2 || results[0].Name != "Definition" || results[1].Name != "Lemma" {
 		t.Errorf("labels: got %+v, %v", results, err)
@@ -215,11 +223,11 @@ func TestLookup(t *testing.T) {
 func TestHybrid(t *testing.T) {
 	ctx := context.Background()
 	s := open(t)
-	err := s.PutPaper(ctx, corpus.Paper{ID: "1", Title: "Forest"}, []statement.Statement{
+	err := s.PutPaper(ctx, corpus.Paper{ID: "1", Title: "Forest"}, statement.Extracted{Statements: []statement.Statement{
 		{Name: "Lemma", Text: "zebra"},
 		{Name: "Lemma", Text: "tree graph"},
 		{Name: "Lemma", Text: "a longer graph"},
-	})
+	}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -297,7 +305,7 @@ func TestHybrid(t *testing.T) {
 		}
 	}
 	// Replacing a paper drops its vectors.
-	if err := s.PutPaper(ctx, corpus.Paper{ID: "1"}, []statement.Statement{{Text: "new"}}); err != nil {
+	if err := s.PutPaper(ctx, corpus.Paper{ID: "1"}, statement.Extracted{Statements: []statement.Statement{{Text: "new"}}}); err != nil {
 		t.Fatal(err)
 	}
 	if missing, err = s.Unembedded(ctx, 10); err != nil || len(missing) != 1 {

@@ -50,6 +50,17 @@ CREATE TABLE IF NOT EXISTS postings (
 -- Used when a paper is replaced.
 CREATE INDEX IF NOT EXISTS postings_statement ON postings (paper_id, ordinal);
 
+-- Equations with a label. Statements refer to them, and they are not searched.
+CREATE TABLE IF NOT EXISTS equations (
+    paper_id text NOT NULL REFERENCES papers (id) ON DELETE CASCADE,
+    ordinal  integer NOT NULL, -- position in the paper, from 1
+    labels   text[] NOT NULL,
+    text     text NOT NULL, -- with the text around it
+    path     text NOT NULL,
+    line     integer NOT NULL,
+    PRIMARY KEY (paper_id, ordinal)
+);
+
 -- Kept apart from the text so that a search reads as little as possible.
 CREATE TABLE IF NOT EXISTS embeddings (
     paper_id text NOT NULL,

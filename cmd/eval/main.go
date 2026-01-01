@@ -169,9 +169,9 @@ func run(papers []corpus.Paper, verbose bool) error {
 		if err != nil {
 			return err // Without a reference the result would be misleading.
 		}
-		statements, problems, err := p.Statements()
+		extracted, err := p.Extract()
 		var theorems, captions []statement.Statement
-		for _, s := range statements {
+		for _, s := range extracted.Statements {
 			if s.Algorithm {
 				s.Environment, s.Text = "algorithm", s.Title
 				captions = append(captions, s)
@@ -190,7 +190,7 @@ func run(papers []corpus.Paper, verbose bool) error {
 			fmt.Fprintf(os.Stderr, "%s: failed: %v\n", p.Name(), err)
 		}
 		if verbose {
-			explain(p, c, problems)
+			explain(p, c, extracted.Problems)
 			explain(p, box, nil)
 		}
 	}

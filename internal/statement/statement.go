@@ -36,22 +36,42 @@ type Statement struct {
 	Algorithm bool `json:"-"`
 }
 
+// Equation is a displayed formula with a label. Text is the formula together
+// with the text around it, which often explains its symbols.
+type Equation struct {
+	Labels []string `json:"labels"`
+	Text   string   `json:"text"`
+	Path   string   `json:"path"`
+	Line   int      `json:"line"`
+
+	at span
+}
+
+// Extracted is what Saline reads from a paper, in reading order.
+type Extracted struct {
+	Statements []Statement
+	Equations  []Equation
+	Problems   []latex.Problem
+}
+
 // open is an environment whose \end has not been reached.
 type open struct {
 	env       string
 	offset    int
 	bodyStart int
-	index     int // Position in the results, or -1 if not a statement.
+	index     int      // Position in the results, or -1 if not a statement.
+	labels    []string // Of an equation.
 }
 
-// Extract returns the statements in reading order. Files are the bundle's
-// contents, used to find theorem declarations and macros in local styles.
-// Statements that never end are left out and reported as problems.
-func Extract(doc *latex.Document, files map[string]string) ([]Statement, []latex.Problem) {
+// Extract reads the statements and the equations that have a label. Files are
+// the bundle's contents, used to find theorem declarations and macros in local
+// styles. Statements that never end are left out and reported as problems.
+func Extract(doc *latex.Document, files map[string]string) Extracted {
 	src := doc.Text
 	macros := latex.CollectMacros(src, contents(files, ".sty")...)
 	names := declarations(src, contents(files, ".sty", ".cls"))
 	var found []Statement
+	var equations []Equation
 	var problems []latex.Problem
 	var stack []open
 	closed := map[int]span{}
@@ -111,6 +131,10 @@ func Extract(doc *latex.Document, files map[string]string) ([]Statement, []latex
 				if isDropped(env) || isAlgorithm(env) {
 					page.dropped = append(page.dropped, whole)
 				}
+				if len(stack[i].labels) > 0 {
+					pos := doc.Position(whole.start)
+					equations = append(equations, Equation{Labels: stack[i].labels, Path: pos.Path, Line: pos.Line, at: whole})
+				}
 				if n := stack[i].index; n >= 0 {
 					s := &found[n]
 					s.Body = strings.TrimSpace(src[stack[i].bodyStart:cmd.Offset])
@@ -140,18 +164,25 @@ func Extract(doc *latex.Document, files map[string]string) ([]Statement, []latex
 				}
 			}
 		case `\label`:
+			arg, err := r.Required()
+			if err != nil {
+				continue
+			}
 			// A label inside a nested equation or list belongs to that instead.
 			// In an algorithm it often marks a line, and a reference to a line
 			// is best answered with the whole algorithm.
+			inEquation := false
 			for i := len(stack) - 1; i >= 0; i-- {
+				if !inEquation && isEquation(stack[i].env) {
+					inEquation = true
+					stack[i].labels = append(stack[i].labels, strings.TrimSpace(arg.Body))
+				}
 				n := stack[i].index
 				if n < 0 {
 					continue
 				}
 				if i == len(stack)-1 || found[n].Algorithm {
-					if arg, err := r.Required(); err == nil {
-						found[n].Labels = append(found[n].Labels, arg.Body)
-					}
+					found[n].Labels = append(found[n].Labels, arg.Body)
 				}
 				break
 			}
@@ -161,13 +192,16 @@ func Extract(doc *latex.Document, files map[string]string) ([]Statement, []latex
 	statements := []Statement{}
 	for i, s := range found {
 		if at, ok := closed[i]; ok {
-			s.Before, s.After = page.around(src, macros, at)
+			s.Before, s.After = page.around(src, macros, at, maxBefore, maxAfter)
 			statements = append(statements, s)
 			continue
 		}
 		problems = append(problems, problem(s, "has no matching end"))
 	}
-	return statements, problems
+	for i := range equations {
+		equations[i].Text = page.equation(src, macros, equations[i].at)
+	}
+	return Extracted{Statements: statements, Equations: equations, Problems: problems}
 }
 
 func problem(s Statement, msg string) latex.Problem {

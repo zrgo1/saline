@@ -13,7 +13,8 @@ func extract(t *testing.T, files map[string]string) ([]Statement, []latex.Proble
 	if err != nil {
 		t.Fatal(err)
 	}
-	return Extract(doc, files)
+	got := Extract(doc, files)
+	return got.Statements, got.Problems
 }
 
 func TestExtract(t *testing.T) {

@@ -25,6 +25,7 @@ type Store interface {
 	Search(ctx context.Context, q store.Query) ([]store.Result, error)
 	Get(ctx context.Context, key string) (store.Detail, error)
 	WithLabels(ctx context.Context, paperID string, labels []string) ([]store.Result, error)
+	Equations(ctx context.Context, paperID string, labels []string) ([]statement.Equation, error)
 }
 
 // Server answers requests from either protocol.
@@ -58,7 +59,7 @@ type Paper struct {
 	URL     string   `json:"url"`
 }
 
-// Detail is a statement with the statements it refers to.
+// Detail is a statement with what it refers to in the same paper.
 type Detail struct {
 	Statement
 
@@ -67,10 +68,10 @@ type Detail struct {
 	Before string `json:"before"`
 	After  string `json:"after"`
 
-	References []Statement `json:"references"`
+	References []Statement          `json:"references"`
+	Equations  []statement.Equation `json:"equations"`
 
-	// Labels it refers to that are not on a stored statement. Most are
-	// equations, sections and algorithms.
+	// Labels it refers to that are on neither. Most are sections and figures.
 	UnresolvedLabels []string `json:"unresolved_labels"`
 }
 
@@ -128,7 +129,7 @@ func (s *Server) get(ctx context.Context, id string) (Detail, error) {
 	if err != nil {
 		return Detail{}, s.internal(ctx, "get", err)
 	}
-	detail := Detail{Statement: convert(result.Result), Before: result.Before, After: result.After, References: []Statement{}, UnresolvedLabels: []string{}}
+	detail := Detail{Statement: convert(result.Result), Before: result.Before, After: result.After, References: []Statement{}, Equations: []statement.Equation{}, UnresolvedLabels: []string{}}
 	labels := slices.DeleteFunc(statement.References(result.Expanded), func(label string) bool {
 		return slices.Contains(result.Labels, label)
 	})
@@ -140,8 +141,16 @@ func (s *Server) get(ctx context.Context, id string) (Detail, error) {
 		return Detail{}, s.internal(ctx, "references", err)
 	}
 	detail.References = convertAll(referenced)
+	labels = slices.DeleteFunc(labels, func(label string) bool {
+		return slices.ContainsFunc(referenced, func(r store.Result) bool { return slices.Contains(r.Labels, label) })
+	})
+	equations, err := s.Store.Equations(ctx, result.PaperID, labels)
+	if err != nil {
+		return Detail{}, s.internal(ctx, "equations", err)
+	}
+	detail.Equations = append(detail.Equations, equations...)
 	for _, label := range labels {
-		if !slices.ContainsFunc(referenced, func(r store.Result) bool { return slices.Contains(r.Labels, label) }) {
+		if !slices.ContainsFunc(equations, func(e statement.Equation) bool { return slices.Contains(e.Labels, label) }) {
 			detail.UnresolvedLabels = append(detail.UnresolvedLabels, label)
 		}
 	}

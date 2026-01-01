@@ -69,7 +69,7 @@ func (s *Server) MCP() *mcp.Server {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:  "get_statement",
 		Title: "Read a statement in context",
-		Description: "Get one statement by id, together with the paragraphs around it in the paper and the statements that it refers to, " +
+		Description: "Get one statement by id, together with the paragraphs around it in the paper and the statements and equations that it refers to, " +
 			"such as the definition behind \\cref{def:x}. Use it when a search result uses a symbol or term that it does not define.",
 		Annotations: annotations,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in getInput) (*mcp.CallToolResult, any, error) {
@@ -91,8 +91,14 @@ func (s *Server) MCP() *mcp.Server {
 		if len(detail.References) > 0 {
 			out.WriteString("\n\n# Statements it refers to\n\n" + list(detail.References, 0))
 		}
+		if len(detail.Equations) > 0 {
+			out.WriteString("\n\n# Equations it refers to, with the text around them")
+			for _, eq := range detail.Equations {
+				fmt.Fprintf(&out, "\n\n## %s\n\n%s", strings.Join(eq.Labels, ", "), eq.Text)
+			}
+		}
 		if len(detail.UnresolvedLabels) > 0 {
-			out.WriteString("\n\nIt also refers to these labels, which are not indexed statements: " + strings.Join(detail.UnresolvedLabels, ", "))
+			out.WriteString("\n\nIt also refers to these labels, which are not indexed: " + strings.Join(detail.UnresolvedLabels, ", "))
 		}
 		return text("%s", out.String()), nil, nil
 	})
@@ -106,7 +112,7 @@ func text(format string, args ...any) *mcp.CallToolResult {
 // nextStep ends every list of results. Without it, agents that met an undefined
 // symbol searched again or guessed, and did not call get_statement.
 const nextStep = "If a statement uses a symbol or term that it does not define, call get_statement with its id. " +
-	"That returns the paper's text around it, which often has the definition."
+	"That returns the paper's text around it and the equations that it refers to, which often have the definition."
 
 // maxPreview is the most text to show for each search result, in characters.
 // 71% of algorithms and 97% of other statements are no longer than this.

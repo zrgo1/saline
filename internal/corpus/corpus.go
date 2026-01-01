@@ -53,25 +53,27 @@ func ReadManifest(name string) ([]Paper, error) {
 	return papers, json.Unmarshal(data, &papers)
 }
 
-// Statements extracts the statements from the paper's local source.
-func (p Paper) Statements() ([]statement.Statement, []latex.Problem, error) {
+// Extract reads the paper's local source.
+func (p Paper) Extract() (statement.Extracted, error) {
+	var none statement.Extracted
 	f, err := os.Open(p.SourceFile())
 	if err != nil {
-		return nil, nil, err
+		return none, err
 	}
 	defer f.Close()
 	bundle, err := source.Load(f)
 	if err != nil {
-		return nil, nil, err
+		return none, err
 	}
 	root, err := bundle.Root()
 	if err != nil {
-		return nil, nil, err
+		return none, err
 	}
 	doc, err := latex.Flatten(bundle.Contents, root)
 	if err != nil {
-		return nil, nil, err
+		return none, err
 	}
-	statements, problems := statement.Extract(doc, bundle.Contents)
-	return statements, append(doc.Problems, problems...), nil
+	out := statement.Extract(doc, bundle.Contents)
+	out.Problems = append(doc.Problems, out.Problems...)
+	return out, nil
 }

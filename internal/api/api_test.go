@@ -13,6 +13,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"saline/internal/statement"
 	"saline/internal/store"
 )
 
@@ -23,7 +24,7 @@ type fakeStore struct {
 
 var lemma = store.Result{
 	PaperID: "math/01", Version: 2, PaperTitle: "Trees", Authors: []string{"A", "B"}, License: "cc", AbstractURL: "url",
-	Name: "Lemma", Title: "Key", Labels: []string{"lem:k"}, Expanded: `If $a<b$ by \cref{def:t,eq:gone}, $\lambda$. \ref{lem:k}`,
+	Name: "Lemma", Title: "Key", Labels: []string{"lem:k"}, Expanded: `If $a<b$ by \cref{def:t,eq:b,eq:gone}, $\lambda$. \ref{lem:k}`,
 	Path: "s/a.tex", Line: 7,
 }
 var definition = store.Result{PaperID: "math/01", Version: 2, Name: "Definition", Labels: []string{"def:t"}, Expanded: "A tree.", Path: "s/a.tex", Line: 1}
@@ -54,10 +55,17 @@ func (f *fakeStore) Get(_ context.Context, key string) (store.Detail, error) {
 }
 
 func (f *fakeStore) WithLabels(_ context.Context, paper string, labels []string) ([]store.Result, error) {
-	if paper != "math/01" || !slices.Equal(labels, []string{"def:t", "eq:gone"}) {
+	if paper != "math/01" || !slices.Equal(labels, []string{"def:t", "eq:b", "eq:gone"}) {
 		return nil, errors.New("unexpected labels")
 	}
 	return []store.Result{definition}, nil
+}
+
+func (f *fakeStore) Equations(_ context.Context, paper string, labels []string) ([]statement.Equation, error) {
+	if paper != "math/01" || !slices.Equal(labels, []string{"eq:b", "eq:gone"}) {
+		return nil, errors.New("unexpected labels")
+	}
+	return []statement.Equation{{Labels: []string{"eq:a", "eq:b"}, Text: "where $b=2$"}}, nil
 }
 
 func TestHTTP(t *testing.T) {
@@ -96,7 +104,8 @@ func TestHTTP(t *testing.T) {
 	w = httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest("GET", "/v1/statements/"+lemma.Key(), nil))
 	if err := json.Unmarshal(w.Body.Bytes(), &detail); err != nil || len(detail.References) != 1 || detail.References[0].ID != definition.Key() ||
-		detail.Before != "Let $a$ be the size." || detail.After != "This is tight." {
+		detail.Before != "Let $a$ be the size." || detail.After != "This is tight." ||
+		len(detail.Equations) != 1 || detail.Equations[0].Text != "where $b=2$" {
 		t.Errorf("detail: got %s, %v", w.Body, err)
 	}
 
@@ -156,7 +165,8 @@ func TestMCP(t *testing.T) {
 		call("search_statements", map[string]any{"query": " "}, true, "query is empty")
 		call("search_statements", map[string]any{}, true, "query")
 		call("get_statement", map[string]any{"id": lemma.Key()}, false,
-			"\n\n# Text before it in the paper\n\nLet $a$", "\n\n# Text after it in the paper\n\nThis is", "# Statements it refers to\n\n## Definition", "eq:gone")
+			"\n\n# Text before it in the paper\n\nLet $a$", "\n\n# Text after it in the paper\n\nThis is", "# Statements it refers to\n\n## Definition",
+			"with the text around them\n\n## eq:a, eq:b\n\nwhere $b=2$", "not indexed: eq:gone")
 		call("get_statement", map[string]any{"id": "x"}, true, "use an id from search_statements")
 		db.fail = true
 		call("search_statements", map[string]any{"query": "tree"}, true, "internal error")

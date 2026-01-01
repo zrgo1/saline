@@ -15,6 +15,9 @@ import (
 const (
 	maxBefore = 2000
 	maxAfter  = 1000
+
+	// On each side of an equation.
+	maxBeside = 500
 )
 
 // span is a range of offsets in the source.
@@ -47,9 +50,27 @@ func isHeading(command string) bool {
 	return false
 }
 
-// around returns the paragraphs before and after a statement, in its own
-// section, with macros expanded.
-func (l *layout) around(src string, macros *latex.Macros, s span) (before, after string) {
+func isEquation(env string) bool {
+	switch strings.TrimSuffix(env, "*") {
+	case "equation", "align", "gather", "multline", "eqnarray", "flalign", "alignat", "subequations", "IEEEeqnarray", "dmath", "displaymath":
+		return true
+	}
+	return false
+}
+
+// equation returns an equation and the text around it, with macros expanded.
+func (l *layout) equation(src string, macros *latex.Macros, s span) string {
+	before, after := l.around(src, macros, s, maxBeside, maxBeside)
+	text, err := macros.Expand(src[s.start:s.end], s.start)
+	if err != nil {
+		text = src[s.start:s.end]
+	}
+	return strings.TrimSpace(before + "\n" + text + "\n" + after)
+}
+
+// around returns the paragraphs before and after a range, in the same section,
+// with macros expanded.
+func (l *layout) around(src string, macros *latex.Macros, s span, limitBefore, limitAfter int) (before, after string) {
 	start, end := 0, len(src)
 	for _, h := range l.headings {
 		if h < s.start {
@@ -58,7 +79,7 @@ func (l *layout) around(src string, macros *latex.Macros, s span) (before, after
 			end = min(end, h)
 		}
 	}
-	// Something that contains the statement itself is neither dropped nor kept
+	// Something that contains the range itself is neither dropped nor kept
 	// whole. An algorithm is often inside a figure, for example.
 	encloses := func(o span) bool { return o.start <= s.start && s.end <= o.end }
 	l = &layout{
@@ -67,7 +88,7 @@ func (l *layout) around(src string, macros *latex.Macros, s span) (before, after
 	}
 	paragraphs := l.paragraphs(src, span{start, s.start})
 	slices.Reverse(paragraphs)
-	kept := collect(src, macros, paragraphs, maxBefore, func(text string, limit int) string {
+	kept := collect(src, macros, paragraphs, limitBefore, func(text string, limit int) string {
 		runes := []rune(text)
 		_, text, _ = strings.Cut(string(runes[len(runes)-limit:]), " ")
 		return "[...] " + text
@@ -75,7 +96,7 @@ func (l *layout) around(src string, macros *latex.Macros, s span) (before, after
 	slices.Reverse(kept)
 	before = strings.Join(kept, "\n\n")
 
-	kept = collect(src, macros, l.paragraphs(src, span{s.end, end}), maxAfter, func(text string, limit int) string {
+	kept = collect(src, macros, l.paragraphs(src, span{s.end, end}), limitAfter, func(text string, limit int) string {
 		text = string([]rune(text)[:limit])
 		if i := strings.LastIndex(text, " "); i > 0 {
 			text = text[:i]
