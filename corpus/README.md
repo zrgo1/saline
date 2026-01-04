@@ -260,3 +260,23 @@ not explain. The surrounding text explained about 9 of them. The others were
 mostly defined in a numbered equation that the box refers to, or much earlier in
 the paper. Deciding what needs explaining is a judgment, so these are rough
 counts.
+
+## Equations that statements refer to
+
+Statements in the large set make 6,663 references to labels outside themselves.
+Of these, 4,098 point to other statements. Two thirds of the rest pointed to
+equations, so Saline now reads every displayed equation that has a label, with up
+to 500 characters on each side.
+
+| References in the large set | Before | After |
+|---|---:|---:|
+| To a statement | 4,098 | 4,098 |
+| To an equation | | 1,714 |
+| Unresolved | 2,565 | 851 |
+
+This affects 1,198 statements, 175 of them algorithms. Most of what is left points
+to sections, figures, tables and list items.
+
+In a random sample of 15 of these statements, all 20 equations were the right ones.
+They were read by Claude. The text around most of them explained the main symbols,
+but not always: some symbols are defined much earlier in the paper.
