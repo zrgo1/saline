@@ -10,8 +10,11 @@ python3 benchmark/run.py run --model NAME
 python3 benchmark/run.py report
 ```
 
-This needs macOS, Claude Code signed in to a subscription, and for the Saline
-runs the database and embedding server from the main README.
+Running agents needs macOS, Claude Code signed in to a subscription, and for
+Saline runs the database and embedding server from the main README. The runner
+counts existing non-excluded results per task and setup, regardless of model.
+The checked-in results already satisfy the default of one run per setup; use
+`--repeat 2` to add another to each.
 
 ## Method
 

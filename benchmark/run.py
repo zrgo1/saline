@@ -65,15 +65,13 @@ def count(task):
 
 def score(task, solution):
     """Return how many checks pass, and how many there are."""
-    checks, total, passed = load(HERE / "tasks" / task / "check.py").check, count(task), 0
-    results = checks(solution)
-    while True:
-        try:
-            passed += bool(next(results))
-        except StopIteration:
-            return passed, total
-        except Exception:
-            return passed, total  # An exception ends the checks. The rest count as failed.
+    checks, passed = load(HERE / "tasks" / task / "check.py").check, 0
+    try:
+        for ok in checks(solution):
+            passed += bool(ok)
+    except Exception:
+        pass  # The remaining checks count as failed.
+    return passed, count(task)
 
 
 def selftest():
