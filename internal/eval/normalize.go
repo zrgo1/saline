@@ -34,8 +34,11 @@ func split(text string) (prose string, formulas []string) {
 			depth--
 		case latex.ControlSymbol:
 			switch {
-			case !inMath && (tok.Raw == `\(` || tok.Raw == `\[`):
-				closer = map[string]string{`\(`: `\)`, `\[`: `\]`}[tok.Raw]
+			case !inMath && tok.Raw == `\(`:
+				closer = `\)`
+				continue
+			case !inMath && tok.Raw == `\[`:
+				closer = `\]`
 				continue
 			case inMath && tok.Raw == closer:
 				flush()
@@ -118,34 +121,31 @@ func after(tok latex.Token, offset int) latex.Token {
 
 // skipArguments returns the offset after arguments that are not content.
 func skipArguments(text string, i int, command string) int {
-	r := latex.NewArgReader(text, i)
-	required := 0
 	switch command {
 	case `\label`, `\tag`, `\ref`, `\eqref`, `\cref`, `\Cref`, `\autoref`, `\cite`, `\citet`, `\citep`, `\citealt`,
-		`\color`, `\textcolor`, `\hspace`, `\vspace`, `\end`, `\hyperref`, `\setlength`, `\setcounter`:
-		required = 1
-	case `\begin`:
-		required = 1
-	case `\item`:
+		`\color`, `\textcolor`, `\hspace`, `\vspace`, `\begin`, `\end`, `\hyperref`, `\setlength`, `\setcounter`, `\item`:
 	default:
 		return i
 	}
-	if strings.HasPrefix(text[i:], "*") {
-		r = latex.NewArgReader(text, i+1)
+	start := i
+	if strings.HasPrefix(text[start:], "*") {
+		start++
 	}
+	r := latex.NewArgReader(text, start)
 	r.Optional()
 	r.Optional()
-	for range required {
-		arg, err := r.Required()
-		if err != nil {
-			return i
-		}
-		if command == `\begin` {
-			r.Optional()
-			switch strings.TrimSuffix(arg.Body, "*") {
-			case "array", "tabular", "subarray", "alignedat", "alignat", "minipage":
-				r.Required()
-			}
+	if command == `\item` {
+		return r.Offset()
+	}
+	arg, err := r.Required()
+	if err != nil {
+		return i
+	}
+	if command == `\begin` {
+		r.Optional()
+		switch strings.TrimSuffix(arg.Body, "*") {
+		case "array", "tabular", "subarray", "alignedat", "alignat", "minipage":
+			r.Required()
 		}
 	}
 	return r.Offset()

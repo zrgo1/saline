@@ -55,6 +55,21 @@ func TestSplit(t *testing.T) {
 	}
 }
 
+func TestSkipArguments(t *testing.T) {
+	for _, tc := range []struct{ command, args, rest string }{
+		{`\cite`, `*[see][p. 2]{key} after`, ` after`},
+		{`\cite`, `[see]`, `[see]`}, // A missing required argument rolls back the skip.
+		{`\item`, `[(i)]{text}`, `{text}`},
+		{`\begin`, `{tabular*}[t]{lr} text`, ` text`},
+		{`\textbf`, `{text}`, `{text}`},
+	} {
+		input := tc.command + tc.args
+		if got := input[skipArguments(input, len(tc.command), tc.command):]; got != tc.rest {
+			t.Errorf("%q: left %q, want %q", input, got, tc.rest)
+		}
+	}
+}
+
 func TestSymbols(t *testing.T) {
 	for _, tc := range []struct{ a, b string }{
 		{`x'\leq y''`, `x^{\prime}\le y^{\prime\prime}`},

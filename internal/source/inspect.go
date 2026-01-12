@@ -36,12 +36,6 @@ type Bundle struct {
 	Contents map[string]string
 }
 
-// Inspect lists TeX files and likely document roots in a gzip-compressed source.
-func Inspect(input io.Reader) (Result, error) {
-	bundle, err := Load(input)
-	return bundle.Result, err
-}
-
 // Load reads a gzip-compressed source without writing anything to disk.
 func Load(input io.Reader) (Bundle, error) {
 	gz, err := gzip.NewReader(input)

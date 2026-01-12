@@ -14,7 +14,6 @@ const proseAgreement = 0.9
 // Pair is a statement matched with its reference.
 type Pair struct {
 	Statement statement.Statement
-	Reference Reference
 	SameProse bool
 	SameMath  bool
 	// Symbols and words found on only one side, for diagnosis.
@@ -71,7 +70,7 @@ func Compare(statements []statement.Statement, references []Reference) Compariso
 }
 
 func compare(s statement.Statement, ref Reference) Pair {
-	p := Pair{Statement: s, Reference: ref}
+	p := Pair{Statement: s}
 	prose, formulas := split(s.Text)
 
 	ours, theirs := words(prose), words(ref.Prose)

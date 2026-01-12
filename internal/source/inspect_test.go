@@ -10,16 +10,16 @@ import (
 	"testing"
 )
 
-func TestInspectGzipText(t *testing.T) {
+func TestLoadGzipText(t *testing.T) {
 	text := []byte("% café\n\\documentclass{article}\n\\begin{document}\n")
-	got, err := Inspect(bytes.NewReader(gzipBytes(t, text)))
+	got, err := Load(bytes.NewReader(gzipBytes(t, text)))
 	want := Result{Format: "gzip", Files: []File{{Path: "main.tex", Size: int64(len(text))}}, DeclaredRoots: []string{}, RootCandidates: []string{"main.tex"}}
-	if err != nil || !reflect.DeepEqual(got, want) {
-		t.Fatalf("Inspect = %+v, %v; want %+v", got, err, want)
+	if err != nil || !reflect.DeepEqual(got.Result, want) {
+		t.Fatalf("Load result = %+v, %v; want %+v", got.Result, err, want)
 	}
 }
 
-func TestInspectTarListsSortedRegularTexFiles(t *testing.T) {
+func TestLoadTarListsSortedRegularTexFiles(t *testing.T) {
 	payload := tarBytes(t,
 		tarEntry{tar.Header{Name: "z.tex"}, "abc"},
 		tarEntry{tar.Header{Name: "fig.pdf"}, "\x00"},
@@ -30,22 +30,22 @@ func TestInspectTarListsSortedRegularTexFiles(t *testing.T) {
 		tarEntry{tar.Header{Name: "parts/a.tex"}, ""},
 	)
 	payload = append(payload, make([]byte, 8192)...)
-	got, err := Inspect(bytes.NewReader(gzipBytes(t, payload)))
+	got, err := Load(bytes.NewReader(gzipBytes(t, payload)))
 	want := Result{Format: "tar.gz", Files: []File{{Path: "parts/a.tex", Size: 0}, {Path: "z.tex", Size: 3}}, DeclaredRoots: []string{}, RootCandidates: []string{}}
-	if err != nil || !reflect.DeepEqual(got, want) {
-		t.Fatalf("Inspect = %+v, %v; want %+v", got, err, want)
+	if err != nil || !reflect.DeepEqual(got.Result, want) {
+		t.Fatalf("Load result = %+v, %v; want %+v", got.Result, err, want)
 	}
 }
 
-func TestInspectTarWithoutCandidates(t *testing.T) {
-	got, err := Inspect(bytes.NewReader(gzipBytes(t, tarBytes(t))))
+func TestLoadTarWithoutCandidates(t *testing.T) {
+	got, err := Load(bytes.NewReader(gzipBytes(t, tarBytes(t))))
 	want := Result{Format: "tar.gz", Files: []File{}, DeclaredRoots: []string{}, RootCandidates: []string{}}
-	if err != nil || !reflect.DeepEqual(got, want) {
-		t.Fatalf("Inspect = %+v, %v; want %+v", got, err, want)
+	if err != nil || !reflect.DeepEqual(got.Result, want) {
+		t.Fatalf("Load result = %+v, %v; want %+v", got.Result, err, want)
 	}
 }
 
-func TestInspectRootCandidates(t *testing.T) {
+func TestLoadRootCandidates(t *testing.T) {
 	const root = `\documentclass{article}\begin{document}`
 	entries := []tarEntry{
 		{tar.Header{Name: "main.tex"}, `% ` + root},
@@ -64,7 +64,7 @@ func TestInspectRootCandidates(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			payload := tarBytes(t, entries[:tc.count]...)
-			got, err := Inspect(bytes.NewReader(gzipBytes(t, payload)))
+			got, err := Load(bytes.NewReader(gzipBytes(t, payload)))
 			if err != nil || !reflect.DeepEqual(got.RootCandidates, tc.want) {
 				t.Fatalf("roots = %v, %v; want %v", got.RootCandidates, err, tc.want)
 			}
@@ -72,7 +72,7 @@ func TestInspectRootCandidates(t *testing.T) {
 	}
 }
 
-func TestInspectDeclaredRoots(t *testing.T) {
+func TestLoadDeclaredRoots(t *testing.T) {
 	const readme = `{"sources": [
 		{"filename": "z.tex", "usage": "toplevel"},
 		{"filename": "refs.bib", "usage": "ignore"},
@@ -90,7 +90,7 @@ func TestInspectDeclaredRoots(t *testing.T) {
 		{"malformed", tarEntry{tar.Header{Name: "00README.json"}, readme[:40]}, []string{}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := Inspect(bytes.NewReader(gzipBytes(t, tarBytes(t, tc.entry))))
+			got, err := Load(bytes.NewReader(gzipBytes(t, tarBytes(t, tc.entry))))
 			if err != nil || !reflect.DeepEqual(got.DeclaredRoots, tc.want) {
 				t.Fatalf("declared = %v, %v; want %v", got.DeclaredRoots, err, tc.want)
 			}
@@ -98,10 +98,10 @@ func TestInspectDeclaredRoots(t *testing.T) {
 	}
 }
 
-func TestInspectBoundsRootScan(t *testing.T) {
+func TestLoadBoundsRootScan(t *testing.T) {
 	late := strings.Repeat(" ", rootScanLimit) + `\documentclass{article}\begin{document}`
 	for _, payload := range [][]byte{[]byte(late), tarBytes(t, tarEntry{tar.Header{Name: "late.tex"}, late})} {
-		got, err := Inspect(bytes.NewReader(gzipBytes(t, payload)))
+		got, err := Load(bytes.NewReader(gzipBytes(t, payload)))
 		if err != nil || len(got.RootCandidates) != 0 || len(got.Files) != 1 || got.Files[0].Size != int64(len(late)) {
 			t.Fatalf("expected full size but no candidate, got %+v, %v", got, err)
 		}
@@ -128,7 +128,7 @@ func TestLoadContents(t *testing.T) {
 	}
 }
 
-func TestInspectRejectsInvalidSources(t *testing.T) {
+func TestLoadRejectsInvalidSources(t *testing.T) {
 	archive := tarBytes(t, tarEntry{tar.Header{Name: "paper.tex"}, "body"})
 	invalidHeader := bytes.Clone(archive)
 	invalidHeader[0] ^= 1
@@ -148,17 +148,17 @@ func TestInspectRejectsInvalidSources(t *testing.T) {
 		{"data after tar end", append(bytes.Clone(archive), 'x')},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got, err := Inspect(bytes.NewReader(gzipBytes(t, tc.payload))); err == nil {
-				t.Fatalf("Inspect = %+v, want error", got)
+			if got, err := Load(bytes.NewReader(gzipBytes(t, tc.payload))); err == nil {
+				t.Fatalf("Load = %+v, want error", got)
 			}
 		})
 	}
-	if _, err := Inspect(strings.NewReader("plain text, not gzip")); err == nil {
-		t.Fatal("Inspect accepted a non-gzip source")
+	if _, err := Load(strings.NewReader("plain text, not gzip")); err == nil {
+		t.Fatal("Load accepted a non-gzip source")
 	}
 }
 
-func TestInspectVerifiesGzipChecksum(t *testing.T) {
+func TestLoadVerifiesGzipChecksum(t *testing.T) {
 	for name, payload := range map[string][]byte{
 		"text": bytes.Repeat([]byte("a"), 8192),
 		"tar":  append(tarBytes(t), make([]byte, 8192)...),
@@ -166,14 +166,14 @@ func TestInspectVerifiesGzipChecksum(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			input := gzipBytes(t, payload)
 			input[len(input)-8] ^= 1
-			if got, err := Inspect(bytes.NewReader(input)); !errors.Is(err, gzip.ErrChecksum) {
-				t.Fatalf("Inspect = %+v, %v; want gzip checksum error", got, err)
+			if got, err := Load(bytes.NewReader(input)); !errors.Is(err, gzip.ErrChecksum) {
+				t.Fatalf("Load = %+v, %v; want gzip checksum error", got, err)
 			}
 		})
 	}
 }
 
-func TestInspectCapsDecompressedSizeIncludingTarPadding(t *testing.T) {
+func TestLoadCapsDecompressedSizeIncludingTarPadding(t *testing.T) {
 	for _, extra := range []int{0, 1} {
 		var buf bytes.Buffer
 		gz := gzip.NewWriter(&buf)
@@ -186,12 +186,12 @@ func TestInspectCapsDecompressedSizeIncludingTarPadding(t *testing.T) {
 		if err := gz.Close(); err != nil {
 			t.Fatal(err)
 		}
-		got, err := Inspect(&buf)
+		got, err := Load(&buf)
 		if extra == 0 && (err != nil || got.Format != "tar.gz") {
-			t.Fatalf("Inspect at limit = %+v, %v; want tar.gz", got, err)
+			t.Fatalf("Load at limit = %+v, %v; want tar.gz", got, err)
 		}
 		if extra == 1 && (err == nil || !strings.Contains(err.Error(), "exceeds")) {
-			t.Fatalf("Inspect over limit = %+v, %v; want size limit error", got, err)
+			t.Fatalf("Load over limit = %+v, %v; want size limit error", got, err)
 		}
 	}
 }
