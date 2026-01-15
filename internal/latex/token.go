@@ -20,14 +20,12 @@ const (
 	IncompleteControl Kind = "incomplete_control" // A trailing backslash at EOF.
 )
 
-// Token points into the original source. Offset is zero-based; line and byte
-// column are one-based. The exclusive end offset is Offset + len(Raw).
+// Token points into the original source. Offset is zero-based.
+// The exclusive end offset is Offset + len(Raw).
 type Token struct {
 	Kind   Kind
 	Raw    string
 	Offset int
-	Line   int
-	Column int
 }
 
 // Tokenize yields a lossless stream, including comments and whitespace.
@@ -35,19 +33,12 @@ type Token struct {
 // environments are not interpreted at this layer.
 func Tokenize(src string) iter.Seq[Token] {
 	return func(yield func(Token) bool) {
-		line, lineStart := 1, 0
 		for offset := 0; offset < len(src); {
 			kind, n := scan(src[offset:])
-			raw := src[offset : offset+n]
-			if !yield(Token{Kind: kind, Raw: raw, Offset: offset, Line: line, Column: offset - lineStart + 1}) {
+			if !yield(Token{Kind: kind, Raw: src[offset : offset+n], Offset: offset}) {
 				return
 			}
 			offset += n
-			// A newline can also be the symbol after a backslash.
-			if raw[n-1] == '\r' || raw[n-1] == '\n' {
-				line++
-				lineStart = offset
-			}
 		}
 	}
 }
@@ -100,6 +91,10 @@ func letter(b byte) bool {
 // lineColumn returns the one-based line and byte column of offset, using the
 // same line breaks as Tokenize.
 func lineColumn(src string, offset int) (line, column int) {
+	prefix := src[:offset]
+	if strings.IndexByte(prefix, '\r') < 0 {
+		return 1 + strings.Count(prefix, "\n"), offset - strings.LastIndexByte(prefix, '\n')
+	}
 	line, lineStart := 1, 0
 	for i := 0; i < offset; i++ {
 		if c := src[i]; c == '\n' || c == '\r' && !strings.HasPrefix(src[i:], "\r\n") {

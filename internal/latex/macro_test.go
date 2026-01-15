@@ -26,9 +26,13 @@ func TestExpand(t *testing.T) {
 		{"let builtin does not loop", `\let\old\vec\renewcommand{\vec}[1]{\old{\mathbf{#1}}}`, `\vec{x}`, `\vec{\mathbf{x}}`},
 		{"let character", `\let\a=|`, `\a`, `\a`},
 		{"document command", `\newcommand\a{no}\RenewDocumentCommand{\a}{s m}{#2}`, `\a{x}`, `\a{x}`},
+		{"document command fallback stays opaque", `\ProvideDocumentCommand{\a}{m}{#1}\providecommand{\a}{no}`, `\a{x}`, `\a{x}`},
+		{"document command fallback keeps existing definition", `\newcommand\a{yes}\ProvideDocumentCommand{\a}{m}{#1}`, `\a`, `yes`},
 
 		{"space between word and argument", `\newcommand{\bb}[1]{\mathbb#1}`, `\bb R`, `\mathbb R`},
 		{"space between word and text", `\newcommand{\s}[1]{#1\cdot}`, `\s{a}b`, `a\cdot b`},
+		{"letters after a control symbol", `\newcommand\s[1]{\\foo}`, `\s{}bar`, `\\foobar`},
+		{"empty replacement before text", `\newcommand\s[1]{}`, `\s{}bar`, `bar`},
 		{"no space after line break", `\newcommand{\s}[1]{#1\\}`, `\s{a}b`, `a\\b`},
 		{"space after macro is kept", `\newcommand{\MPC}{\textsf{MPC}\xspace}`, `\MPC model`, `\textsf{MPC} model`},
 		{"hash", `\newcommand{\a}[1]{\##1 ##2 #9}`, `\a x`, `\#x #2 #9`},

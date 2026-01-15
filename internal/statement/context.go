@@ -26,7 +26,7 @@ type span struct{ start, end int }
 // layout records what surrounding text must leave out or keep together.
 type layout struct {
 	dropped  []span // Proofs, figures, algorithm boxes and similar.
-	whole    []span // Statements, which may contain blank lines.
+	whole    []span // Statements in start order, which may contain blank lines.
 	headings []int  // Where a new topic starts.
 }
 
@@ -90,7 +90,10 @@ func (l *layout) around(src string, macros *latex.Macros, s span, limitBefore, l
 	slices.Reverse(paragraphs)
 	kept := collect(src, macros, paragraphs, limitBefore, func(text string, limit int) string {
 		runes := []rune(text)
-		_, text, _ = strings.Cut(string(runes[len(runes)-limit:]), " ")
+		text = string(runes[len(runes)-limit:])
+		if _, suffix, ok := strings.Cut(text, " "); ok && suffix != "" {
+			text = suffix
+		}
 		return "[...] " + text
 	})
 	slices.Reverse(kept)
@@ -110,9 +113,16 @@ func (l *layout) around(src string, macros *latex.Macros, s span, limitBefore, l
 // leaves out what is dropped.
 func (l *layout) paragraphs(src string, within span) []span {
 	gaps := slices.Clone(l.dropped)
+	// Both ranges are in start order. The furthest statement end tells us
+	// whether the gap is inside any statement, even when statements nest.
+	var whole, wholeEnd int
 	for _, m := range blankLine.FindAllStringIndex(src[within.start:within.end], -1) {
 		gap := span{within.start + m[0], within.start + m[1]}
-		if !slices.ContainsFunc(l.whole, func(w span) bool { return w.start < gap.start && gap.end < w.end }) {
+		for whole < len(l.whole) && l.whole[whole].start < gap.start {
+			wholeEnd = max(wholeEnd, l.whole[whole].end)
+			whole++
+		}
+		if gap.end >= wholeEnd {
 			gaps = append(gaps, gap)
 		}
 	}

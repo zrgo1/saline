@@ -2,6 +2,7 @@
 package statement
 
 import (
+	"cmp"
 	"maps"
 	"path"
 	"slices"
@@ -63,6 +64,24 @@ type open struct {
 	labels    []string // Of an equation.
 }
 
+type candidate struct {
+	Statement
+	at span // Zero until a matching end is found.
+}
+
+type openEnvironments []open
+
+// pop removes the nearest matching environment and anything left open inside it.
+func (stack *openEnvironments) pop(env string) (open, bool) {
+	for i, entry := range slices.Backward(*stack) {
+		if entry.env == env {
+			*stack = (*stack)[:i]
+			return entry, true
+		}
+	}
+	return open{}, false
+}
+
 // Extract reads the statements and the equations that have a label. Files are
 // the bundle's contents, used to find theorem declarations and macros in local
 // styles. Statements that never end are left out and reported as problems.
@@ -70,11 +89,10 @@ func Extract(doc *latex.Document, files map[string]string) Extracted {
 	src := doc.Text
 	macros := latex.CollectMacros(src, contents(files, ".sty")...)
 	names := declarations(src, contents(files, ".sty", ".cls"))
-	var found []Statement
+	var found []candidate
 	var equations []Equation
 	var problems []latex.Problem
-	var stack []open
-	closed := map[int]span{}
+	var stack openEnvironments
 	var page layout
 
 	for cmd := range latex.Commands(src) {
@@ -112,46 +130,42 @@ func Extract(doc *latex.Document, files map[string]string) Extracted {
 			if ok && (declared || box) {
 				pos := doc.Position(cmd.Offset)
 				next.index, next.bodyStart = len(found), r.Offset()
-				found = append(found, Statement{
+				found = append(found, candidate{Statement: Statement{
 					Environment: theorem, Name: printed, Title: title, Labels: []string{},
 					Path: pos.Path, Line: pos.Line, Column: pos.Column, Algorithm: box,
-				})
+				}})
 			}
 			stack = append(stack, next)
 		case `\end`:
 			if env == "document" {
 				page.headings = append(page.headings, cmd.Offset)
 			}
-			// Drop anything left open inside. Ignore an \end without a \begin.
-			for i := len(stack) - 1; i >= 0; i-- {
-				if stack[i].env != env {
-					continue
+			entry, ok := stack.pop(env)
+			if !ok {
+				continue
+			}
+			whole := span{entry.offset, r.Offset()}
+			if isDropped(env) || isAlgorithm(env) {
+				page.dropped = append(page.dropped, whole)
+			}
+			if len(entry.labels) > 0 {
+				pos := doc.Position(whole.start)
+				equations = append(equations, Equation{Labels: entry.labels, Path: pos.Path, Line: pos.Line, at: whole})
+			}
+			if entry.index >= 0 {
+				s := &found[entry.index]
+				s.Body = strings.TrimSpace(src[entry.bodyStart:cmd.Offset])
+				var err error
+				if s.Text, err = macros.Expand(s.Body, entry.offset); err != nil {
+					s.Text = s.Body
+					problems = append(problems, problem(s.Statement, err.Error()))
 				}
-				whole := span{stack[i].offset, r.Offset()}
-				if isDropped(env) || isAlgorithm(env) {
-					page.dropped = append(page.dropped, whole)
+				if title, err := macros.Expand(s.Title, entry.offset); err == nil {
+					s.Title = title
 				}
-				if len(stack[i].labels) > 0 {
-					pos := doc.Position(whole.start)
-					equations = append(equations, Equation{Labels: stack[i].labels, Path: pos.Path, Line: pos.Line, at: whole})
-				}
-				if n := stack[i].index; n >= 0 {
-					s := &found[n]
-					s.Body = strings.TrimSpace(src[stack[i].bodyStart:cmd.Offset])
-					var err error
-					if s.Text, err = macros.Expand(s.Body, stack[i].offset); err != nil {
-						s.Text = s.Body
-						problems = append(problems, problem(*s, err.Error()))
-					}
-					if title, err := macros.Expand(s.Title, stack[i].offset); err == nil {
-						s.Title = title
-					}
-					s.Text = strings.TrimSpace(s.Text)
-					closed[n] = whole
-					page.whole = append(page.whole, whole)
-				}
-				stack = stack[:i]
-				break
+				s.Text = strings.TrimSpace(s.Text)
+				s.at = whole
+				page.whole = append(page.whole, whole)
 			}
 		case `\caption`, `\captionof`, `\TitleOfAlgo`:
 			// A caption may be inside a minipage or similar.
@@ -189,15 +203,17 @@ func Extract(doc *latex.Document, files map[string]string) Extracted {
 		}
 	}
 
+	slices.SortFunc(page.whole, func(a, b span) int { return cmp.Compare(a.start, b.start) })
 	statements := []Statement{}
-	for i, s := range found {
-		if at, ok := closed[i]; ok {
-			s.Before, s.After = page.around(src, macros, at, maxBefore, maxAfter)
-			statements = append(statements, s)
+	for _, s := range found {
+		if s.at == (span{}) {
+			problems = append(problems, problem(s.Statement, "has no matching end"))
 			continue
 		}
-		problems = append(problems, problem(s, "has no matching end"))
+		s.Before, s.After = page.around(src, macros, s.at, maxBefore, maxAfter)
+		statements = append(statements, s.Statement)
 	}
+	slices.SortFunc(equations, func(a, b Equation) int { return cmp.Compare(a.at.start, b.at.start) })
 	for i := range equations {
 		equations[i].Text = page.equation(src, macros, equations[i].at)
 	}

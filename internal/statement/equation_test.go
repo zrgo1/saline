@@ -29,7 +29,7 @@ where $\R$ is real.
 	for _, eq := range extracted.Equations {
 		labels = append(labels, strings.Join(eq.Labels, "+"))
 	}
-	if want := []string{"eq:a+eq:b", "eq:one", "eq:all", "eq:in"}; !reflect.DeepEqual(labels, want) {
+	if want := []string{"eq:a+eq:b", "eq:all", "eq:one", "eq:in"}; !reflect.DeepEqual(labels, want) {
 		t.Fatalf("got %q, want %q", labels, want)
 	}
 	first := extracted.Equations[0]

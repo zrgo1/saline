@@ -119,6 +119,24 @@ func TestExtractUnbalanced(t *testing.T) {
 	}
 }
 
+func TestExtractMatchesNearestEnd(t *testing.T) {
+	got, problems := extract(t, map[string]string{"main.tex": `\begin{lemma}\label{outer}
+\begin{lemma}\label{inner}
+\begin{theorem}unfinished
+\end{lemma}\label{back-to-outer}
+\end{lemma}`})
+	if len(got) != 2 || got[0].Line != 1 || got[1].Line != 2 {
+		t.Fatalf("expected outer then inner lemma, got %+v", got)
+	}
+	if !reflect.DeepEqual(got[0].Labels, []string{"outer", "back-to-outer"}) ||
+		!reflect.DeepEqual(got[1].Labels, []string{"inner"}) {
+		t.Errorf("outer labels %q, inner labels %q", got[0].Labels, got[1].Labels)
+	}
+	if len(problems) != 1 || problems[0].String() != "main.tex:3:1: theorem has no matching end" {
+		t.Errorf("problems %v", problems)
+	}
+}
+
 func TestExtractExpandsMacros(t *testing.T) {
 	got, problems := extract(t, map[string]string{
 		"main.tex": `\newcommand{\blem}{\begin{lemma}}\newcommand\elem{\end{lemma}}\newcommand\R{\mathbb R}

@@ -36,7 +36,12 @@ func walk(src string) iter.Seq2[Kind, Command] {
 			}
 			i = cmd.End
 			if kind == ControlWord {
-				i = skipOpaque(src, i, cmd.Name)
+				if cmd.Name == `\begin` {
+					// Keep the closing command so callers can balance environments.
+					i, _ = verbatimEnd(src, i)
+				} else {
+					i = skipOpaque(src, i, cmd.Name)
+				}
 			}
 		}
 	}
@@ -47,29 +52,31 @@ func walk(src string) iter.Seq2[Kind, Command] {
 func skipOpaque(src string, i int, command string) int {
 	switch command {
 	case `\begin`:
-		return skipVerbatim(src, i)
+		_, end := verbatimEnd(src, i)
+		return end
 	case `\verb`:
 		return skipVerb(src, i)
 	}
 	return skipDefinition(src, i, command)
 }
 
-// skipVerbatim returns the offset after a verbatim environment whose \begin
-// ends at i, or i for any other environment.
-func skipVerbatim(src string, i int) int {
+// verbatimEnd locates the closing command of a verbatim environment, or
+// returns i twice if none was found.
+func verbatimEnd(src string, i int) (start, end int) {
 	r := NewArgReader(src, i)
 	arg, err := r.Required()
 	if err != nil {
-		return i
+		return i, i
 	}
 	switch arg.Body {
 	case "verbatim", "verbatim*", "Verbatim", "lstlisting", "minted", "comment", "filecontents", "filecontents*":
-		end := `\end{` + arg.Body + `}`
-		if n := strings.Index(src[r.Offset():], end); n >= 0 {
-			return r.Offset() + n + len(end)
+		closing := `\end{` + arg.Body + `}`
+		if n := strings.Index(src[r.Offset():], closing); n >= 0 {
+			start := r.Offset() + n
+			return start, start + len(closing)
 		}
 	}
-	return i
+	return i, i
 }
 
 // skipVerb returns the offset after inline verbatim text, as in \verb|x|.

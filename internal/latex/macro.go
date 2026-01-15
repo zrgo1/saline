@@ -108,8 +108,11 @@ func (m *Macros) collect(src string, style bool) {
 			// It still replaces an earlier definition. Conference styles first
 			// define \section as empty, and then as their own layout.
 			def.opaque = def.opaque || style && internalName.MatchString(def.body)
-			if cmd.Name == `\providecommand` && m.lookup(name, at) != nil {
-				continue
+			switch cmd.Name {
+			case `\providecommand`, `\ProvideDocumentCommand`:
+				if m.lookup(name, at) != nil {
+					continue
+				}
 			}
 			def.start, def.end = at, math.MaxInt
 			m.defs[name] = append(m.defs[name], &def)
@@ -187,9 +190,16 @@ func (m *Macros) definition(src string, cmd Command, at int) (name string, def m
 		}
 		return name, def, err == nil
 
-	case `\NewDocumentCommand`, `\RenewDocumentCommand`, `\DeclareDocumentCommand`:
+	case `\NewDocumentCommand`, `\RenewDocumentCommand`, `\ProvideDocumentCommand`, `\DeclareDocumentCommand`:
+		if !readName() {
+			return "", def, false
+		}
+		if _, err := r.Required(); err != nil { // Argument specification.
+			return "", def, false
+		}
+		_, err := r.Required()
 		def.opaque = true
-		return name, def, readName()
+		return name, def, err == nil
 
 	case `\def`, `\gdef`, `\edef`, `\xdef`:
 		if !readName() {
@@ -295,7 +305,12 @@ func (m *Macros) Expand(text string, at int) (string, error) {
 				}
 				if body, end, ok := def.apply(text, next); ok {
 					expansions++
-					text, i = string(join([]byte(body), text[end:])), 0
+					// The rest may be long, so it is copied only once.
+					space := ""
+					if needsSpace(body, text[end:]) {
+						space = " "
+					}
+					text, i = body+space+text[end:], 0
 					if expansions > maxExpansions {
 						return "", errors.New("macro expansion does not end")
 					}
@@ -374,18 +389,25 @@ func (d *macro) apply(text string, i int) (string, int, bool) {
 // join appends next to text, adding a space if a control word would otherwise
 // absorb its first letter.
 func join(text []byte, next string) []byte {
-	if next != "" && letter(next[0]) {
-		i := len(text)
-		for i > 0 && letter(text[i-1]) {
-			i--
-		}
-		slashes := 0
-		for i-slashes > 0 && text[i-slashes-1] == '\\' {
-			slashes++
-		}
-		if i < len(text) && slashes%2 == 1 {
-			text = append(text, ' ')
-		}
+	if needsSpace(text, next) {
+		text = append(text, ' ')
 	}
 	return append(text, next...)
+}
+
+// needsSpace reports whether text ends in a control word that would absorb the
+// first letter of next.
+func needsSpace[T []byte | string](text T, next string) bool {
+	if next == "" || !letter(next[0]) {
+		return false
+	}
+	i := len(text)
+	for i > 0 && letter(text[i-1]) {
+		i--
+	}
+	slashes := 0
+	for i-slashes > 0 && text[i-slashes-1] == '\\' {
+		slashes++
+	}
+	return i < len(text) && slashes%2 == 1
 }
