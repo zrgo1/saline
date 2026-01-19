@@ -24,7 +24,7 @@ type fakeStore struct {
 
 var lemma = store.Result{
 	PaperID: "math/01", Version: 2, PaperTitle: "Trees", Authors: []string{"A", "B"}, License: "cc", AbstractURL: "url",
-	Name: "Lemma", Title: "Key", Labels: []string{"lem:k"}, Expanded: `If $a<b$ by \cref{def:t,eq:b,eq:gone}, $\lambda$. \ref{lem:k}`,
+	Name: "Lemma", Title: "Key", Labels: []string{"lem:k"}, Expanded: `If $a<b$ by \cref{def:t,eq:b,eq:gone}, $\lambda$. Rate: 50\%. \ref{lem:k}`,
 	Path: "s/a.tex", Line: 7,
 }
 var definition = store.Result{PaperID: "math/01", Version: 2, Name: "Definition", Labels: []string{"def:t"}, Expanded: "A tree.", Path: "s/a.tex", Line: 1}
@@ -159,14 +159,15 @@ func TestMCP(t *testing.T) {
 			}
 		}
 		call("search_statements", map[string]any{"query": "tree"}, false,
-			"## Lemma (Key)\nid: math/01v2/s/a.tex:7\npaper: Trees, by A; B\nlink: url (license: cc)", `$a<b$`, `$\lambda$`, "\n\n"+nextStep)
-		call("search_statements", map[string]any{"query": "nothing", "paper": "1"}, false, "may not be indexed")
+			"## Lemma (Key)\nid: math/01v2/s/a.tex:7\npaper: Trees, by A; B\nlink: url (license: cc)", `$a<b$`, `$\lambda$`, `50\%`, "\n\n"+nextStep)
+		call("search_statements", map[string]any{"query": "nothing", "paper": "1", "kind": "lemma"}, false,
+			"No statements match. The paper may not be indexed. Try without kind, since papers name things differently.")
 		call("search_statements", map[string]any{"query": "offline"}, false, "only exact words were matched", "## Lemma")
 		call("search_statements", map[string]any{"query": " "}, true, "query is empty")
 		call("search_statements", map[string]any{}, true, "query")
 		call("get_statement", map[string]any{"id": lemma.Key()}, false,
 			"\n\n# Text before it in the paper\n\nLet $a$", "\n\n# Text after it in the paper\n\nThis is", "# Statements it refers to\n\n## Definition",
-			"with the text around them\n\n## eq:a, eq:b\n\nwhere $b=2$", "not indexed: eq:gone")
+			"with the text around them\n\n## eq:a, eq:b\n\nwhere $b=2$", "not indexed: eq:gone", `50\%`)
 		call("get_statement", map[string]any{"id": "x"}, true, "use an id from search_statements")
 		db.fail = true
 		call("search_statements", map[string]any{"query": "tree"}, true, "internal error")

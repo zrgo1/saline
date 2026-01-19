@@ -57,13 +57,13 @@ func (s *Server) MCP() *mcp.Server {
 			if in.Kind != "" {
 				hint += " Try without kind, since papers name things differently."
 			}
-			return text("No statements match.%s", hint), nil, nil
+			return textResult("No statements match." + hint), nil, nil
 		}
 		note := ""
 		if results.KeywordsOnly {
 			note = "Note: only exact words were matched, because search by meaning is not running. Other terms may find more.\n\n"
 		}
-		return text("%s%s\n\n%s", note, list(results.Statements, maxPreview), nextStep), nil, nil
+		return textResult(note + list(results.Statements, maxPreview) + "\n\n" + nextStep), nil, nil
 	})
 
 	mcp.AddTool(server, &mcp.Tool{
@@ -100,13 +100,13 @@ func (s *Server) MCP() *mcp.Server {
 		if len(detail.UnresolvedLabels) > 0 {
 			out.WriteString("\n\nIt also refers to these labels, which are not indexed: " + strings.Join(detail.UnresolvedLabels, ", "))
 		}
-		return text("%s", out.String()), nil, nil
+		return textResult(out.String()), nil, nil
 	})
 	return server
 }
 
-func text(format string, args ...any) *mcp.CallToolResult {
-	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: fmt.Sprintf(format, args...)}}}
+func textResult(text string) *mcp.CallToolResult {
+	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: text}}}
 }
 
 // nextStep ends every list of results. Without it, agents that met an undefined
