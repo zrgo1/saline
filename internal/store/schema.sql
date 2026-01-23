@@ -34,6 +34,14 @@ ALTER TABLE statements
     ADD COLUMN IF NOT EXISTS before text NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS after text NOT NULL DEFAULT '';
 
+-- These indexes hold everything that a search reads from a table, so it does
+-- not have to visit the table itself.
+CREATE INDEX IF NOT EXISTS statements_length ON statements (length);
+CREATE INDEX IF NOT EXISTS statements_place ON statements (paper_id, ordinal) INCLUDE (length);
+
+-- For the kind filter. A hash index has no limit on the length of a name.
+CREATE INDEX IF NOT EXISTS statements_name ON statements USING hash (lower(name));
+
 -- The inverted index: how often each word occurs in each field of a statement.
 CREATE TABLE IF NOT EXISTS postings (
     term        text NOT NULL,
@@ -46,6 +54,8 @@ CREATE TABLE IF NOT EXISTS postings (
     PRIMARY KEY (term, paper_id, ordinal),
     FOREIGN KEY (paper_id, ordinal) REFERENCES statements ON DELETE CASCADE
 );
+
+CREATE INDEX IF NOT EXISTS postings_term ON postings (term, paper_id, ordinal) INCLUDE (title, body, paper_title, name);
 
 -- Used when a paper is replaced.
 CREATE INDEX IF NOT EXISTS postings_statement ON postings (paper_id, ordinal);

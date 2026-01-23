@@ -33,7 +33,14 @@ type Store struct {
 
 // Open connects to the database and creates any missing tables.
 func Open(ctx context.Context, url string) (*Store, error) {
-	pool, err := pgxpool.New(ctx, url)
+	config, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		return nil, err
+	}
+	// The best plan for a search depends on how common its words are, so
+	// Postgres should not reuse one plan for all.
+	config.ConnConfig.RuntimeParams["plan_cache_mode"] = "force_custom_plan"
+	pool, err := pgxpool.NewWithConfig(ctx, config)
 	if err != nil {
 		return nil, err
 	}
@@ -47,10 +54,25 @@ func Open(ctx context.Context, url string) (*Store, error) {
 func (s *Store) Close() { s.pool.Close() }
 
 // PutPaper stores a paper and what was read from it, replacing any earlier
-// version.
+// version. Statements whose text did not change keep their vectors, which are
+// slow to make.
 func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, extracted statement.Extracted) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		_, err := tx.Exec(ctx, `
+			CREATE TEMP TABLE IF NOT EXISTS kept (name text, title text, expanded text, vector halfvec(1024)) ON COMMIT DELETE ROWS`)
+		if err != nil {
+			return err
+		}
+		// These fields are what embed.Document reads.
+		_, err = tx.Exec(ctx, `
+			INSERT INTO kept
+			SELECT DISTINCT ON (s.name, s.title, s.expanded) s.name, s.title, s.expanded, e.vector
+			FROM embeddings e JOIN statements s USING (paper_id, ordinal) JOIN papers p ON p.id = s.paper_id
+			WHERE p.id = $1 AND p.title = $2`, p.ID, clean(p.Title))
+		if err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, `
 			INSERT INTO papers (id, version, title, authors, license, abstract_url)
 			VALUES ($1, $2, $3, $4, $5, $6)
 			ON CONFLICT (id) DO UPDATE SET version = excluded.version, title = excluded.title,
@@ -74,13 +96,12 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, extracted statemen
 			// The letters only record which field a word came from.
 			batch.Queue(`
 				INSERT INTO statements (paper_id, ordinal, environment, name, title, labels, body, expanded, path, line, col, before, after, search)
-				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $16, $17,
-					setweight(to_tsvector('english', $12), 'A') || setweight(to_tsvector('english', $13), 'B') ||
-					setweight(to_tsvector('english', $14), 'C') || setweight(to_tsvector('english', $15), 'D'))`,
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13,
+					setweight(to_tsvector('english', $14), 'A') || setweight(to_tsvector('english', $15), 'B') ||
+					setweight(to_tsvector('english', $16), 'C') || setweight(to_tsvector('english', $17), 'D'))`,
 				p.ID, i+1, clean(st.Environment), clean(st.Name), clean(st.Title), cleanAll(st.Labels),
-				clean(st.Body), clean(st.Text), clean(st.Path), st.Line, st.Column,
-				searchText(st.Title), searchText(st.Text), searchText(p.Title), searchText(st.Name),
-				clean(st.Before), clean(st.After))
+				clean(st.Body), clean(st.Text), clean(st.Path), st.Line, st.Column, clean(st.Before), clean(st.After),
+				searchText(st.Title), searchText(st.Text), searchText(p.Title), searchText(st.Name))
 		}
 		batch.Queue(`
 			INSERT INTO postings (term, paper_id, ordinal, title, body, paper_title, name)
@@ -93,6 +114,10 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, extracted statemen
 			UPDATE statements s
 			SET length = (SELECT coalesce(sum(title + body), 0) FROM postings p
 				WHERE p.paper_id = s.paper_id AND p.ordinal = s.ordinal)
+			WHERE s.paper_id = $1`, p.ID)
+		batch.Queue(`
+			INSERT INTO embeddings (paper_id, ordinal, vector)
+			SELECT s.paper_id, s.ordinal, k.vector FROM statements s JOIN kept k USING (name, title, expanded)
 			WHERE s.paper_id = $1`, p.ID)
 		return tx.SendBatch(ctx, batch).Close()
 	})
@@ -115,6 +140,13 @@ type Result struct {
 	Path        string
 	Line        int
 	Score       float64
+}
+
+// Vacuum tidies the tables after many changes. Until then, searches cannot get
+// the statement lengths from the index alone.
+func (s *Store) Vacuum(ctx context.Context) error {
+	_, err := s.pool.Exec(ctx, `VACUUM (ANALYZE) papers, statements, postings, equations, embeddings`)
+	return err
 }
 
 // Detail is a stored statement with the paper's text around it.

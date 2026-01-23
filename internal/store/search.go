@@ -37,11 +37,9 @@ var DefaultRanking = Ranking{K1: 1.2, B: 0.75, Title: 2, Body: 1, PaperTitle: 0.
 // keywordScores defines the relation keywords (paper_id, ordinal, score,
 // share).
 //
-// shortcut: the average length scans every statement. Store it when the table
-// is large enough for that to show in query times.
-//
-// MATERIALIZED makes sure that happens once per query. Without it, a plan that
-// Postgres reuses between queries did it once per match.
+// MATERIALIZED makes sure the corpus is counted once per query and not once per
+// match. The sums have a fixed order because floating-point rounding depends on
+// it, and could otherwise reorder equal results.
 const keywordScores = `
 	WITH words AS (
 		SELECT lexeme AS term FROM unnest(to_tsvector('english', $1))
@@ -56,11 +54,12 @@ const keywordScores = `
 		SELECT term, ln(1 + (size - containing + 0.5) / (containing + 0.5)) * ($7::float8 + 1) AS highest
 		FROM (SELECT DISTINCT term, containing FROM matches) AS counts CROSS JOIN corpus
 	), keywords AS MATERIALIZED (
-		SELECT paper_id, ordinal, score, score / (SELECT sum(highest) FROM rarity) AS share
+		SELECT paper_id, ordinal, score, score / (SELECT sum(highest ORDER BY term COLLATE "C") FROM rarity) AS share
 		FROM (
 			SELECT paper_id, ordinal, sum(
 				highest * frequency /
 				(frequency + $7::float8 * (1 - $8::float8 + $8::float8 * length / average_length))
+				ORDER BY term COLLATE "C"
 			) AS score
 			FROM matches JOIN rarity USING (term) JOIN statements USING (paper_id, ordinal) CROSS JOIN corpus
 			WHERE frequency > 0 AND ($9 = '' OR paper_id = $9)
@@ -146,14 +145,19 @@ func (s *Store) Unembedded(ctx context.Context, limit int) ([]Result, error) {
 	return pgx.CollectRows(rows, pgx.RowToStructByName[Result])
 }
 
-// PutEmbeddings stores one vector for each statement.
+// PutEmbeddings stores one vector for each statement. It leaves out those that
+// were replaced since Unembedded returned them.
 func (s *Store) PutEmbeddings(ctx context.Context, statements []Result, vectors [][]float32) error {
 	batch := &pgx.Batch{}
 	for i, st := range statements {
 		batch.Queue(`
-			INSERT INTO embeddings (paper_id, ordinal, vector) VALUES ($1, $2, $3::text::halfvec)
+			INSERT INTO embeddings (paper_id, ordinal, vector)
+			SELECT s.paper_id, s.ordinal, $3::text::halfvec
+			FROM statements s JOIN papers p ON p.id = s.paper_id
+			WHERE s.paper_id = $1 AND s.ordinal = $2
+				AND p.title = $4 AND s.name = $5 AND s.title = $6 AND s.expanded = $7
 			ON CONFLICT (paper_id, ordinal) DO UPDATE SET vector = excluded.vector`,
-			st.PaperID, st.Ordinal, vectorText(vectors[i]))
+			st.PaperID, st.Ordinal, vectorText(vectors[i]), st.PaperTitle, st.Name, st.Title, st.Expanded)
 	}
 	return s.pool.SendBatch(ctx, batch).Close()
 }

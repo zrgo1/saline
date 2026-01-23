@@ -131,7 +131,11 @@ func TestStore(t *testing.T) {
 	if results, _ := s.Search(ctx, Query{Text: "forest", Limit: 5}); len(results) != 1 || results[0].Version != 3 {
 		t.Errorf("after replacing: %+v", results)
 	}
-	put(statement.Statement{Text: strings.Repeat("αβγ longword ", 100_000)})
+	var name strings.Builder // Too varied to compress into an index entry.
+	for i := range 2000 {
+		fmt.Fprintf(&name, "%x", i*i*7919)
+	}
+	put(statement.Statement{Name: name.String(), Text: strings.Repeat("αβγ longword ", 100_000)})
 }
 
 func TestBM25(t *testing.T) {
@@ -304,11 +308,44 @@ func TestHybrid(t *testing.T) {
 			t.Errorf("algorithms: got %+v, %v", results, err)
 		}
 	}
-	// Replacing a paper drops its vectors.
-	if err := s.PutPaper(ctx, corpus.Paper{ID: "1"}, statement.Extracted{Statements: []statement.Statement{{Text: "new"}}}); err != nil {
+
+	// Replacing a paper keeps the vectors of statements that did not change,
+	// wherever they are now. Here the first two swap places.
+	for _, tc := range []struct {
+		title   string
+		missing int
+	}{{"Forest", 1}, {"New title", 4}, {"Forest", 4}} {
+		err := s.PutPaper(ctx, corpus.Paper{ID: "1", Title: tc.title}, statement.Extracted{Statements: []statement.Statement{
+			{Name: "Lemma", Text: "tree graph"},
+			{Name: "Lemma", Text: "zebra"},
+			{Name: "Lemma", Text: "zebra"},
+			{Name: "Fact", Text: "zebra"},
+		}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if missing, err = s.Unembedded(ctx, 10); err != nil || len(missing) != tc.missing {
+			t.Fatalf("%s: got %+v, %v", tc.title, missing, err)
+		}
+		if tc.missing > 1 {
+			continue
+		}
+		results, err := s.Search(ctx, Query{Text: "nothing shared", Vector: axis(0, 1), Limit: 10})
+		if err != nil || len(results) != 3 || results[0].Expanded != "tree graph" || results[0].Score != 1 || results[1].Score != 0 {
+			t.Errorf("kept vectors: got %+v, %v", results, err)
+		}
+	}
+	if err := s.Vacuum(ctx); err != nil {
+		t.Error(err)
+	}
+
+	// A statement may change while its vector is being made.
+	old := missing[0]
+	old.Expanded = "before the change"
+	if err := s.PutEmbeddings(ctx, []Result{old}, [][]float32{axis(1, 0)}); err != nil {
 		t.Fatal(err)
 	}
-	if missing, err = s.Unembedded(ctx, 10); err != nil || len(missing) != 1 {
-		t.Errorf("after replacing: got %+v, %v", missing, err)
+	if missing, err = s.Unembedded(ctx, 10); err != nil || len(missing) != 4 {
+		t.Errorf("a vector for the old text was stored: got %+v, %v", missing, err)
 	}
 }

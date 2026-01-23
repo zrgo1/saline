@@ -15,8 +15,9 @@ import (
 )
 
 // Dimensions is the vector size of Qwen3-Embedding-0.6B. Vectors from
-// different models cannot be compared, so changing the model means embedding
-// everything again.
+// different models cannot be compared. After changing the model or the text that
+// Document makes, empty the embeddings table, because indexing a paper again
+// keeps the vectors of statements that did not change.
 const Dimensions = 1024
 
 // maxDocument keeps a text within the model's context, in bytes.
