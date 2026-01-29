@@ -1,12 +1,13 @@
 # Corpora
 
-Only metadata and results are stored here. `eval fetch` downloads the papers
-from arXiv into `data/`, one request every four seconds, and checks each file
-against its manifest.
+Only metadata and results are stored here. `eval fetch` downloads missing
+files from arXiv into `data/`, waiting four seconds before each request. It
+checks new downloads against the manifest and skips files already present.
 
 ```sh
 go run ./cmd/eval fetch corpus/eval.json
-go run ./cmd/eval run corpus/eval.json      # add -v to list every difference
+go run ./cmd/eval run corpus/eval.json
+go run ./cmd/eval run -v corpus/eval.json   # also list differences on stderr
 ```
 
 ## Evaluation set
@@ -106,7 +107,8 @@ go run ./cmd/saline index corpus/pilot.json
 go run ./cmd/saline index corpus/eval.json
 go run ./cmd/saline index corpus/large.json
 go run ./cmd/saline embed
-go run ./cmd/eval search corpus/queries.json   # add -keywords to leave out vectors
+go run ./cmd/eval search corpus/queries.json
+go run ./cmd/eval search -keywords corpus/queries.json   # leave out vectors
 ```
 
 **The queries and answers were written by an AI model (Claude), not by people

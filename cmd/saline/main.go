@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"iter"
 	"os"
+	"runtime"
 	"strings"
 
 	"saline/internal/corpus"
@@ -132,7 +134,8 @@ func load(path string) (source.Bundle, error) {
 }
 
 // index extracts and stores every paper in a manifest. A paper that cannot be
-// read is reported and skipped.
+// read is reported and skipped. After a database error, some papers further down
+// the list may already be stored. Running it again is safe.
 func index(manifest string) error {
 	papers, err := corpus.ReadManifest(manifest)
 	if err != nil {
@@ -145,21 +148,60 @@ func index(manifest string) error {
 	}
 	defer db.Close()
 
-	indexed, total := 0, 0
-	for _, paper := range papers {
+	indexPaper := func(paper corpus.Paper) outcome {
 		extracted, err := paper.Extract()
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "%s: skipped: %v\n", paper.Name(), err)
+			return outcome{paper: paper, skipped: err}
+		}
+		return outcome{paper: paper, statements: len(extracted.Statements), err: db.PutPaper(ctx, paper, extracted)}
+	}
+	indexed, total := 0, 0
+	for done := range inOrder(papers, indexPaper) {
+		if done.err != nil {
+			return fmt.Errorf("%s: %w", done.paper.Name(), done.err)
+		}
+		if done.skipped != nil {
+			fmt.Fprintf(os.Stderr, "%s: skipped: %v\n", done.paper.Name(), done.skipped)
 			continue
 		}
-		if err := db.PutPaper(ctx, paper, extracted); err != nil {
-			return fmt.Errorf("%s: %w", paper.Name(), err)
-		}
 		indexed++
-		total += len(extracted.Statements)
+		total += done.statements
+	}
+	if err := db.Vacuum(ctx); err != nil {
+		return err
 	}
 	fmt.Printf("indexed %d of %d papers, %d statements\n", indexed, len(papers), total)
 	return nil
+}
+
+// outcome is what indexing a paper came to.
+type outcome struct {
+	paper      corpus.Paper
+	statements int
+	skipped    error // The paper cannot be read.
+	err        error // The database failed.
+}
+
+// maxPapers limits how many papers are in memory at once. Each may be 64 MB.
+const maxPapers = 8
+
+// inOrder calls f for several items at a time and yields the results in the
+// order of the items.
+func inOrder[T, R any](items []T, f func(T) R) iter.Seq[R] {
+	return func(yield func(R) bool) {
+		var running []chan R
+		for len(items) > 0 || len(running) > 0 {
+			for len(items) > 0 && len(running) < min(maxPapers, runtime.GOMAXPROCS(0)) {
+				item, result := items[0], make(chan R, 1)
+				go func() { result <- f(item) }()
+				items, running = items[1:], append(running, result)
+			}
+			if !yield(<-running[0]) {
+				return
+			}
+			running = running[1:]
+		}
+	}
 }
 
 // embedAll can be stopped and started again. It continues where it was.

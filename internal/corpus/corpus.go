@@ -43,14 +43,24 @@ func (p Paper) file(ext string) string {
 	return filepath.Join(DataDir, strings.ReplaceAll(p.Name(), "/", "_")+ext)
 }
 
-// ReadManifest reads a JSON list of papers.
+// ReadManifest reads a JSON list of papers. Each paper may appear once.
 func ReadManifest(name string) ([]Paper, error) {
 	data, err := os.ReadFile(name)
 	if err != nil {
 		return nil, err
 	}
 	var papers []Paper
-	return papers, json.Unmarshal(data, &papers)
+	if err := json.Unmarshal(data, &papers); err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
+	seen := map[string]bool{}
+	for _, p := range papers {
+		if seen[p.ID] {
+			return nil, fmt.Errorf("%s: %s is listed twice", name, p.ID)
+		}
+		seen[p.ID] = true
+	}
+	return papers, nil
 }
 
 // Extract reads the paper's local source.

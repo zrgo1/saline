@@ -102,6 +102,7 @@ a few common wrappers. The name is `Algorithm` and the title is the caption. The
 pseudocode stays as LaTeX, whichever package it uses, and `labels` includes the
 labels of its lines. Pseudocode outside such a box is not found.
 
+`before` and `after`, when present, give nearby paragraphs from the same section.
 `body` is what the author wrote. `text` and `title` have the paper's own macros
 expanded and comments removed. Macros come from `\newcommand` and its variants,
 `\DeclareMathOperator`, `\let` and simple `\def`, in the paper or in style files
@@ -137,8 +138,8 @@ go run ./cmd/saline search "lower bound for online coloring"
 
 `corpus/large.json` lists 1,000 more papers. Downloading those takes over an
 hour, and embedding their statements about six minutes on an M5 Max. `embed` can
-be stopped and started again. Indexing a paper again replaces its statements and
-drops their vectors.
+be stopped and started again. Indexing a paper again replaces its statements, and
+keeps the vectors of those that did not change.
 
 Set `SALINE_DATABASE_URL` or `SALINE_EMBED_URL` to use other servers. If the
 embedding server is not running, search says so and matches keywords only.
