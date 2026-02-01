@@ -12,15 +12,12 @@ CREATE TABLE IF NOT EXISTS papers (
 CREATE TABLE IF NOT EXISTS statements (
     paper_id    text NOT NULL REFERENCES papers (id) ON DELETE CASCADE,
     ordinal     integer NOT NULL, -- position in the paper, from 1
-    environment text NOT NULL,
     name        text NOT NULL,
     title       text NOT NULL,
     labels      text[] NOT NULL,
-    body        text NOT NULL,
     expanded    text NOT NULL,
     path        text NOT NULL,
     line        integer NOT NULL,
-    col         integer NOT NULL,
     search      tsvector NOT NULL, -- stemmed words, weighted A to D by field
     length      integer NOT NULL DEFAULT 0, -- words in the title and text
     before      text NOT NULL DEFAULT '', -- nearby paragraphs, not searched
@@ -28,11 +25,14 @@ CREATE TABLE IF NOT EXISTS statements (
     PRIMARY KEY (paper_id, ordinal)
 );
 
--- For databases made before these columns existed.
+-- For databases made by earlier versions.
 ALTER TABLE statements
     ADD COLUMN IF NOT EXISTS length integer NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS before text NOT NULL DEFAULT '',
-    ADD COLUMN IF NOT EXISTS after text NOT NULL DEFAULT '';
+    ADD COLUMN IF NOT EXISTS after text NOT NULL DEFAULT '',
+    DROP COLUMN IF EXISTS environment, -- these three were never read
+    DROP COLUMN IF EXISTS body,
+    DROP COLUMN IF EXISTS col;
 
 -- These indexes hold everything that a search reads from a table, so it does
 -- not have to visit the table itself.

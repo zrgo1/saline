@@ -95,12 +95,12 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, extracted statemen
 		for i, st := range extracted.Statements {
 			// The letters only record which field a word came from.
 			batch.Queue(`
-				INSERT INTO statements (paper_id, ordinal, environment, name, title, labels, body, expanded, path, line, col, before, after, search)
-				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13,
-					setweight(to_tsvector('english', $14), 'A') || setweight(to_tsvector('english', $15), 'B') ||
-					setweight(to_tsvector('english', $16), 'C') || setweight(to_tsvector('english', $17), 'D'))`,
-				p.ID, i+1, clean(st.Environment), clean(st.Name), clean(st.Title), cleanAll(st.Labels),
-				clean(st.Body), clean(st.Text), clean(st.Path), st.Line, st.Column, clean(st.Before), clean(st.After),
+				INSERT INTO statements (paper_id, ordinal, name, title, labels, expanded, path, line, before, after, search)
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+					setweight(to_tsvector('english', $11), 'A') || setweight(to_tsvector('english', $12), 'B') ||
+					setweight(to_tsvector('english', $13), 'C') || setweight(to_tsvector('english', $14), 'D'))`,
+				p.ID, i+1, clean(st.Name), clean(st.Title), cleanAll(st.Labels),
+				clean(st.Text), clean(st.Path), st.Line, clean(st.Before), clean(st.After),
 				searchText(st.Title), searchText(st.Text), searchText(p.Title), searchText(st.Name))
 		}
 		batch.Queue(`
