@@ -1,157 +1,80 @@
 # Saline
 
-Saline aims to make the contents of research papers searchable. It reads arXiv source bundles, extracts their theorems, definitions,
-algorithms and similar statements, and serves them to people and agents. Bundles are read
-in memory, and nothing in them is executed.
+Saline searches inside research papers. Ask a question in plain words, and it
+returns the theorem, definition or algorithm that answers it, with its exact
+text, the paragraphs around it, and a link to the paper. It reads the LaTeX
+source that authors upload to arXiv, and serves people over HTTP and coding
+agents over [MCP](https://modelcontextprotocol.io).
 
-## Inspect a bundle
+For example, among 20,000 statements from 1,048 papers:
 
-`inspect` lists the TeX files and likely root documents.
+```
+$ saline search "assign jobs to machines without knowing how fast the machines are"
+1. Algorithm (Greedy WSPT)
+   Speed-Oblivious Online Scheduling: Knowing (Precise) Speeds is not Necessary, paper.tex:488
+   https://arxiv.org/abs/2302.00985v3
+   \caption{Greedy WSPT}\label{alg:min-increase} \begin{algorithmic} \REQUIRE speed predictions ...
+```
+
+The paper calls this "speed-oblivious scheduling", words that the question never
+uses. (Paper by Lindermayr, Megow and Rapp, CC BY 4.0.)
+
+## How well it works
+
+| | Result |
+|---|---|
+| **Extraction**, against arXiv's own HTML of 50 papers | Found 976 of 980 theorem-like statements. 971 had the same prose and 886 exactly the same math. |
+| **Search**, 34 test questions | A right answer came first for 27 and in the top ten for all 34. |
+| **Speed**, on an M5 Max | A search takes about 40 ms. Indexing 1,000 papers takes 10 s, plus 6 minutes to embed them the first time. |
+| **Coding agents**, 10 algorithms to implement | Solved 8 with Saline and 8 with web search alone. The median time fell from 35 s to 14 s, and input tokens from 195,000 to 42,000. |
+
+What these numbers do not show:
+
+- An AI model (Claude) wrote the search questions, their answers and the agent
+  tasks. They compare versions of Saline better than they predict real use.
+- The test questions were scored several times as search changed. Choices were
+  made on 34 other questions.
+- The agent comparison is one run per task, and all ten papers were in the index.
+  It found Saline faster, not more accurate.
+
+The method and full results are in [`corpus/README.md`](corpus/README.md) for
+extraction and search, and [`benchmark/README.md`](benchmark/README.md) for
+agents.
+
+## Quick start
+
+You need Go 1.26, Docker, and [llama.cpp](https://github.com/ggml-org/llama.cpp)
+(`brew install llama.cpp`) to match by meaning. Without llama.cpp, skip the
+`llama-server` and `embed` lines, and search matches words only.
 
 ```sh
-go run ./cmd/saline inspect paper.tar.gz
+docker compose up -d --wait                    # Postgres, open only to this machine
+go build -o bin/saline ./cmd/saline
+go run ./cmd/eval fetch corpus/pilot.json      # download five papers from arXiv
+bin/saline index corpus/pilot.json
 ```
 
-The command prints JSON, for example:
-
-```json
-{
-  "format": "tar.gz",
-  "files": [
-    {"path": "paper.tex", "size": 1234},
-    {"path": "sections/method.tex", "size": 567}
-  ],
-  "declared_roots": ["paper.tex"],
-  "root_candidates": ["paper.tex"]
-}
-```
-
-Tar results include only regular files ending in `.tex` (case-sensitive), sorted
-by archive path. A single gzip-compressed text file is reported as `main.tex`
-with format `gzip`. Sizes are in bytes.
-
-`declared_roots` lists the files marked `toplevel` in the bundle's
-[`00README.json`](https://info.arxiv.org/help/00README.html), in declared order.
-arXiv generates this file for recent submissions. Prefer it when present. The
-list is empty if the file is missing, malformed, or marks nothing. Declared
-names are not checked against the archive.
-
-`root_candidates` lists files with a literal `\documentclass` declaration
-followed by `\begin{document}` in the first 1 MiB. The check skips `%` line
-comments and handles escaped percent signs. It does not expand macros, follow
-includes, or interpret conditionals or verbatim text. An empty list means no
-match. Multiple matches are listed in path order without choosing a winner.
-
-Only gzip-compressed inputs are supported, with a 64 MiB decompressed limit.
-Standalone sources must be nonempty UTF-8 text containing only printable
-characters, tabs, line breaks, or form feeds.
-
-## Flatten a paper
-
-`flatten` prints the paper as one LaTeX text in reading order, with each `\input`
-and `\include` replaced by the file it names.
+In a second terminal, start the embedding model. The first start downloads 0.6 GB,
+and it uses about 1.8 GB of memory.
 
 ```sh
-go run ./cmd/saline flatten paper.tar.gz > paper.tex
-```
-
-If the bundle has more than one root, name one after the file. Paths start at
-the top of the bundle, as on arXiv. Includes that cannot be followed stay in the
-text and are reported on standard error, for example:
-
-```
-main.tex:12:1: \input: "sections/gone" is not in the bundle
-```
-
-Text after `\end{document}` is dropped. Commands in macro definitions and
-verbatim text are left alone. Conditionals such as `\iffalse`, `\includeonly`,
-local packages, and `\import` or `\subfile` are not followed.
-
-## Extract statements
-
-`extract` lists the paper's theorems, lemmas, definitions, algorithms and
-similar statements in reading order, as JSON.
-
-```sh
-go run ./cmd/saline extract paper.tar.gz
-```
-
-```json
-[
-  {
-    "environment": "lem",
-    "name": "Lemma",
-    "title": "Selection identity",
-    "labels": ["lem:selection"],
-    "body": "\\label{lem:selection}\nFor every $A$, $\\OPT(A)$ ...",
-    "text": "\\label{lem:selection}\nFor every $A$, $\\operatorname{OPT}(A)$ ...",
-    "path": "sections/method.tex",
-    "line": 306,
-    "column": 1
-  }
-]
-```
-
-Environments come from `\newtheorem` and `\declaretheorem`, in the paper or in
-style and class files in the bundle. Common names such as `theorem` and `lemma`
-also work without a declaration. `restatable` environments are supported.
-`labels` leaves out labels that belong to a nested equation or list.
-
-Algorithms come from the `algorithm`, `algorithm2e` and `algo` environments and
-a few common wrappers. The name is `Algorithm` and the title is the caption. The
-pseudocode stays as LaTeX, whichever package it uses, and `labels` includes the
-labels of its lines. Pseudocode outside such a box is not found.
-
-`before` and `after`, when present, give nearby paragraphs from the same section.
-`body` is what the author wrote. `text` and `title` have the paper's own macros
-expanded and comments removed. Macros come from `\newcommand` and its variants,
-`\DeclareMathOperator`, `\let` and simple `\def`, in the paper or in style files
-in the bundle. A definition applies from where it appears to the end of its
-group. If expansion does not end, `text` is the same as `body` and the problem
-is reported on standard error. Shorthands such as `\bthm` for `\begin{theorem}`
-are recognized.
-
-Macros with delimited parameters, `\NewDocumentCommand` and
-`\DeclarePairedDelimiter` are left as written. Statements inside custom wrapper
-environments are not found, text disabled with `\iffalse` is still listed, and
-printed numbers such as "Lemma 3.2" are not included yet.
-
-## Search
-
-Search needs Postgres and, to match by meaning, a local embedding model.
-`compose.yaml` runs Postgres on port 5433, open only to this machine. The model
-is Qwen3-Embedding-0.6B (0.6 GB), run by llama.cpp's `llama-server` in a second
-terminal. It uses about 1.8 GB of memory.
-
-```sh
-docker compose up -d --wait
 llama-server -hf Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0 --embedding --pooling last \
   -c 8192 -np 1 -b 8192 -ub 8192 --host 127.0.0.1 --port 8091
 ```
 
+Then:
+
 ```sh
-go run ./cmd/eval fetch corpus/eval.json       # download the papers, once
-go run ./cmd/saline index corpus/eval.json
-go run ./cmd/saline embed                      # add the missing vectors
-go run ./cmd/saline search "lower bound for online coloring"
+bin/saline embed                               # add the missing vectors
+bin/saline search "compress data with many computers in few rounds"
 ```
 
-`corpus/large.json` lists 1,000 more papers. Downloading those takes over an
-hour, and embedding their statements about six minutes on an M5 Max. `embed` can
-be stopped and started again. Indexing a paper again replaces its statements, and
-keeps the vectors of those that did not change.
+`corpus/eval.json` lists 50 more papers and `corpus/large.json` another 1,000,
+which take over an hour to download. `embed` can be stopped and started again.
+Indexing a paper again replaces its statements, and keeps the vectors of those
+that did not change.
 
-Set `SALINE_DATABASE_URL` or `SALINE_EMBED_URL` to use other servers. If the
-embedding server is not running, search says so and matches keywords only.
-
-A result's score is the similarity of its vector to the query's, plus 0.3 times
-the share of the query that its words match. Vectors find statements that are
-worded differently, and words find exact names. The word score is BM25, which
-gives rare words more weight. It covers the text, the statement's title and the
-paper's title, and formulas are indexed by symbol name, so `lambda` finds
-`$\lambda$`. Postgres does the stemming and stores the vectors. The inverted
-index and the scoring are Saline's own. `corpus/README.md` describes how search
-quality is measured.
+Set `SALINE_DATABASE_URL` or `SALINE_EMBED_URL` to use other servers.
 
 ## Use from an agent
 
@@ -171,9 +94,9 @@ go build -o bin/saline ./cmd/saline
 claude mcp add saline -- "$PWD/bin/saline" mcp
 ```
 
-The database must be running, and the embedding server should be. References are followed one step. Labels of
-sections, figures and tables are listed but not followed, because those are not
-indexed.
+The database must be running, and the embedding server should be. References are
+followed one step. Labels of sections, figures and tables are listed but not
+followed, because those are not indexed.
 
 ## HTTP API
 
@@ -196,21 +119,54 @@ paper is stored.
 There is no authentication or rate limit, so keep the server on your own
 machine. For safety, `/mcp` rejects requests from web pages on other sites.
 
-## Test
+## How it works
 
-Store tests need a database and are skipped without one:
+1. **Read.** A LaTeX tokenizer and macro expander, written for this project,
+   follow a paper's includes and expand its own macros. Bundles are read in
+   memory, and nothing in them is executed.
+2. **Extract.** Theorems, definitions, algorithms and similar statements are
+   found by the environments that the paper declares. Each keeps its file and
+   line, the text around it, and the labels it refers to.
+3. **Index.** Postgres stores the statements, their vectors, and an inverted
+   index of their words. Formulas are indexed by symbol name, so `lambda` finds
+   `$\lambda$`.
+4. **Search.** The score is the similarity of the vectors plus 0.3 times the share
+   of the query that the words match, by BM25. Vectors find statements that are
+   worded differently, and words find exact names. If the embedding server is
+   not running, search says so and uses words only.
+
+[`docs/commands.md`](docs/commands.md) covers the commands that read a single
+paper (`inspect`, `flatten` and `extract`) and exactly which LaTeX they support.
+
+## Limits
+
+- Statements are found only in LaTeX environments. Headings typed by hand, such
+  as `\textbf{Theorem 1.}`, and pseudocode outside an algorithm box are missed.
+- Papers with two root documents and no arXiv metadata are skipped, as are
+  those that unpack to more than 64 MiB.
+- Some macros, such as those made with `\NewDocumentCommand`, are not expanded.
+- Printed numbers such as "Lemma 3.2" are not known. Use the label or the line.
+- The papers indexed so far are about algorithms (cs.DS) and machine learning
+  (cs.LG).
+
+## Development
 
 ```sh
+docker compose up -d --wait
 SALINE_TEST_DATABASE_URL=postgres://saline:saline@localhost:5433/saline go test ./...
 ```
 
-## Evaluate
+Without that variable, the tests that need a database are skipped. They use a
+schema of their own and leave your index alone. GitHub Actions runs all of them
+on every push.
 
-`eval` compares extraction with arXiv's HTML versions on pinned papers. See
-[`corpus/README.md`](corpus/README.md) for the method and results.
+## License
+
+The code is under the [MIT license](LICENSE). Papers belong to their authors and
+keep their own licenses. They are not part of this repository, and every search
+result carries its paper's license and a link to arXiv.
 
 ## Acknowledgement
 
 Thank you to arXiv for use of its open access interoperability. Saline is not
-affiliated with or endorsed by arXiv. Each paper belongs to its authors, and
-every search result carries its license and a link to arXiv.
+affiliated with or endorsed by arXiv.
