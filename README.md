@@ -70,7 +70,7 @@ bin/saline search "compress data with many computers in few rounds"
 ```
 
 `corpus/eval.json` lists 50 more papers and `corpus/large.json` another 1,000,
-which take over an hour to download. `embed` can be stopped and started again.
+which take over two hours to download. `embed` can be stopped and started again.
 Indexing a paper again replaces its statements, and keeps the vectors of those
 that did not change.
 

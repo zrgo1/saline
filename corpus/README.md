@@ -1,7 +1,7 @@
 # Corpora
 
 Only metadata and results are stored here. `eval fetch` downloads missing
-files from arXiv into `data/`, waiting four seconds before each request. It
+files from arXiv into `data/`, waiting eight seconds before each request. It
 checks new downloads against the manifest and skips files already present.
 
 ```sh
@@ -71,7 +71,7 @@ What went wrong:
 
 `large.json` pins 1,000 CC BY 4.0 papers, 500 with primary category cs.DS and
 500 with cs.LG. They have no HTML version here, so they do not measure
-extraction accuracy. `eval fetch` takes over an hour to download them (1.6 GB).
+extraction accuracy. `eval fetch` takes over two hours to download them (1.6 GB).
 
 They were drawn with a fixed seed from arXiv's listings of papers added or
 updated from September to November 2026 for cs.DS (671 eligible) and in November

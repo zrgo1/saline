@@ -32,7 +32,7 @@ search needs the papers to be indexed and embedded first. With -keywords it does
 without embeddings. With -v it explains only the
 development queries, so that the test queries stay unseen.`
 
-	requestDelay = 4 * time.Second // arXiv asks for at least three.
+	requestDelay = 8 * time.Second // arXiv asks for three, but throttled us at four.
 	maxDownload  = 256 << 20
 )
 
