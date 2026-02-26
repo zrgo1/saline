@@ -119,6 +119,23 @@ func (r *ArgReader) delimited(start int, closing byte) (Argument, error) {
 	return Argument{}, r.errorAt(start, fmt.Sprintf("unterminated %c", r.src[start]))
 }
 
+// next returns the first byte of what follows, or 0 at the end.
+func (r *ArgReader) next() byte {
+	if i := r.skipSpace(); i < len(r.src) {
+		return r.src[i]
+	}
+	return 0
+}
+
+// skip moves past a character if it comes next.
+func (r *ArgReader) skip(c byte) bool {
+	if r.next() != c {
+		return false
+	}
+	r.pos = r.skipSpace() + 1
+	return true
+}
+
 // skipSpace returns the offset of the next significant byte without moving the
 // reader. At a blank line it returns the offset of the line break ending it.
 func (r *ArgReader) skipSpace() int {

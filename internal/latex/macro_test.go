@@ -1,6 +1,7 @@
 package latex
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -25,8 +26,19 @@ func TestExpand(t *testing.T) {
 		{"let macro", `\newcommand\a{1}\let\b=\a\renewcommand\a{2}`, `\b\a`, `12`},
 		{"let builtin does not loop", `\let\old\vec\renewcommand{\vec}[1]{\old{\mathbf{#1}}}`, `\vec{x}`, `\vec{\mathbf{x}}`},
 		{"let character", `\let\a=|`, `\a`, `\a`},
-		{"document command", `\newcommand\a{no}\RenewDocumentCommand{\a}{s m}{#2}`, `\a{x}`, `\a{x}`},
-		{"document command fallback stays opaque", `\ProvideDocumentCommand{\a}{m}{#1}\providecommand{\a}{no}`, `\a{x}`, `\a{x}`},
+		{"document command", `\newcommand\a{no}\RenewDocumentCommand{\a}{+m >{\TrimSpaces} m}{#2#1}`, `\a{x}y`, `yx`},
+		{"document command star", `\NewDocumentCommand\a{s m}{\IfBooleanTF#1{S}{N}#2}`, `\a*{x}\a{y}`, `SxNy`},
+		{"document command options", `\NewDocumentCommand\E{o m}{E\IfValueT{#1}{_{#1}}[#2]}`, `\E{x}\E[p]{y}\E[]{z}`, `E[x]E_{p}[y]E_{}[z]`},
+		{"document command defaults", `\DeclareDocumentCommand\a{O{k} g G{z}}{#1\IfNoValueTF{#2}{-}{#2}#3}`, `\a\a[x]{y}\a{b}{c}`, `k-zxyzkbc`},
+		{"document command with unsupported arguments", `\newcommand\a{no}\NewDocumentCommand\a{d() m}{#2}\NewDocumentCommand\b{>{\Split} m}{#1}\NewDocumentCommand\c{O{#2} m}{#1}`,
+			`\a{x}\b{x}\c{x}`, `\a{x}\b{x}\c{x}`},
+		{"provided document command", `\ProvideDocumentCommand{\a}{m}{#1}\providecommand{\a}{no}`, `\a{x}`, `x`},
+		{"paired delimiter", `\DeclarePairedDelimiter\abs\lvert\rvert`, `\abs{x}\abs*{y}\abs[\big]{z}`,
+			`\lvert x\rvert\left\lvert y\right\rvert\big\lvert z\big\rvert`},
+		{"paired delimiter with body", `\DeclarePairedDelimiterX{\set}[2]{\{}{\}}{#1\,\delimsize\vert\,#2}`, `\set{x}{y}\set*{x}{y}`,
+			`\{ x\,\vert\,y\}\left\{ x\,\middle\vert\,y\right\}`},
+		{"paired delimiter with more", `\DeclarePairedDelimiterXPP\Ex[2]{E_{#1}}{[}{]}{^c}{#2}`, `\Ex{p}{x}`, `E_{p}[ x]^c`},
+		{"paired delimiter that defines", `\DeclarePairedDelimiterX\Set[1]\{\}{\renewcommand\given{|}#1}`, `\Set{x}`, `\Set{x}`},
 		{"document command fallback keeps existing definition", `\newcommand\a{yes}\ProvideDocumentCommand{\a}{m}{#1}`, `\a`, `yes`},
 
 		{"space between word and argument", `\newcommand{\bb}[1]{\mathbb#1}`, `\bb R`, `\mathbb R`},
@@ -38,6 +50,13 @@ func TestExpand(t *testing.T) {
 		{"hash", `\newcommand{\a}[1]{\##1 ##2 #9}`, `\a x`, `\#x #2 #9`},
 
 		{"hash after line break", `\newcommand{\a}[1]{x\\#1#}`, `\a y`, `x\\y#`},
+
+		{"star with internals", `\DeclarePairedDelimiter\abs||\let\old\abs\def\abs{\@ifstar{\old}{\old*}}`, `\abs{x}\abs*{y}\@if`,
+			`\left| x\right|| y|\@if`},
+		{"latex3", `\NewDocumentCommand\a{m}{\str_case:nn {#1}{x}}`, `\a{x}`, `\a{x}`},
+		{"comments in body", "\\newcommand\\a[1]{% first\n  #1%\n  %\n\n b%\n  }", `\a{x} y`, "x\n\n b y"},
+
+		{"comment after a word in body", "\\newcommand\\a{x\\cdot%\n y}", `\a`, `x\cdot y`},
 
 		{"comments", ``, "a % c\n  b%\n\n\\foo% c\nc", "a b\n\n\\foo c"},
 		{"comment at end", ``, "a% c", "a"},
@@ -61,6 +80,54 @@ func TestExpand(t *testing.T) {
 				t.Fatalf("got %q, %v; want %q", got, err, tc.want)
 			}
 		})
+	}
+}
+
+func TestConditionals(t *testing.T) {
+	const defs = `\newcommand\e{}\newcommand\x{X}\let\y\x\def\d#1.{}`
+	for _, tc := range []struct{ body, empty, full string }{
+		// The usual ways to test whether an optional argument was given.
+		{`\ifthenelse{\isempty{#1}}{no}{_{#1}}`, `no`, `_{ab}`},
+		{`\ifthenelse{\equal{#1}{}}{no}{_{#1}}`, `no`, `_{ab}`},
+		{`\if\relax\detokenize{#1}\relax\else_{#1}\fi.`, `.`, `_{ab}.`},
+		{`\ifx\relax#1\relax no\else yes\fi`, `no`, `yes`},
+		{`\ifx&#1&no\else yes\fi`, `no`, `yes`},
+		{`\ifx\empty#1\empty no\fi`, `no`, ``},
+		{`\ifblank{#1}{no}{yes}\notblank{#1}{yes}{no}`, `nono`, `yesyes`},
+		{`\IfBlankTF{#1}{no}{yes}\IfBlankF{#1}{yes}`, `no`, `yesyes`},
+		// Nested.
+		{`\ifx\relax#1\relax\iffalse a\else b\fi\else\iftrue c\else d\fi\fi`, `b`, `c`},
+		{`\mathchoice{D#1}{T}{S}{s}`, `D`, `Dab`},
+	} {
+		m := CollectMacros(defs + `\newcommand\t[1][]{` + tc.body + `}`)
+		for in, want := range map[string]string{`\t`: tc.empty, `\t[ab]`: tc.full} {
+			if got, err := m.Expand(in, 1<<30); err != nil || got != want {
+				t.Errorf("%s with %s: got %q, %v; want %q", tc.body, in, got, err, want)
+			}
+		}
+	}
+
+	m := CollectMacros(defs)
+	for in, want := range map[string]string{
+		`\ifx\x\y same\fi`:         `same`,
+		`\ifx\e\empty same\fi`:     `same`,
+		`\ifx\x\empty\else not\fi`: `not`,
+	} {
+		if got, err := m.Expand(in, 1<<30); err != nil || got != want {
+			t.Errorf("%s: got %q, %v; want %q", in, got, err, want)
+		}
+	}
+	// What is not known stays as written.
+	for _, in := range []string{
+		`\ifmmode a\else b\fi`, `\ifx\d a b\fi`, `\ifx\undefined a\fi`, `\ifx a`, `\iftrue a`,
+		`\if ab c\fi`, `\if\relax\detokenize{}a\fi`, `\if a`,
+		`\ifthenelse{\equal{\z}{a}}{b}{c}`, `\ifthenelse{\isodd{1}}{b}{c}`, `\ifthenelse{\isempty{} \and x}{b}{c}`,
+		`\ifthenelse{\equal{a}}{b}{c}`, `\ifthenelse{}{b}{c}`, `\ifthenelse{\isempty{}}{b}`,
+		`\IfBooleanTF{x}{a}{b}`, `\IfPackageLoadedTF{x}{a}{b}`, `\iff a`,
+	} {
+		if got, err := m.Expand(in, 1<<30); err != nil || got != in {
+			t.Errorf("%s: got %q, %v", in, got, err)
+		}
 	}
 }
 
@@ -109,13 +176,14 @@ func TestExpandLimits(t *testing.T) {
 
 func FuzzExpand(f *testing.F) {
 	f.Add(`\newcommand\a[2][x]{#1\b#2}\let\b\a{\def\c#1{##}}`, `\a{\c}[y]% z`)
+	f.Add(`\NewDocumentCommand\a{s o G{x}}{\IfValueT{#2}{\ifx#1#3\fi}}\DeclarePairedDelimiterX\b[2]{(}{)}{#1#2}`, `\a*[\b{x}{y}]`)
 	f.Fuzz(func(t *testing.T, defs, text string) {
 		m := CollectMacros(defs)
 		if _, err := m.Expand(text, len(defs)); err != nil {
 			return
 		}
-		// Without definitions or comments, nothing should change.
-		if !strings.ContainsAny(text, "%") && !strings.Contains(text, `\xspace`) {
+		// Without definitions, comments or conditionals, nothing should change.
+		if !regexp.MustCompile(`%|\\(xspace|if|If|notblank|mathchoice)`).MatchString(text) {
 			if got, _ := CollectMacros("").Expand(text, 0); got != text {
 				t.Fatalf("changed %q to %q", text, got)
 			}

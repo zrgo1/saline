@@ -109,7 +109,13 @@ group. If expansion does not end, `text` is the same as `body` and the problem
 is reported on standard error. Shorthands such as `\bthm` for `\begin{theorem}`
 are recognized.
 
-Macros with delimited parameters, `\NewDocumentCommand` and
-`\DeclarePairedDelimiter` are left as written. Statements inside custom wrapper
+`\NewDocumentCommand` works with the argument types `m`, `o`, `O`, `s`, `g` and
+`G`, and `\DeclarePairedDelimiter` with its `X` and `XPP` variants. Conditionals
+that only test a macro's arguments are evaluated: `\IfValueTF` and its relatives,
+`\ifthenelse` with `\isempty` or `\equal`, `\ifblank`, and the usual forms of
+`\ifx` and `\if`.
+
+Macros with delimited parameters and conditionals that depend on anything else,
+such as `\ifmmode`, are left as written. Statements inside custom wrapper
 environments are not found, text disabled with `\iffalse` is still listed, and
 printed numbers such as "Lemma 3.2" are not included yet.

@@ -144,7 +144,7 @@ paper (`inspect`, `flatten` and `extract`) and exactly which LaTeX they support.
   as `\textbf{Theorem 1.}`, and pseudocode outside an algorithm box are missed.
 - Papers with two root documents and no arXiv metadata are skipped, as are
   those that unpack to more than 64 MiB.
-- Some macros, such as those made with `\NewDocumentCommand`, are not expanded.
+- Some macros, such as those with delimited parameters, are not expanded.
 - Printed numbers such as "Lemma 3.2" are not known. Use the label or the line.
 - The papers indexed so far are about algorithms (cs.DS) and machine learning
   (cs.LG).

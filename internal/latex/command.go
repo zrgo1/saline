@@ -107,8 +107,14 @@ func skipDefinition(src string, i int, command string) int {
 		spec = "rr"
 	case `\newenvironment`, `\renewenvironment`:
 		spec = "roorr"
-	case `\NewDocumentCommand`, `\RenewDocumentCommand`, `\ProvideDocumentCommand`, `\DeclareDocumentCommand`:
+	case `\NewDocumentCommand`, `\RenewDocumentCommand`, `\ProvideDocumentCommand`, `\DeclareDocumentCommand`,
+		`\NewExpandableDocumentCommand`, `\RenewExpandableDocumentCommand`,
+		`\ProvideExpandableDocumentCommand`, `\DeclareExpandableDocumentCommand`, `\DeclarePairedDelimiter`:
 		spec = "rrr"
+	case `\DeclarePairedDelimiterX`:
+		spec = "rorrr"
+	case `\DeclarePairedDelimiterXPP`:
+		spec = "rorrrrr"
 	case `\def`, `\edef`, `\gdef`, `\xdef`:
 		// Parameter text can hold anything up to the opening brace.
 		for j := i; j < len(src); {
