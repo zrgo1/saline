@@ -77,6 +77,8 @@ func TestSymbols(t *testing.T) {
 		{`\textcolor{red}{x}\label{eq:1}`, `x`},
 		{`\sum_{\substack{a\\b}}`, `\sum_{\begin{subarray}{c}a\\ b\end{subarray}}`},
 		{`\mathrm{OPT}`, `\operatorname{OPT}`},
+		{"\\ensuremath{x}\\\ny", `x y`},
+		{`\boldsymbol{x}`, `\bm{x}`},
 	} {
 		if a, b := symbols(tc.a), symbols(tc.b); !reflect.DeepEqual(a, b) {
 			t.Errorf("%q gives %q, but %q gives %q", tc.a, a, tc.b, b)
@@ -84,6 +86,23 @@ func TestSymbols(t *testing.T) {
 	}
 	if reflect.DeepEqual(symbols(`x_1`), symbols(`x_2`)) {
 		t.Error("different formulas look the same")
+	}
+}
+
+func TestCompareOperators(t *testing.T) {
+	for _, tc := range []struct {
+		text, reference string
+		same            bool
+	}{
+		{`$\operatorname{dist}(x)$`, `\dist(x)`, true},
+		{`$\operatorname*{dist}(x)$`, `\dist(x)`, true},
+		{`$dist(x)$`, `\dist(x)`, false},
+		{`$\operatorname{dist}(x)$`, `\disc(x)`, false},
+	} {
+		c := Compare([]statement.Statement{{Text: tc.text}}, []Reference{{Formulas: []string{tc.reference}}})
+		if c.Pairs[0].SameMath != tc.same {
+			t.Errorf("%s and %s: got same = %v", tc.text, tc.reference, !tc.same)
+		}
 	}
 }
 

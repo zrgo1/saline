@@ -81,11 +81,29 @@ func compare(s statement.Statement, ref Reference) Pair {
 		p.OnlyOurs, p.OnlyTheir = extra, missing
 	}
 
-	extra, missing = difference(allSymbols(formulas), allSymbols(ref.Formulas))
+	extra, missing = difference(allSymbols(formulas), spellOperators(allSymbols(ref.Formulas), s.Text))
 	p.SameMath = len(extra) == 0 && len(missing) == 0
 	p.OnlyOurs = append(p.OnlyOurs, extra...)
 	p.OnlyTheir = append(p.OnlyTheir, missing...)
 	return p
+}
+
+// spellOperators replaces commands by their letters if the text has an operator
+// with that name. LaTeXML writes \dist where Saline has \operatorname{dist}.
+func spellOperators(symbols []string, text string) []string {
+	var out []string
+	for _, symbol := range symbols {
+		name := strings.TrimPrefix(symbol, `\`)
+		switch {
+		case name != symbol && strings.Contains(text, `\operatorname{`+name+`}`):
+			out = append(out, strings.Split(name, "")...)
+		case name != symbol && strings.Contains(text, `\operatorname*{`+name+`}`):
+			out = append(append(out, "*"), strings.Split(name, "")...)
+		default:
+			out = append(out, symbol)
+		}
+	}
+	return out
 }
 
 func allSymbols(formulas []string) []string {

@@ -62,10 +62,23 @@ What went wrong:
 
 - The four missing statements are in one paper with two root documents and no
   `00README.json`, where Saline does not choose.
-- At least 35 of the 90 math differences are macros that Saline left
-  unexpanded, such as `\floor`, or conditionals such as `\ifthenelse`.
-- Many of the other 55 are only notation, for example `\ensuremath`, or `\dist`
-  against `dist`. They have not all been checked.
+- Of the 90 math differences, 38 were flaws in the comparison. It counted
+  `\ensuremath` and an escaped line break as symbols, and did not see that
+  LaTeXML's `\dist` is Saline's `\operatorname{dist}`.
+- Most of the others were macros that Saline left unexpanded, such as `\floor`,
+  or conditionals such as `\ifthenelse`.
+
+Both have been fixed since. The papers were used to find these problems, so the
+new scores are not a fair test:
+
+| Same math, of 976 | Old comparison | New comparison |
+|---|---:|---:|
+| Old macro expansion | 886 | 924 |
+| New macro expansion | 901 | 953 |
+
+The gains overlap, because many statements had both problems. Across all 1,055
+papers, 440 statements changed. A sample of about 50 of them was read, and all
+were better than before.
 
 ## Large set
 

@@ -160,7 +160,7 @@ var styling = set(`\displaystyle`, `\textstyle`, `\scriptstyle`, `\left`, `\righ
 	`\quad`, `\qquad`, `\enspace`, `\limits`, `\nolimits`, `\nonumber`, `\notag`, `\allowbreak`, `\hfill`, `\penalty`,
 	`\hbox`, `\mbox`, `\text`, `\textnormal`, `\textrm`, `\mathrm`, `\mathit`, `\textit`, `\textsc`, `\emph`, `\rm`,
 	`\substack`, `\begin`, `\end`, `\label`, `\tag`, `\color`, `\textcolor`, `\hspace`,
-	`\,`, `\;`, `\:`, `\!`, `\ `, `\>`, `\/`, `\\`)
+	`\ensuremath`, `\,`, `\;`, `\:`, `\!`, `\ `, "\\\n", "\\\r", `\>`, `\/`, `\\`)
 
 var aliases = map[string]string{
 	`\lbrace`: `\{`, `\rbrace`: `\}`, `\lbrack`: `[`, `\rbrack`: `]`,
@@ -168,7 +168,7 @@ var aliases = map[string]string{
 	`\dots`: `\ldots`, `\dotsc`: `\ldots`, `\dotsb`: `\cdots`, `\land`: `\wedge`, `\lor`: `\vee`, `\lnot`: `\neg`,
 	`\lvert`: `|`, `\rvert`: `|`, `\vert`: `|`, `\mid`: `|`,
 	`\lVert`: `\|`, `\rVert`: `\|`, `\Vert`: `\|`,
-	`\colon`: `:`, `\ast`: `*`,
+	`\boldsymbol`: `\bm`, `\colon`: `:`, `\ast`: `*`,
 }
 
 // symbols returns the meaningful tokens of a formula.
