@@ -77,8 +77,47 @@ new scores are not a fair test:
 | New macro expansion | 901 | 953 |
 
 The gains overlap, because many statements had both problems. Across all 1,055
-papers, 440 statements changed. A sample of about 50 of them was read, and all
-were better than before.
+papers, 440 statements changed. About 50 of the changes were read, and the faults found
+were fixed.
+
+## Second evaluation set, unseen
+
+`eval-2.json` pins 50 more papers, drawn by the same rules with a new seed from
+arXiv's listings of 14 to 18 December 2026 (89 eligible for cs.DS, 544 for
+cs.LG). None is in another set here. Three draws were replaced, two without
+source and one without HTML.
+
+The code and the comparison were finished and committed before the papers were
+drawn, and the list was committed before the only scoring run. This is the fair
+test of extraction:
+
+| | |
+|---|---:|
+| Papers processed | 50 of 50 |
+| Statements LaTeXML shows | 691 |
+| Found by Saline | 666 |
+| Also in LaTeXML | 651 |
+| Same prose | 628 |
+| Same math | 577 |
+
+It also found 44 of 44 algorithms, 43 with the same caption. Per-paper results
+are in `results/eval-2.md`. All differences were then read:
+
+- **40 missing.** 34 are proofs in two papers that number their proofs. LaTeXML
+  lists those as theorems, and Saline leaves proofs out on purpose. The other six
+  are theorems restated in the appendix with a custom environment, a known gap.
+- **15 extra, and one extra algorithm.** All are real. LaTeXML's version of one
+  paper stops a third of the way through, which explains 13 of them.
+- **74 with other math.** 12 have commands that Saline left unexpanded, from
+  LaTeX3 code, from `\csname`, or from a package. Two of them are also garbled,
+  because brackets inside the optional argument of a `\NewDocumentCommand` macro
+  end it too early. Most of the others look like notation, such as `\pmb` against
+  `\bm`, or text that only one side counts as math.
+- **23 with other prose.** 18 are in one paper that sets link colors inside
+  statements, which adds words such as `linkcolor`.
+
+Nothing was changed in response, so the scores describe the current code. Fixes
+that these papers prompt will need yet another sample to be judged fairly.
 
 ## Large set
 
