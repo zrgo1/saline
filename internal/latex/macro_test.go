@@ -30,6 +30,8 @@ func TestExpand(t *testing.T) {
 		{"document command star", `\NewDocumentCommand\a{s m}{\IfBooleanTF#1{S}{N}#2}`, `\a*{x}\a{y}`, `SxNy`},
 		{"document command options", `\NewDocumentCommand\E{o m}{E\IfValueT{#1}{_{#1}}[#2]}`, `\E{x}\E[p]{y}\E[]{z}`, `E[x]E_{p}[y]E_{}[z]`},
 		{"document command defaults", `\DeclareDocumentCommand\a{O{k} g G{z}}{#1\IfNoValueTF{#2}{-}{#2}#3}`, `\a\a[x]{y}\a{b}{c}`, `k-zxyzkbc`},
+		{"document command with nested brackets", `\NewDocumentCommand\F{O{k}}{F_{#1}}\NewDocumentCommand\p{o}{p(#1)}`, `\F[\p[1]]\F[[a]+[b]]\F[{]}]`, `F_{p(1)}F_{[a]+[b]}F_{{]}}`},
+		{"brackets do not nest in a plain command", `\newcommand\F[1][k]{F_{#1}}`, `\F[a[1]]`, `F_{a[1}]`},
 		{"document command with unsupported arguments", `\newcommand\a{no}\NewDocumentCommand\a{d() m}{#2}\NewDocumentCommand\b{>{\Split} m}{#1}\NewDocumentCommand\c{O{#2} m}{#1}`,
 			`\a{x}\b{x}\c{x}`, `\a{x}\b{x}\c{x}`},
 		{"provided document command", `\ProvideDocumentCommand{\a}{m}{#1}\providecommand{\a}{no}`, `\a{x}`, `x`},
@@ -80,6 +82,26 @@ func TestExpand(t *testing.T) {
 				t.Fatalf("got %q, %v; want %q", got, err, tc.want)
 			}
 		})
+	}
+}
+
+func TestEnvironment(t *testing.T) {
+	const defs = `\newenvironment{a}[2][d]{<\x{#1}|#2>}{end}{\renewenvironment{a}{inner}{}}` +
+		`\newenvironment{loop}{\l}{}\newcommand\l{\l}\newenvironment{bad}[x]{}{}\newcommand\x[1]{(#1)}`
+	for _, tc := range []struct{ env, args, want, rest string }{
+		{"a", `{y} z`, `<(d)|y>`, ` z`},
+		{"a", `[x]{y}z`, `<(x)|y>`, `z`},
+		{"a", ``, ``, ``}, // The argument is missing.
+		{"loop", `z`, ``, `z`},
+		{"bad", `z`, ``, `z`},
+		{"unknown", `z`, ``, `z`},
+	} {
+		src := defs + tc.args
+		r := NewArgReader(src, len(defs))
+		got, ok := CollectMacros(src).Environment(r, tc.env, len(defs))
+		if got != tc.want || ok != (tc.want != "") || src[r.Offset():] != tc.rest {
+			t.Errorf("%s%s: got %q, %v, left %q", tc.env, tc.args, got, ok, src[r.Offset():])
+		}
 	}
 }
 

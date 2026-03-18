@@ -16,8 +16,9 @@ type parameterKind int
 const (
 	required parameterKind = iota
 	bracketed
-	starred // The argument is \BooleanTrue or \BooleanFalse.
-	braced  // Optional, but in braces.
+	balanced // In brackets that may contain others.
+	starred  // The argument is \BooleanTrue or \BooleanFalse.
+	braced   // Optional, but in braces.
 )
 
 // noValue stands for a missing argument. \IfNoValueTF tests for it.
@@ -32,8 +33,12 @@ func (p parameter) read(r *ArgReader) (string, bool) {
 			return `\BooleanTrue`, true
 		}
 		return `\BooleanFalse`, true
-	case bracketed:
-		arg, found, err := r.Optional()
+	case bracketed, balanced:
+		read := r.Optional
+		if p.kind == balanced {
+			read = r.Balanced
+		}
+		arg, found, err := read()
 		if !found {
 			return p.fallback, err == nil
 		}
@@ -45,6 +50,28 @@ func (p parameter) read(r *ArgReader) (string, bool) {
 	}
 	arg, err := r.Required()
 	return arg.Body, err == nil
+}
+
+// commandParameters reads the optional count and default that \newcommand and
+// \newenvironment take, such as [2][x].
+func commandParameters(r *ArgReader) ([]parameter, bool) {
+	count, found, err := r.Optional()
+	if err != nil || !found {
+		return nil, err == nil
+	}
+	n, err := strconv.Atoi(strings.TrimSpace(count.Body))
+	if err != nil || n < 0 || n > 9 {
+		return nil, false
+	}
+	params := requiredParameters(n)
+	fallback, found, err := r.Optional()
+	if err != nil {
+		return nil, false
+	}
+	if found && n > 0 {
+		params[0] = parameter{bracketed, fallback.Body}
+	}
+	return params, true
 }
 
 // documentParameters reads an argument specification of \NewDocumentCommand,
@@ -71,7 +98,7 @@ func documentParameters(spec string) ([]parameter, bool) {
 		case "s":
 			p.kind = starred
 		case "o", "O":
-			p.kind = bracketed
+			p.kind = balanced
 		case "g", "G":
 			p.kind = braced
 		default:

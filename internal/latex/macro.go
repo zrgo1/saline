@@ -163,27 +163,25 @@ func (m *Macros) definition(src string, cmd Command, at int) (name string, def m
 		if !readName() {
 			return "", def, false
 		}
-		count, counted, err := r.Optional()
-		if err != nil {
+		def.params, ok = commandParameters(r)
+		if !ok {
 			return "", def, false
-		}
-		if counted {
-			n, err := strconv.Atoi(strings.TrimSpace(count.Body))
-			if err != nil || n < 0 || n > 9 {
-				return "", def, false
-			}
-			def.params = requiredParameters(n)
-			fallback, found, err := r.Optional()
-			if err != nil {
-				return "", def, false
-			}
-			if found && n > 0 {
-				def.params[0] = parameter{bracketed, fallback.Body}
-			}
 		}
 		body, err := r.Required()
 		def.body = body.Body
 		return name, def, err == nil
+
+	case `\newenvironment`, `\renewenvironment`:
+		env, err := r.Required()
+		if err != nil {
+			return "", def, false
+		}
+		if def.params, ok = commandParameters(r); !ok {
+			return "", def, false
+		}
+		body, err := r.Required()
+		def.body = body.Body
+		return environmentKey(env.Body), def, err == nil
 
 	case `\DeclareMathOperator`:
 		if !readName() {
@@ -268,6 +266,30 @@ func (m *Macros) definition(src string, cmd Command, at int) (name string, def m
 		return name, def, true
 	}
 	return "", def, false
+}
+
+// environmentKey is the name under which the opening code of an environment is
+// kept. No command can have it.
+func environmentKey(env string) string { return `\begin{` + env + "}" }
+
+// Environment returns the code that one of the paper's own environments runs
+// before its content, with macros expanded. It reads the arguments at r, whose
+// source must be the document. It returns false for other environments.
+func (m *Macros) Environment(r *ArgReader, env string, at int) (string, bool) {
+	def := m.lookup(environmentKey(env), at)
+	if def == nil || def.opaque {
+		return "", false
+	}
+	body, end, ok := def.apply(r.src, r.pos)
+	if !ok {
+		return "", false
+	}
+	code, err := m.Expand(body, at)
+	if err != nil {
+		return "", false
+	}
+	r.pos = end
+	return code, true
 }
 
 // Resolve returns the definition of a macro without parameters at an offset

@@ -2,7 +2,6 @@ package latex
 
 import (
 	"fmt"
-	"strings"
 	"unicode/utf8"
 )
 
@@ -51,7 +50,18 @@ func (r *ArgReader) Optional() (Argument, bool, error) {
 	if start == len(r.src) || r.src[start] != '[' {
 		return Argument{}, false, nil
 	}
-	arg, err := r.delimited(start, ']')
+	arg, err := r.delimited(start, ']', false)
+	return arg, err == nil, err
+}
+
+// Balanced is like Optional, but brackets do nest, as in the arguments of
+// commands made by \NewDocumentCommand.
+func (r *ArgReader) Balanced() (Argument, bool, error) {
+	start := r.skipSpace()
+	if start == len(r.src) || r.src[start] != '[' {
+		return Argument{}, false, nil
+	}
+	arg, err := r.delimited(start, ']', true)
 	return arg, err == nil, err
 }
 
@@ -65,7 +75,7 @@ func (r *ArgReader) Required() (Argument, error) {
 	kind, n := scan(r.src[start:])
 	switch kind {
 	case OpenBrace:
-		return r.delimited(start, '}')
+		return r.delimited(start, '}', false)
 	case CloseBrace:
 		return Argument{}, r.errorAt(start, "missing argument before }")
 	case Newline:
@@ -81,9 +91,9 @@ func (r *ArgReader) Required() (Argument, error) {
 }
 
 // delimited reads from the one-byte opening delimiter at start to the first
-// closing delimiter outside nested braces.
-func (r *ArgReader) delimited(start int, closing byte) (Argument, error) {
-	depth := 0
+// closing delimiter outside nested braces and, if nest is set, brackets.
+func (r *ArgReader) delimited(start int, closing byte, nest bool) (Argument, error) {
+	depth, brackets := 0, 0
 	for i := start + 1; i < len(r.src); {
 		kind, n := scan(r.src[i:])
 		end := -1
@@ -100,8 +110,15 @@ func (r *ArgReader) delimited(start int, closing byte) (Argument, error) {
 			}
 		case Text:
 			if depth == 0 && closing == ']' {
-				if j := strings.IndexByte(r.src[i:i+n], ']'); j >= 0 {
-					end = i + j
+				for j := i; j < i+n && end < 0; j++ {
+					switch {
+					case r.src[j] == '[' && nest:
+						brackets++
+					case r.src[j] == ']' && brackets > 0:
+						brackets--
+					case r.src[j] == ']':
+						end = j
+					}
 				}
 			}
 		}
