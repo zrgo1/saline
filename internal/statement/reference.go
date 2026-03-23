@@ -16,7 +16,13 @@ var referenceCommands = map[string]bool{
 func References(text string) []string {
 	var labels, own []string
 	for cmd := range latex.Commands(text) {
-		if !referenceCommands[cmd.Name] && cmd.Name != `\label` {
+		if cmd.Name == `\label` {
+			if label, ok := readLabel(latex.NewArgReader(text, cmd.End)); ok {
+				own = append(own, strings.TrimSpace(label))
+			}
+			continue
+		}
+		if !referenceCommands[cmd.Name] {
 			continue
 		}
 		start := cmd.End
@@ -25,10 +31,6 @@ func References(text string) []string {
 		}
 		arg, err := latex.NewArgReader(text, start).Required()
 		if err != nil {
-			continue
-		}
-		if cmd.Name == `\label` {
-			own = append(own, strings.TrimSpace(arg.Body))
 			continue
 		}
 		for label := range strings.SplitSeq(arg.Body, ",") {

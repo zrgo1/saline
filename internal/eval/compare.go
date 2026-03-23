@@ -37,7 +37,10 @@ func Compare(statements []statement.Statement, references []Reference) Compariso
 	for i := range best {
 		best[i] = make([]int, m+1)
 	}
-	same := func(i, j int) bool { return statements[i].Environment == references[j].Environment }
+	same := func(i, j int) bool {
+		// LaTeXML leaves @ out of the name.
+		return strings.ReplaceAll(statements[i].Environment, "@", "") == references[j].Environment
+	}
 	for i := n - 1; i >= 0; i-- {
 		for j := m - 1; j >= 0; j-- {
 			if same(i, j) {

@@ -109,7 +109,7 @@ func TestCompareOperators(t *testing.T) {
 func TestCompare(t *testing.T) {
 	ours := func(env, text string) statement.Statement { return statement.Statement{Environment: env, Text: text} }
 	c := Compare(
-		[]statement.Statement{ours("thm", "same words $x$"), ours("only", ""), ours("lem", "wrong words $y$")},
+		[]statement.Statement{ours("thm", "same words $x$"), ours("only", ""), ours("l@em", "wrong words $y$")},
 		[]Reference{
 			{Environment: "thm", Prose: "same words", Formulas: []string{"x"}},
 			{Environment: "lem", Prose: "other words", Formulas: []string{"z"}},

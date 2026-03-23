@@ -2,6 +2,8 @@ package statement
 
 import (
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 
 	"saline/internal/latex"
@@ -192,5 +194,55 @@ func TestExtractAlgorithms(t *testing.T) {
 	got, _ = extract(t, map[string]string{"main.tex": "\\begin{algorithm}% no\n\\begin{lstlisting}\na % b\n\\end{lstlisting}\\end{algorithm}"})
 	if len(got) != 1 || got[0].Text != "\\begin{lstlisting}\na % b\n\\end{lstlisting}" {
 		t.Errorf("listing: got %+v", got)
+	}
+}
+
+func TestWrappers(t *testing.T) {
+	const defs = `\newtheorem{theorem}{Theorem}\newtheorem{inner}{\innername}\newtheorem*{rep@lemma}{\rep@title}\newcommand{\innername}{}` +
+		`\newcommand\R{\mathbb{R}}`
+	for _, tc := range []struct{ name, src, env, printed, title, label, text string }{
+		{"box", `\newenvironment{boxed}{\begin{mdframed}\begin{theorem}}{\end{theorem}\end{mdframed}}
+			\begin{boxed}[On $\R$]\label{a}x\end{boxed}`, "theorem", "Theorem", `On $\mathbb{R}$`, "a", `\label{a}x`},
+		{"title and label as arguments", `\renewenvironment{lemma}[2]{\begin{theorem}[{#1}]\label[theorem]{thm:#2}}{\end{theorem}}
+			\begin{lemma}{Main}{m}x\end{lemma}`, "theorem", "Theorem", "Main", "thm:m", "\\label[theorem]{thm:m}\nx"},
+		{"added text", `\newenvironment{cited}[1]{\begin{theorem}(#1)}{\end{theorem}}
+			\begin{cited}{\cite{b}}x\end{cited}`, "theorem", "Theorem", "", "", "(\\cite{b})\nx"},
+		{"command form", `\newenvironment{again}[2][]{\if\relax\detokenize{#1}\relax\theorem\else\theorem[#1]\fi}{\endtheorem}
+			\begin{again}[T]{a}x\end{again}`, "theorem", "Theorem", "T", "", "x"},
+		{"name set before", `\newenvironment{again}[1]{\def\rep@title{Lemma~\ref{#1}}\begin{rep@lemma}}{\end{rep@lemma}}
+			\begin{again}{a}x\end{again}`, "rep@lemma", "Lemma", "", "", "x"},
+		{"name is a reference", `\newenvironment{again}[1]{\renewcommand{\innername}{\Cref{#1}}\begin{inner}}{\end{inner}}
+			\begin{again}{a}x\end{again}`, "inner", "Restatement", "", "", "x"},
+		{"algorithm box", `\newenvironment{Algorithm}{\begin{tbox}\begin{theorem}}{\end{theorem}\end{tbox}}
+			\begin{Algorithm}\begin{enumerate}\item\label{line}\end{enumerate}\end{Algorithm}`, "Algorithm", "Algorithm", "", "line",
+			`\begin{enumerate}\item\label{line}\end{enumerate}`},
+		{"unknown condition", `\newenvironment{lemma}[1][]{\ifapp\begin{theorem}[#1]\else\begin{inner}[#1]\fi}{}
+			\begin{lemma}[T]x\end{lemma}`, "lemma", "Lemma", "T", "", "x"},
+	} {
+		got, problems := extract(t, map[string]string{"main.tex": defs + tc.src})
+		if len(got) != 1 || len(problems) != 0 {
+			t.Errorf("%s: got %+v, %v", tc.name, got, problems)
+			continue
+		}
+		label := strings.Join(got[0].Labels, " ")
+		if s := got[0]; s.Environment != tc.env || s.Name != tc.printed || s.Title != tc.title || label != tc.label || s.Text != tc.text {
+			t.Errorf("%s: got %+v", tc.name, s)
+		}
+	}
+
+	// Other environments are left alone.
+	got, _ := extract(t, map[string]string{"main.tex": defs + `\newenvironment{note}{\begin{quote}}{\end{quote}}\begin{note}x\end{note}`})
+	if len(got) != 0 {
+		t.Errorf("not a theorem: got %+v", got)
+	}
+}
+
+func TestOptionalLabel(t *testing.T) {
+	got, _ := extract(t, map[string]string{"main.tex": `\begin{lemma}\label[lemma]{lem:a}x\end{lemma}`})
+	if len(got) != 1 || !slices.Equal(got[0].Labels, []string{"lem:a"}) {
+		t.Errorf("got %+v", got)
+	}
+	if refs := References(`\label[lemma]{a}\cref{a,b}`); !slices.Equal(refs, []string{"b"}) {
+		t.Errorf("got references %q", refs)
 	}
 }

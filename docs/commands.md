@@ -109,6 +109,11 @@ group. If expansion does not end, `text` is the same as `body` and the problem
 is reported on standard error. Shorthands such as `\bthm` for `\begin{theorem}`
 are recognized.
 
+Environments that wrap a theorem, such as
+`\newenvironment{boxed}[1]{\begin{theorem}[#1]}{\end{theorem}}`, are recognized
+too, with the title and label that they set. A theorem repeated in an appendix
+through such an environment is listed again.
+
 `\NewDocumentCommand` works with the argument types `m`, `o`, `O`, `s`, `g` and
 `G`, and `\DeclarePairedDelimiter` with its `X` and `XPP` variants. Conditionals
 that only test a macro's arguments are evaluated: `\IfValueTF` and its relatives,
@@ -116,6 +121,5 @@ that only test a macro's arguments are evaluated: `\IfValueTF` and its relatives
 `\ifx` and `\if`.
 
 Macros with delimited parameters and conditionals that depend on anything else,
-such as `\ifmmode`, are left as written. Statements inside custom wrapper
-environments are not found, text disabled with `\iffalse` is still listed, and
+such as `\ifmmode`, are left as written. Text disabled with `\iffalse` is still listed, and
 printed numbers such as "Lemma 3.2" are not included yet.

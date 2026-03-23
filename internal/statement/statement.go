@@ -66,7 +66,8 @@ type open struct {
 
 type candidate struct {
 	Statement
-	at span // Zero until a matching end is found.
+	lead string // Expanded text that a wrapper adds before the content.
+	at   span   // Zero until a matching end is found.
 }
 
 type openEnvironments []open
@@ -121,8 +122,19 @@ func Extract(doc *latex.Document, files map[string]string) Extracted {
 				page.headings = append(page.headings, r.Offset())
 			}
 			next := open{env: env, offset: cmd.Offset, index: -1}
-			theorem, title, ok := header(r, env)
-			printed, declared := names[theorem]
+			var theorem, title, printed string
+			var declared bool
+			var wrapper opening
+			var ok bool
+			if !isAlgorithm(env) {
+				wrapper, ok = unwrap(r, macros, names, env, cmd.Offset)
+			}
+			if ok {
+				theorem, title, printed, declared = wrapper.theorem, wrapper.title, wrapper.name, true
+			} else {
+				theorem, title, ok = header(r, env)
+				printed, declared = names[theorem]
+			}
 			box := !declared && isAlgorithm(env)
 			if box {
 				printed, title = "Algorithm", "" // What header read is a placement such as [ht].
@@ -130,8 +142,8 @@ func Extract(doc *latex.Document, files map[string]string) Extracted {
 			if ok && (declared || box) {
 				pos := doc.Position(cmd.Offset)
 				next.index, next.bodyStart = len(found), r.Offset()
-				found = append(found, candidate{Statement: Statement{
-					Environment: theorem, Name: printed, Title: title, Labels: []string{},
+				found = append(found, candidate{lead: wrapper.lead, Statement: Statement{
+					Environment: theorem, Name: printed, Title: title, Labels: labels(wrapper.lead),
 					Path: pos.Path, Line: pos.Line, Column: pos.Column, Algorithm: box,
 				}})
 			}
@@ -163,7 +175,7 @@ func Extract(doc *latex.Document, files map[string]string) Extracted {
 				if title, err := macros.Expand(s.Title, entry.offset); err == nil {
 					s.Title = title
 				}
-				s.Text = strings.TrimSpace(s.Text)
+				s.Text = strings.TrimSpace(s.lead + "\n" + s.Text)
 				s.at = whole
 				page.whole = append(page.whole, whole)
 			}
@@ -178,8 +190,8 @@ func Extract(doc *latex.Document, files map[string]string) Extracted {
 				}
 			}
 		case `\label`:
-			arg, err := r.Required()
-			if err != nil {
+			label, ok := readLabel(r)
+			if !ok {
 				continue
 			}
 			// A label inside a nested equation or list belongs to that instead.
@@ -189,14 +201,14 @@ func Extract(doc *latex.Document, files map[string]string) Extracted {
 			for i := len(stack) - 1; i >= 0; i-- {
 				if !inEquation && isEquation(stack[i].env) {
 					inEquation = true
-					stack[i].labels = append(stack[i].labels, strings.TrimSpace(arg.Body))
+					stack[i].labels = append(stack[i].labels, strings.TrimSpace(label))
 				}
 				n := stack[i].index
 				if n < 0 {
 					continue
 				}
 				if i == len(stack)-1 || found[n].Algorithm {
-					found[n].Labels = append(found[n].Labels, arg.Body)
+					found[n].Labels = append(found[n].Labels, label)
 				}
 				break
 			}
@@ -218,6 +230,27 @@ func Extract(doc *latex.Document, files map[string]string) Extracted {
 		equations[i].Text = page.equation(src, macros, equations[i].at)
 	}
 	return Extracted{Statements: statements, Equations: equations, Problems: problems}
+}
+
+// readLabel reads the argument of \label. The cleveref package adds an optional
+// one with the kind of thing it names: \label[lemma]{lem:a}.
+func readLabel(r *latex.ArgReader) (string, bool) {
+	r.Optional()
+	arg, err := r.Required()
+	return arg.Body, err == nil
+}
+
+// labels returns the labels in a text.
+func labels(text string) []string {
+	out := []string{}
+	for cmd := range latex.Commands(text) {
+		if cmd.Name == `\label` {
+			if label, ok := readLabel(latex.NewArgReader(text, cmd.End)); ok {
+				out = append(out, label)
+			}
+		}
+	}
+	return out
 }
 
 func problem(s Statement, msg string) latex.Problem {
@@ -312,7 +345,7 @@ func caption(src string, cmd latex.Command) string {
 			continue
 		}
 		r := latex.NewArgReader(arg.Body, label.End)
-		if _, err := r.Required(); err == nil {
+		if _, ok := readLabel(r); ok {
 			text = strings.Replace(text, arg.Body[label.Offset:r.Offset()], "", 1)
 		}
 	}
