@@ -23,7 +23,7 @@ uses. (Paper by Lindermayr, Megow and Rapp, CC BY 4.0.)
 
 | | Result |
 |---|---|
-| **Extraction**, against arXiv's own HTML of 50 unseen papers | Found 651 of 691 theorem-like statements. Of those, 628 had the same prose and 577 exactly the same math. 34 of the 40 misses are numbered proofs, which Saline leaves out on purpose. |
+| **Extraction**, against arXiv's own HTML of 50 unseen papers | Found 651 of 691 theorem-like statements. Of those, 628 had the same prose and 577 exactly the same math. 34 of the 40 misses are numbered proofs, which Saline leaves out on purpose. The other six have been fixed since. |
 | **Search**, 34 test questions | A right answer came first for 27 and in the top ten for all 34. |
 | **Speed**, on an M5 Max | A search takes about 40 ms. Indexing 1,000 papers takes 10 s, plus 6 minutes to embed them the first time. |
 | **Coding agents**, 10 algorithms to implement | Solved 8 with Saline and 8 with web search alone. The median time fell from 35 s to 14 s, and input tokens from 195,000 to 42,000. |

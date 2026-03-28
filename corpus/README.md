@@ -116,8 +116,11 @@ are in `results/eval-2.md`. All differences were then read:
 - **23 with other prose.** 18 are in one paper that sets link colors inside
   statements, which adds words such as `linkcolor`.
 
-Nothing was changed in response, so the scores describe the current code. Fixes
-that these papers prompt will need yet another sample to be judged fairly.
+`results/eval-2.md` keeps this first run, made with commit `c4306c9`. Two problems
+it showed have been fixed since: the restated theorems and the nested brackets.
+Saline now finds 672 statements here, of which 657 match, 634 with the same prose
+and 583 with the same math. That is no longer a fair test, because these papers
+prompted the fixes. The next one needs a new sample.
 
 ## Large set
 

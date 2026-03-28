@@ -1,4 +1,4 @@
-20190 statements indexed
+20229 statements indexed
 
 | Split | Queries | Hit@1 | Hit@3 | Hit@10 | MRR@10 |
 |---|---:|---:|---:|---:|---:|
