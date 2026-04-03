@@ -1,0 +1,22 @@
+[
+  {"id": "u01", "level": "early graduate", "question": "What is the tight constant in the O(1/k) convergence rate of gradient descent on L-smooth convex functions, and which step-size schedules achieve it?"},
+  {"id": "u02", "level": "early graduate", "question": "What are the best known upper and lower bounds on the number of comparisons needed to find the median of n elements?"},
+  {"id": "u03", "level": "early graduate", "question": "Does optimal PAC sample complexity for a class of VC dimension d require an improper learner, or can a proper learner drop the log(1/ε) factor?"},
+  {"id": "u04", "level": "early graduate", "question": "Which structured (non-Gaussian) measurement matrices satisfy the restricted isometry property with O(s log(n/s)) rows?"},
+  {"id": "u05", "level": "early graduate", "question": "What is the smallest ratio q/Δ for which Glauber dynamics on q-colorings of max-degree-Δ graphs is known to mix rapidly?"},
+  {"id": "u06", "level": "early graduate", "question": "Is ridgeless kernel regression consistent in fixed dimension, or does benign overfitting need the dimension to grow with the sample size?"},
+  {"id": "u07", "level": "mid graduate", "question": "What is the tight stochastic first-order oracle complexity for finding ε-stationary points of smooth nonconvex functions, and how does it change under mean-squared smoothness?"},
+  {"id": "u08", "level": "mid graduate", "question": "Which norm's max-margin solution does gradient descent converge to on homogeneous neural networks trained with logistic loss?"},
+  {"id": "u09", "level": "mid graduate", "question": "Is the statistical-computational gap in sparse PCA fully explained by low-degree polynomial lower bounds?"},
+  {"id": "u10", "level": "mid graduate", "question": "What barriers prevent Coppersmith–Winograd-style tensor methods from proving that the matrix multiplication exponent ω equals 2?"},
+  {"id": "u11", "level": "mid graduate", "question": "Can edit distance be approximated to within a constant factor in near-linear time?"},
+  {"id": "u12", "level": "mid graduate", "question": "How does the mixing time of the Metropolis-adjusted Langevin algorithm on strongly log-concave targets depend on dimension from a warm start versus a cold start?"},
+  {"id": "u13", "level": "mid graduate", "question": "Is there a deterministic near-linear time algorithm for global minimum cut in weighted graphs?"},
+  {"id": "u14", "level": "mid graduate", "question": "What is the current best bound on the KLS constant, and what does it imply for the complexity of sampling from convex bodies?"},
+  {"id": "u15", "level": "cutting edge", "question": "Why does the sharpness of the loss Hessian hover near 2/η during full-batch gradient descent on neural networks, and is there a rigorous proof beyond toy models?"},
+  {"id": "u16", "level": "cutting edge", "question": "For learning single-index models with gradient-based methods, is the sample complexity governed by the information exponent or the generative exponent of the link function?"},
+  {"id": "u17", "level": "cutting edge", "question": "What circuit complexity class captures log-precision transformers, and how much does the number of chain-of-thought steps provably increase their expressive power?"},
+  {"id": "u18", "level": "cutting edge", "question": "Under what assumptions on score estimation error do diffusion models achieve polynomial-time sampling guarantees in total variation without log-concavity?"},
+  {"id": "u19", "level": "cutting edge", "question": "Can the almost-linear time algorithm for min-cost flow be made deterministic, with its n^{o(1)} overhead reduced to polylog factors?"},
+  {"id": "u20", "level": "cutting edge", "question": "Do trained multi-layer transformers provably implement something stronger than one step of preconditioned gradient descent when learning linear regression in-context?"}
+]
