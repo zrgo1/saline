@@ -24,15 +24,16 @@ uses. (Paper by Lindermayr, Megow and Rapp, CC BY 4.0.)
 | | Result |
 |---|---|
 | **Extraction**, against arXiv's own HTML of 50 unseen papers | Found 651 of 691 theorem-like statements. Of those, 628 had the same prose and 577 exactly the same math. 34 of the 40 misses are numbered proofs, which Saline leaves out on purpose. The other six have been fixed since. |
-| **Search**, 34 test questions | A right answer came first for 27 and in the top ten for all 34. |
+| **Search**, 34 questions written from the papers | A right answer came first for 27 and in the top ten for all 34. |
+| **Search**, 20 questions written without the papers | Only 2 had an answer in the top five. Most were about results that these papers do not cover, and 4 are at least partly answered in paragraphs, which Saline does not search. |
 | **Speed**, on an M5 Max | A search takes about 40 ms. Indexing 1,000 papers takes 10 s, plus 6 minutes to embed them the first time. |
 | **Coding agents**, 10 algorithms to implement | Solved 8 with Saline and 8 with web search alone. The median time fell from 35 s to 14 s, and input tokens from 195,000 to 42,000. |
 
 What these numbers do not show:
 
-- An AI model (Claude) wrote the search questions, their answers and the agent
-  tasks. They compare versions of Saline better than they predict real use.
-- The test questions were scored several times as search changed. Choices were
+- AI models wrote the search questions and the agent tasks, and judged most of the
+  answers. The results compare versions of Saline better than they predict real use.
+- The first 34 questions were scored several times as search changed. Choices were
   made on 34 other questions.
 - The agent comparison is one run per task, and all ten papers were in the index.
   It found Saline faster, not more accurate.
@@ -140,6 +141,8 @@ paper (`inspect`, `flatten` and `extract`) and exactly which LaTeX they support.
 
 ## Limits
 
+- Only statements are searched. What a paper says in ordinary paragraphs, such as
+  the best known result on a problem, is shown around a statement but not found.
 - Statements are found only in LaTeX environments. Headings typed by hand, such
   as `\textbf{Theorem 1.}`, and pseudocode outside an algorithm box are missed.
 - Papers with two root documents and no arXiv metadata are skipped, as are

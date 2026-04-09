@@ -259,6 +259,37 @@ For names, a result counts if it contains the name. This favors word search by
 design. The new results that vectors bring up were not read for extra right
 answers, so the vector scores may be slightly low.
 
+### Questions from outside
+
+The queries above were written by reading the statements that answer them. To see
+how Saline does without that help, `questions-user.json` has 20 questions about
+theory and machine learning. Claude Fable 5.2 wrote them and the user removed the
+less relevant ones. They were asked for without looking at the papers, and were
+committed before any search was run with them.
+
+The top five results by words, by vectors and by both were pooled, 192 passages in
+all, and shuffled. Claude Opus 5.6 and GPT-6.3-Astra each judged every passage.
+They had no tools and were not told which method found it, and each yes had to
+quote the passage. The user then marked 25 passages without seeing the verdicts:
+all five that either judge accepted, and 20 drawn at random from the rest. The
+user's mark decides where there is one. `judgments-user.json` has everything.
+
+**Only 2 of the 20 questions got an answer in the top five.** The three methods
+did equally well on those two, so this says nothing about which is better.
+
+- **Judges:** they agreed on 191 of 192 passages. The user agreed with all 20 of
+  the sampled rejections but turned down one of the four passages that both had
+  accepted. With only 20 rejections checked, up to about 14% of them could still be
+  wrong.
+- **Missing topics:** most of the questions are about results that these 1,048
+  papers do not cover. Several topics, such as sparse PCA and the
+  Metropolis-adjusted Langevin algorithm, are not mentioned at all.
+- **Answers outside statements:** a search of the full papers found at least part
+  of an answer to four more questions (u06, u14, u19 and u20), always in ordinary
+  paragraphs. One paper gives "the best current bound on the KLS constant" right
+  after a theorem. Saline searches statements only, so it cannot find these. Claude
+  did this search knowing the results, so treat it as a lead and not a score.
+
 # Pilot corpus
 
 `pilot.json` pins five CC BY 4.0 papers from arXiv, three from cs.DS and two
