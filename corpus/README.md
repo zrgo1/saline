@@ -264,8 +264,8 @@ answers, so the vector scores may be slightly low.
 The queries above were written by reading the statements that answer them. To see
 how Saline does without that help, `questions-user.json` has 20 questions about
 theory and machine learning. Claude Fable 5.2 wrote them and the user removed the
-less relevant ones. They were asked for without looking at the papers, and were
-committed before any search was run with them.
+less relevant ones. Neither looked at the papers, and the questions were committed
+before any search was run with them.
 
 The top five results by words, by vectors and by both were pooled, 192 passages in
 all, and shuffled. Claude Opus 5.6 and GPT-6.3-Astra each judged every passage.
