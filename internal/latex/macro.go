@@ -36,7 +36,8 @@ var latex3Name = regexp.MustCompile(`\\[A-Za-z_]+:[A-Za-z]+\s*[{\\#]`)
 // files. A definition applies from where it appears to the end of its group or
 // environment. Style definitions apply everywhere.
 //
-// Definitions with delimited parameters are not supported, nor are the rarer
+// Definitions with delimited parameters are not supported, nor are those that
+// use themselves, the rarer
 // argument types of \NewDocumentCommand. Those in styles that use package
 // internals are left out, since they are about layout and not notation. Uses of
 // all these macros stay as written.
@@ -111,6 +112,8 @@ func (m *Macros) collect(src string, style bool) {
 			// define \section as empty, and then as their own layout.
 			def.opaque = def.opaque || style && internalName.MatchString(def.body)
 			def.body = withoutComments(def.body)
+			// \renewcommand{\small}{\@setfontsize\small...} would never end.
+			def.opaque = def.opaque || uses(def.body, name)
 			switch cmd.Name {
 			case `\providecommand`, `\ProvideDocumentCommand`, `\ProvideExpandableDocumentCommand`:
 				if m.lookup(name, at) != nil {
@@ -125,6 +128,18 @@ func (m *Macros) collect(src string, style bool) {
 			}
 		}
 	}
+}
+
+// uses reports whether a text contains a command.
+func uses(text, command string) bool {
+	for text != "" {
+		_, n := scan(text)
+		if text[:n] == command {
+			return true
+		}
+		text = text[n:]
+	}
+	return false
 }
 
 // lookup returns the latest definition that applies at an offset, or nil.

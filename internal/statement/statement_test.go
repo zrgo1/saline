@@ -144,7 +144,7 @@ func TestExtractExpandsMacros(t *testing.T) {
 		"main.tex": `\newcommand{\blem}{\begin{lemma}}\newcommand\elem{\end{lemma}}\newcommand\R{\mathbb R}
 \blem[On $\R$]\label{a}$\R$ is \nice.\elem
 \renewcommand\R{r}\begin{fact}\R\end{fact}
-\newcommand\loop{\loop}\begin{claim}\loop\end{claim}`,
+\newcommand\loop{\pool}\newcommand\pool{\loop}\begin{claim}\loop\end{claim}`,
 		"my.sty": `\newcommand\nice{complete}`,
 	})
 	if len(got) != 3 || got[0].Title != `On $\mathbb R$` || got[0].Labels[0] != "a" ||
@@ -152,7 +152,7 @@ func TestExtractExpandsMacros(t *testing.T) {
 		got[1].Text != "r" || got[2].Text != `\loop` {
 		t.Fatalf("got %+v", got)
 	}
-	if len(problems) != 1 || problems[0].String() != "main.tex:4:24: claim macro expansion does not end" {
+	if len(problems) != 1 || problems[0].String() != "main.tex:4:47: claim macro expansion does not end" {
 		t.Errorf("problems %v", problems)
 	}
 }

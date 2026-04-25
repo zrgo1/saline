@@ -24,6 +24,7 @@ func TestExpand(t *testing.T) {
 		{"def", `\def\a{1}\def\b#1#2{#2#1}`, `\a\b xy`, `1yx`},
 		{"delimited def", `\newcommand\a{no}\def\a#1.{#1}`, `\a x.`, `\a x.`},
 		{"let macro", `\newcommand\a{1}\let\b=\a\renewcommand\a{2}`, `\b\a`, `12`},
+		{"command that uses itself", `\renewcommand\small{\@setfontsize\small{9}}\newcommand\R{r}`, `\small \R`, `\small r`},
 		{"let builtin does not loop", `\let\old\vec\renewcommand{\vec}[1]{\old{\mathbf{#1}}}`, `\vec{x}`, `\vec{\mathbf{x}}`},
 		{"let character", `\let\a=|`, `\a`, `\a`},
 		{"document command", `\newcommand\a{no}\RenewDocumentCommand{\a}{+m >{\TrimSpaces} m}{#2#1}`, `\a{x}y`, `yx`},
@@ -87,7 +88,7 @@ func TestExpand(t *testing.T) {
 
 func TestEnvironment(t *testing.T) {
 	const defs = `\newenvironment{a}[2][d]{<\x{#1}|#2>}{end}{\renewenvironment{a}{inner}{}}` +
-		`\newenvironment{loop}{\l}{}\newcommand\l{\l}\newenvironment{bad}[x]{}{}\newcommand\x[1]{(#1)}`
+		`\newenvironment{loop}{\l}{}\newcommand\l{\m}\newcommand\m{\l}\newenvironment{bad}[x]{}{}\newcommand\x[1]{(#1)}`
 	for _, tc := range []struct{ env, args, want, rest string }{
 		{"a", `{y} z`, `<(d)|y>`, ` z`},
 		{"a", `[x]{y}z`, `<(x)|y>`, `z`},
@@ -184,7 +185,7 @@ func TestMacroStyles(t *testing.T) {
 }
 
 func TestExpandLimits(t *testing.T) {
-	m := CollectMacros(`\newcommand\a{\a}\newcommand\b{\b\b}\newcommand\c{` + strings.Repeat("x", 1<<19) + `}`)
+	m := CollectMacros(`\newcommand\a{\d}\newcommand\d{\a}\newcommand\b{\e\e}\newcommand\e{\b}\newcommand\c{` + strings.Repeat("x", 1<<19) + `}`)
 	if _, err := m.Expand(`\a`, 1<<30); err == nil || !strings.Contains(err.Error(), "does not end") {
 		t.Errorf("loop: %v", err)
 	}
