@@ -51,6 +51,7 @@ type Equation struct {
 // Extracted is what Saline reads from a paper, in reading order.
 type Extracted struct {
 	Statements []Statement
+	Paragraphs []Statement // Ordinary text. The name is "Paragraph".
 	Equations  []Equation
 	Problems   []latex.Problem
 }
@@ -94,13 +95,13 @@ func Extract(doc *latex.Document, files map[string]string) Extracted {
 	var equations []Equation
 	var problems []latex.Problem
 	var stack openEnvironments
-	var page layout
+	page := layout{src: src, macros: macros, expanded: map[span]string{}}
 
 	for cmd := range latex.Commands(src) {
 		name, r := cmd.Name, latex.NewArgReader(src, cmd.End)
 		var env string
 		if isHeading(name) {
-			page.headings = append(page.headings, cmd.Offset)
+			page.headings = append(page.headings, newHeading(src, cmd))
 			continue
 		}
 		if name == `\begin` || name == `\end` {
@@ -119,7 +120,7 @@ func Extract(doc *latex.Document, files map[string]string) Extracted {
 		switch name {
 		case `\begin`:
 			if env == "document" {
-				page.headings = append(page.headings, r.Offset())
+				page.headings = append(page.headings, heading{at: r.Offset()})
 			}
 			next := open{env: env, offset: cmd.Offset, index: -1}
 			var theorem, title, printed string
@@ -150,7 +151,7 @@ func Extract(doc *latex.Document, files map[string]string) Extracted {
 			stack = append(stack, next)
 		case `\end`:
 			if env == "document" {
-				page.headings = append(page.headings, cmd.Offset)
+				page.headings = append(page.headings, heading{at: cmd.Offset})
 			}
 			entry, ok := stack.pop(env)
 			if !ok {
@@ -222,14 +223,14 @@ func Extract(doc *latex.Document, files map[string]string) Extracted {
 			problems = append(problems, problem(s.Statement, "has no matching end"))
 			continue
 		}
-		s.Before, s.After = page.around(src, macros, s.at, maxBefore, maxAfter)
+		s.Before, s.After = page.around(s.at, maxBefore, maxAfter)
 		statements = append(statements, s.Statement)
 	}
 	slices.SortFunc(equations, func(a, b Equation) int { return cmp.Compare(a.at.start, b.at.start) })
 	for i := range equations {
-		equations[i].Text = page.equation(src, macros, equations[i].at)
+		equations[i].Text = page.equation(equations[i].at)
 	}
-	return Extracted{Statements: statements, Equations: equations, Problems: problems}
+	return Extracted{Statements: statements, Paragraphs: page.ordinary(doc, statements), Equations: equations, Problems: problems}
 }
 
 // readLabel reads the argument of \label. The cleveref package adds an optional
@@ -332,7 +333,13 @@ func caption(src string, cmd latex.Command) string {
 			return ""
 		}
 	}
-	if _, _, err := r.Optional(); err != nil { // A short form for the list of algorithms.
+	return readTitle(r)
+}
+
+// readTitle reads the argument of a caption or a heading, without any label in
+// it.
+func readTitle(r *latex.ArgReader) string {
+	if _, _, err := r.Optional(); err != nil { // A short form for the table of contents.
 		return ""
 	}
 	arg, err := r.Required()

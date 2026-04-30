@@ -27,7 +27,25 @@ type span struct{ start, end int }
 type layout struct {
 	dropped  []span // Proofs, figures, algorithm boxes and similar.
 	whole    []span // Statements in start order, which may contain blank lines.
-	headings []int  // Where a new topic starts.
+	headings []heading
+
+	src      string
+	macros   *latex.Macros
+	expanded map[span]string // Each paragraph is near several others.
+}
+
+// expand returns a range with macros expanded, or as written if that fails.
+func (l *layout) expand(s span) string {
+	text, ok := l.expanded[s]
+	if !ok {
+		var err error
+		if text, err = l.macros.Expand(l.src[s.start:s.end], s.start); err != nil {
+			text = l.src[s.start:s.end]
+		}
+		text = strings.TrimSpace(text)
+		l.expanded[s] = text
+	}
+	return text
 }
 
 var blankLine = regexp.MustCompile(`\n[ \t\r]*\n\s*`)
@@ -36,7 +54,8 @@ var blankLine = regexp.MustCompile(`\n[ \t\r]*\n\s*`)
 // around a statement.
 func isDropped(env string) bool {
 	switch strings.TrimSuffix(env, "*") {
-	case "proof", "figure", "wrapfigure", "table", "wraptable", "tikzpicture", "thebibliography", "comment":
+	case "proof", "figure", "wrapfigure", "table", "wraptable", "tikzpicture", "thebibliography", "comment", "abstract",
+		"verbatim", "Verbatim", "lstlisting", "minted":
 		return true
 	}
 	return false
@@ -59,36 +78,32 @@ func isEquation(env string) bool {
 }
 
 // equation returns an equation and the text around it, with macros expanded.
-func (l *layout) equation(src string, macros *latex.Macros, s span) string {
-	before, after := l.around(src, macros, s, maxBeside, maxBeside)
-	text, err := macros.Expand(src[s.start:s.end], s.start)
-	if err != nil {
-		text = src[s.start:s.end]
-	}
-	return strings.TrimSpace(before + "\n" + text + "\n" + after)
+func (l *layout) equation(s span) string {
+	before, after := l.around(s, maxBeside, maxBeside)
+	return strings.TrimSpace(before + "\n" + l.expand(s) + "\n" + after)
 }
 
 // around returns the paragraphs before and after a range, in the same section,
 // with macros expanded.
-func (l *layout) around(src string, macros *latex.Macros, s span, limitBefore, limitAfter int) (before, after string) {
-	start, end := 0, len(src)
+func (l *layout) around(s span, limitBefore, limitAfter int) (before, after string) {
+	start, end := 0, len(l.src)
 	for _, h := range l.headings {
-		if h < s.start {
-			start = max(start, h)
-		} else if h >= s.end {
-			end = min(end, h)
+		if h.at < s.start {
+			start = max(start, h.at)
+		} else if h.at >= s.end {
+			end = min(end, h.at)
 		}
 	}
 	// Something that contains the range itself is neither dropped nor kept
 	// whole. An algorithm is often inside a figure, for example.
 	encloses := func(o span) bool { return o.start <= s.start && s.end <= o.end }
-	l = &layout{
-		dropped: slices.DeleteFunc(slices.Clone(l.dropped), encloses),
-		whole:   slices.DeleteFunc(slices.Clone(l.whole), encloses),
-	}
-	paragraphs := l.paragraphs(src, span{start, s.start})
+	inside := *l
+	inside.dropped = slices.DeleteFunc(slices.Clone(l.dropped), encloses)
+	inside.whole = slices.DeleteFunc(slices.Clone(l.whole), encloses)
+	l = &inside
+	paragraphs := l.paragraphs(span{start, s.start})
 	slices.Reverse(paragraphs)
-	kept := collect(src, macros, paragraphs, limitBefore, func(text string, limit int) string {
+	kept := l.collect(paragraphs, limitBefore, func(text string, limit int) string {
 		runes := []rune(text)
 		text = string(runes[len(runes)-limit:])
 		if _, suffix, ok := strings.Cut(text, " "); ok && suffix != "" {
@@ -99,7 +114,7 @@ func (l *layout) around(src string, macros *latex.Macros, s span, limitBefore, l
 	slices.Reverse(kept)
 	before = strings.Join(kept, "\n\n")
 
-	kept = collect(src, macros, l.paragraphs(src, span{s.end, end}), limitAfter, func(text string, limit int) string {
+	kept = l.collect(l.paragraphs(span{s.end, end}), limitAfter, func(text string, limit int) string {
 		text = string([]rune(text)[:limit])
 		if i := strings.LastIndex(text, " "); i > 0 {
 			text = text[:i]
@@ -111,12 +126,12 @@ func (l *layout) around(src string, macros *latex.Macros, s span, limitBefore, l
 
 // paragraphs splits a range at blank lines, except inside a statement, and
 // leaves out what is dropped.
-func (l *layout) paragraphs(src string, within span) []span {
+func (l *layout) paragraphs(within span) []span {
 	gaps := slices.Clone(l.dropped)
 	// Both ranges are in start order. The furthest statement end tells us
 	// whether the gap is inside any statement, even when statements nest.
 	var whole, wholeEnd int
-	for _, m := range blankLine.FindAllStringIndex(src[within.start:within.end], -1) {
+	for _, m := range blankLine.FindAllStringIndex(l.src[within.start:within.end], -1) {
 		gap := span{within.start + m[0], within.start + m[1]}
 		for whole < len(l.whole) && l.whole[whole].start < gap.start {
 			wholeEnd = max(wholeEnd, l.whole[whole].end)
@@ -141,15 +156,10 @@ func (l *layout) paragraphs(src string, within span) []span {
 
 // collect expands paragraphs in the given order while they fit in limit
 // characters. It cuts the first one if that alone is too long.
-func collect(src string, macros *latex.Macros, paragraphs []span, limit int, cut func(string, int) string) []string {
+func (l *layout) collect(paragraphs []span, limit int, cut func(string, int) string) []string {
 	var kept []string
 	for _, p := range paragraphs {
-		raw := src[p.start:p.end]
-		text, err := macros.Expand(raw, p.start)
-		if err != nil {
-			text = raw
-		}
-		text = strings.TrimSpace(text)
+		text := l.expand(p)
 		if text == "" {
 			continue // Only comments.
 		}
