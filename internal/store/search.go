@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"strconv"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -19,6 +20,9 @@ import (
 // divided by the highest score the query could get. It is near 1 for a rare
 // name found exactly and small for a long question, which is where vectors do
 // better.
+//
+// Paragraphs are held back a little when they compete with statements. Otherwise
+// text that only announces a theorem often ranks above it.
 type Ranking struct {
 	K1, B float64
 
@@ -28,28 +32,38 @@ type Ranking struct {
 	Name       float64 // Words such as "lemma".
 
 	Match float64
+
+	ParagraphLoss  float64 // Taken from a paragraph's score with a query vector.
+	ParagraphShare float64 // Multiplies it without one.
 }
 
 // DefaultRanking uses the common values of K1 and B. corpus/README.md explains
-// how Match was chosen.
-var DefaultRanking = Ranking{K1: 1.2, B: 0.75, Title: 2, Body: 1, PaperTitle: 0.5, Name: 0.5, Match: 0.3}
+// how the last three were chosen.
+var DefaultRanking = Ranking{K1: 1.2, B: 0.75, Title: 2, Body: 1, PaperTitle: 0.5, Name: 0.5, Match: 0.3, ParagraphLoss: 0.05, ParagraphShare: 0.75}
 
 // keywordScores defines the relation keywords (paper_id, ordinal, score,
 // share).
 //
 // MATERIALIZED makes sure the corpus is counted once per query and not once per
-// match. The sums have a fixed order because floating-point rounding depends on
+// match. Reading all lengths at once is faster than finding one for each match. The
+// sums have a fixed order because floating-point rounding depends on
 // it, and could otherwise reorder equal results.
+//
+// $11 is true to include paragraphs. Without them, all counts are over statements
+// alone, so paragraphs have no effect on how statements rank.
 const keywordScores = `
 	WITH words AS (
 		SELECT lexeme AS term FROM unnest(to_tsvector('english', $1))
+	), lengths AS MATERIALIZED (
+		SELECT paper_id, ordinal, length FROM statements WHERE $11 OR ordinal > 0
 	), corpus AS MATERIALIZED (
-		SELECT count(*)::float8 AS size, greatest(avg(length), 1)::float8 AS average_length FROM statements
+		SELECT count(*)::float8 AS size, greatest(avg(length), 1)::float8 AS average_length FROM lengths
 	), matches AS MATERIALIZED (
 		SELECT term, paper_id, ordinal,
 			$3::float8 * title + $4::float8 * body + $5::float8 * paper_title + $6::float8 * name AS frequency,
 			count(*) OVER (PARTITION BY term) AS containing
 		FROM postings JOIN words USING (term)
+		WHERE $11 OR ordinal > 0
 	), rarity AS MATERIALIZED (
 		SELECT term, ln(1 + (size - containing + 0.5) / (containing + 0.5)) * ($7::float8 + 1) AS highest
 		FROM (SELECT DISTINCT term, containing FROM matches) AS counts CROSS JOIN corpus
@@ -61,7 +75,7 @@ const keywordScores = `
 				(frequency + $7::float8 * (1 - $8::float8 + $8::float8 * length / average_length))
 				ORDER BY term COLLATE "C"
 			) AS score
-			FROM matches JOIN rarity USING (term) JOIN statements USING (paper_id, ordinal) CROSS JOIN corpus
+			FROM matches JOIN rarity USING (term) JOIN lengths USING (paper_id, ordinal) CROSS JOIN corpus
 			WHERE frequency > 0 AND ($9 = '' OR paper_id = $9)
 			GROUP BY paper_id, ordinal
 		) AS scores
@@ -71,7 +85,8 @@ const keywordScores = `
 const ofKind = `($10 = '' OR (paper_id, ordinal) IN (SELECT paper_id, ordinal FROM statements WHERE lower(name) = lower($10)))`
 
 const keywordRanking = keywordScores + `, ranked AS (
-		SELECT paper_id, ordinal, score FROM keywords WHERE ` + ofKind + `
+		SELECT paper_id, ordinal, CASE WHEN ordinal > 0 THEN score ELSE $12::float8 * score END AS score
+		FROM keywords WHERE ` + ofKind + `
 		ORDER BY score DESC, paper_id, ordinal LIMIT $2
 	)`
 
@@ -82,12 +97,12 @@ const keywordRanking = keywordScores + `, ranked AS (
 // keyword matches there are, and joined them to the vectors one by one. The
 // inner SELECT makes it read the query vector once, not once per row.
 const hybridRanking = keywordScores + `, ranked AS (
-		SELECT paper_id, ordinal, sum(part) AS score
+		SELECT paper_id, ordinal, sum(part) - CASE WHEN ordinal > 0 THEN 0 ELSE $14::float8 END AS score
 		FROM (
-			SELECT paper_id, ordinal, 1 - (vector <=> (SELECT $11::text::halfvec)) AS part FROM embeddings
-			WHERE $9 = '' OR paper_id = $9
+			SELECT paper_id, ordinal, 1 - (vector <=> (SELECT $12::text::halfvec)) AS part FROM embeddings
+			WHERE ($9 = '' OR paper_id = $9) AND ($11 OR ordinal > 0)
 			UNION ALL
-			SELECT paper_id, ordinal, $12::float8 * share FROM keywords
+			SELECT paper_id, ordinal, $13::float8 * share FROM keywords
 		) AS parts
 		WHERE ` + ofKind + `
 		GROUP BY paper_id, ordinal
@@ -99,8 +114,13 @@ type Query struct {
 	Text   string
 	Vector []float32 // Made from Text by the embedding model.
 	Paper  string    // An arXiv identifier without the version.
-	Kind   string    // A printed name such as "Algorithm", in any case.
-	Limit  int
+
+	// A printed name such as "Algorithm", in any case. "Statement" stands for
+	// every kind of statement, and "paragraph" for ordinary text. An empty kind
+	// means both.
+	Kind string
+
+	Limit int
 }
 
 // Search returns the best matches.
@@ -110,14 +130,22 @@ type Query struct {
 // counts for more. With a vector, every statement that has one is ranked, and the
 // others are found by keywords alone.
 //
-// Paper and Kind only leave results out. The scores of the others stay the same.
+// Paper only leaves results out, and so does Kind among statements. The scores of
+// the others stay the same.
 func (s *Store) Search(ctx context.Context, q Query) ([]Result, error) {
+	kind := strings.ToLower(clean(q.Kind))
+	paragraphs := kind == "" || kind == "paragraph"
+	if kind == "statement" {
+		kind = ""
+	}
 	ranking := keywordRanking
 	args := []any{searchText(q.Text), q.Limit, s.Ranking.Title, s.Ranking.Body, s.Ranking.PaperTitle, s.Ranking.Name,
-		s.Ranking.K1, s.Ranking.B, clean(q.Paper), clean(q.Kind)}
+		s.Ranking.K1, s.Ranking.B, clean(q.Paper), kind, paragraphs}
 	if q.Vector != nil {
 		ranking = hybridRanking
-		args = append(args, vectorText(q.Vector), s.Ranking.Match)
+		args = append(args, vectorText(q.Vector), s.Ranking.Match, s.Ranking.ParagraphLoss)
+	} else {
+		args = append(args, s.Ranking.ParagraphShare)
 	}
 	rows, err := s.pool.Query(ctx, ranking+`
 		SELECT `+resultColumns+`, r.score

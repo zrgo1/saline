@@ -22,7 +22,7 @@ const usage = `usage:
   saline flatten <file> [root]
   saline extract <file> [root]
   saline index <manifest>
-  saline embed             add vectors to statements that have none
+  saline embed             add vectors to what has none
   saline search <query>
   saline serve [address]   HTTP API and MCP, by default on 127.0.0.1:8080
   saline mcp               MCP over standard input and output
@@ -153,9 +153,9 @@ func index(manifest string) error {
 		if err != nil {
 			return outcome{paper: paper, skipped: err}
 		}
-		return outcome{paper: paper, statements: len(extracted.Statements), err: db.PutPaper(ctx, paper, extracted)}
+		return outcome{paper: paper, statements: len(extracted.Statements), paragraphs: len(extracted.Paragraphs), err: db.PutPaper(ctx, paper, extracted)}
 	}
-	indexed, total := 0, 0
+	indexed, statements, paragraphs := 0, 0, 0
 	for done := range inOrder(papers, indexPaper) {
 		if done.err != nil {
 			return fmt.Errorf("%s: %w", done.paper.Name(), done.err)
@@ -165,12 +165,13 @@ func index(manifest string) error {
 			continue
 		}
 		indexed++
-		total += done.statements
+		statements += done.statements
+		paragraphs += done.paragraphs
 	}
 	if err := db.Vacuum(ctx); err != nil {
 		return err
 	}
-	fmt.Printf("indexed %d of %d papers, %d statements\n", indexed, len(papers), total)
+	fmt.Printf("indexed %d of %d papers, %d statements, %d paragraphs\n", indexed, len(papers), statements, paragraphs)
 	return nil
 }
 
@@ -178,6 +179,7 @@ func index(manifest string) error {
 type outcome struct {
 	paper      corpus.Paper
 	statements int
+	paragraphs int
 	skipped    error // The paper cannot be read.
 	err        error // The database failed.
 }
@@ -219,7 +221,7 @@ func embedAll() error {
 			return err
 		}
 		if len(statements) == 0 {
-			fmt.Printf("embedded %d statements\n", done)
+			fmt.Printf("embedded %d statements and paragraphs\n", done)
 			return nil
 		}
 		texts := make([]string, len(statements))
@@ -267,7 +269,7 @@ func search(query string) error {
 	return nil
 }
 
-// preview shortens a statement to one line.
+// preview shortens a text to one line.
 func preview(text string) string {
 	const limit = 240
 	line := []rune(strings.Join(strings.Fields(text), " "))

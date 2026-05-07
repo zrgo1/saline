@@ -44,7 +44,7 @@ func main() {
 	flags := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
 	verbose := flags.Bool("v", false, "list every difference")
 	keywords := flags.Bool("keywords", false, "search by keywords only")
-	kind := flags.String("kind", "", "return only statements with this printed name, such as algorithm")
+	kind := flags.String("kind", "", "return only this kind, such as algorithm or statement")
 	flags.Parse(os.Args[2:])
 
 	var err error

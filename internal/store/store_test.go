@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -14,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"saline/internal/corpus"
+	"saline/internal/embed"
 	"saline/internal/statement"
 )
 
@@ -347,5 +349,77 @@ func TestHybrid(t *testing.T) {
 	}
 	if missing, err = s.Unembedded(ctx, 10); err != nil || len(missing) != 4 {
 		t.Errorf("a vector for the old text was stored: got %+v, %v", missing, err)
+	}
+}
+
+func TestParagraphs(t *testing.T) {
+	ctx := context.Background()
+	s := open(t)
+	paper := corpus.Paper{ID: "1", Version: 1, Title: "Trees"}
+	statements := []statement.Statement{
+		{Name: "Lemma", Text: "Every forest has a leaf."},
+		{Name: "Theorem", Text: "A leaf bound for every walk."},
+	}
+	vector := make([]float32, embed.Dimensions)
+	vector[0] = 1
+	search := func(kind string, v []float32) (ordinals []int, scores []float64) {
+		t.Helper()
+		results, err := s.Search(ctx, Query{Text: "forest leaf bound", Kind: kind, Vector: v, Limit: 10})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range results {
+			ordinals, scores = append(ordinals, r.Ordinal), append(scores, r.Score)
+		}
+		return ordinals, scores
+	}
+	put := func(paragraphs ...statement.Statement) {
+		t.Helper()
+		if err := s.PutPaper(ctx, paper, statement.Extracted{Statements: statements, Paragraphs: paragraphs}); err != nil {
+			t.Fatal(err)
+		}
+		missing, err := s.Unembedded(ctx, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		vectors := make([][]float32, len(missing))
+		for i := range vectors {
+			vectors[i] = vector
+		}
+		if err := s.PutEmbeddings(ctx, missing, vectors); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	put()
+	_, words := search("statement", nil)
+	_, both := search("statement", vector)
+	put(statement.Statement{Name: "Paragraph", Title: "Introduction", Text: "The best forest bound for a leaf.", Line: 1},
+		statement.Statement{Name: "Paragraph", Text: "Unrelated text about walks.", Line: 2})
+
+	for _, v := range [][]float32{nil, vector} {
+		want := words
+		if v != nil {
+			want = both
+		}
+		if ordinals, got := search("Statement", v); !reflect.DeepEqual(got, want) {
+			t.Errorf("paragraphs changed the scores of statements %v: got %v, want %v", ordinals, got, want)
+		}
+		for _, tc := range []struct {
+			loss, share float64
+			first       int
+		}{{0, 1, -1}, {1, 0.1, 1}} {
+			s.Ranking.ParagraphLoss, s.Ranking.ParagraphShare = tc.loss, tc.share
+			if ordinals, _ := search("", v); ordinals[0] != tc.first || !slices.Contains(ordinals, -tc.first) {
+				t.Errorf("everything, held back by %v or %v: got %v", tc.loss, tc.share, ordinals)
+			}
+		}
+		s.Ranking = DefaultRanking
+		if ordinals, _ := search("Paragraph", v); ordinals[0] != -1 || slices.Max(ordinals) > 0 {
+			t.Errorf("paragraphs: got %v", ordinals)
+		}
+		if ordinals, _ := search("lemma", v); !reflect.DeepEqual(ordinals, []int{1}) {
+			t.Errorf("lemmas: got %v", ordinals)
+		}
 	}
 }

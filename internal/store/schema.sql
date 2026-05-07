@@ -9,9 +9,11 @@ CREATE TABLE IF NOT EXISTS papers (
     abstract_url text NOT NULL
 );
 
+-- Ordinary paragraphs are kept here too, so that one search can find both. They
+-- count down from -1, and statements count up from 1.
 CREATE TABLE IF NOT EXISTS statements (
     paper_id    text NOT NULL REFERENCES papers (id) ON DELETE CASCADE,
-    ordinal     integer NOT NULL, -- position in the paper, from 1
+    ordinal     integer NOT NULL, -- position in the paper
     name        text NOT NULL,
     title       text NOT NULL,
     labels      text[] NOT NULL,
@@ -35,8 +37,10 @@ ALTER TABLE statements
     DROP COLUMN IF EXISTS col;
 
 -- These indexes hold everything that a search reads from a table, so it does
--- not have to visit the table itself.
+-- not have to visit the table itself. Those named _only are for searches that
+-- leave paragraphs out.
 CREATE INDEX IF NOT EXISTS statements_length ON statements (length);
+CREATE INDEX IF NOT EXISTS statements_length_only ON statements (length) WHERE ordinal > 0;
 CREATE INDEX IF NOT EXISTS statements_place ON statements (paper_id, ordinal) INCLUDE (length);
 
 -- For the kind filter. A hash index has no limit on the length of a name.
@@ -56,6 +60,7 @@ CREATE TABLE IF NOT EXISTS postings (
 );
 
 CREATE INDEX IF NOT EXISTS postings_term ON postings (term, paper_id, ordinal) INCLUDE (title, body, paper_title, name);
+CREATE INDEX IF NOT EXISTS postings_term_only ON postings (term, paper_id, ordinal) INCLUDE (title, body, paper_title, name) WHERE ordinal > 0;
 
 -- Used when a paper is replaced.
 CREATE INDEX IF NOT EXISTS postings_statement ON postings (paper_id, ordinal);

@@ -92,16 +92,22 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, extracted statemen
 			batch.Queue(`INSERT INTO equations (paper_id, ordinal, labels, text, path, line) VALUES ($1, $2, $3, $4, $5, $6)`,
 				p.ID, i+1, cleanAll(eq.Labels), clean(eq.Text), clean(eq.Path), eq.Line)
 		}
-		for i, st := range extracted.Statements {
+		put := func(ordinal int, st statement.Statement) {
 			// The letters only record which field a word came from.
 			batch.Queue(`
 				INSERT INTO statements (paper_id, ordinal, name, title, labels, expanded, path, line, before, after, search)
 				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
 					setweight(to_tsvector('english', $11), 'A') || setweight(to_tsvector('english', $12), 'B') ||
 					setweight(to_tsvector('english', $13), 'C') || setweight(to_tsvector('english', $14), 'D'))`,
-				p.ID, i+1, clean(st.Name), clean(st.Title), cleanAll(st.Labels),
+				p.ID, ordinal, clean(st.Name), clean(st.Title), cleanAll(st.Labels),
 				clean(st.Text), clean(st.Path), st.Line, clean(st.Before), clean(st.After),
 				searchText(st.Title), searchText(st.Text), searchText(p.Title), searchText(st.Name))
+		}
+		for i, st := range extracted.Statements {
+			put(i+1, st)
+		}
+		for i, st := range extracted.Paragraphs {
+			put(-i-1, st)
 		}
 		batch.Queue(`
 			INSERT INTO postings (term, paper_id, ordinal, title, body, paper_title, name)
@@ -123,7 +129,7 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, extracted statemen
 	})
 }
 
-// Result is a stored statement with its paper's attribution. Score is zero
+// Result is a stored statement or paragraph with its paper's attribution. Score is zero
 // unless it came from a search.
 type Result struct {
 	PaperID     string
