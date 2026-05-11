@@ -23,7 +23,7 @@ const usage = `usage:
   saline extract <file> [root]
   saline index <manifest>
   saline embed             add vectors to what has none
-  saline search <query>
+  saline search <query> [kind]   kind is statement, paragraph, or a name such as algorithm
   saline serve [address]   HTTP API and MCP, by default on 127.0.0.1:8080
   saline mcp               MCP over standard input and output
 
@@ -51,8 +51,8 @@ func main() {
 		err = index(args[1])
 	case command == "embed" && n == 0:
 		err = embedAll()
-	case command == "search" && n == 1:
-		err = search(args[1])
+	case command == "search" && (n == 1 || n == 2):
+		err = search(args[1], arg(2))
 	case command == "serve" && n <= 1:
 		err = serve(arg(1))
 	case command == "mcp" && n == 0:
@@ -241,7 +241,7 @@ func embedAll() error {
 	}
 }
 
-func search(query string) error {
+func search(query, kind string) error {
 	ctx := context.Background()
 	db, err := store.OpenDefault(ctx)
 	if err != nil {
@@ -252,7 +252,7 @@ func search(query string) error {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "searching by keywords only:", err)
 	}
-	results, err := db.Search(ctx, store.Query{Text: query, Vector: vector, Limit: 10})
+	results, err := db.Search(ctx, store.Query{Text: query, Vector: vector, Kind: kind, Limit: 10})
 	if err != nil {
 		return err
 	}

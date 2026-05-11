@@ -292,7 +292,7 @@ func search(name, kind string, verbose, keywords bool) error {
 		}
 	}
 
-	fmt.Printf("%d statements indexed\n\n", len(keys))
+	fmt.Printf("%d statements and paragraphs indexed\n\n", len(keys))
 	fmt.Println("| Split | Queries | Hit@1 | Hit@3 | Hit@10 | MRR@10 |")
 	fmt.Println("|---|---:|---:|---:|---:|---:|")
 	for _, split := range []string{"dev", "test"} {
