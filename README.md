@@ -1,15 +1,15 @@
 # Saline
 
 Saline searches inside research papers. Ask a question in plain words, and it
-returns the theorem, definition or algorithm that answers it, with its exact
-text, the paragraphs around it, and a link to the paper. It reads the LaTeX
+returns the theorem, definition, algorithm or paragraph that answers it, with its
+exact text, the text around it, and a link to the paper. It reads the LaTeX
 source that authors upload to arXiv, and serves people over HTTP and coding
 agents over [MCP](https://modelcontextprotocol.io).
 
-For example, among 20,000 statements from 1,048 papers:
+For example, among 20,000 statements and 86,000 paragraphs from 1,048 papers:
 
 ```
-$ saline search "assign jobs to machines without knowing how fast the machines are"
+$ saline search "assign jobs to machines without knowing how fast the machines are" algorithm
 1. Algorithm (Greedy WSPT)
    Speed-Oblivious Online Scheduling: Knowing (Precise) Speeds is not Necessary, paper.tex:488
    https://arxiv.org/abs/2302.00985v3
@@ -24,16 +24,19 @@ uses. (Paper by Lindermayr, Megow and Rapp, CC BY 4.0.)
 | | Result |
 |---|---|
 | **Extraction**, against arXiv's own HTML of 50 unseen papers | Found 651 of 691 theorem-like statements. Of those, 628 had the same prose and 577 exactly the same math. 34 of the 40 misses are numbered proofs, which Saline leaves out on purpose. The other six have been fixed since. |
-| **Search**, 34 questions written from the papers | A right answer came first for 27 and in the top ten for all 34. |
-| **Search**, 20 questions written without the papers | Only 2 had an answer in the top five. Most were about results that these papers do not cover, and 4 are at least partly answered in paragraphs, which Saline does not search. |
-| **Speed**, on an M5 Max | A search takes about 40 ms. Indexing 1,000 papers takes 10 s, plus 6 minutes to embed them the first time. |
-| **Coding agents**, 10 algorithms to implement | Solved 8 with Saline and 8 with web search alone. The median time fell from 35 s to 14 s, and input tokens from 195,000 to 42,000. |
+| **Search**, 50 questions written from abstracts alone | 37 had an answer in the top five, against 23 when only statements are searched. |
+| **Search**, 34 questions written from statements | The right statement came first for 26 and in the top ten for all 34. Searching statements only, it came first for 27. |
+| **Search**, 20 questions written without the papers | Only 2 had an answer in the top five, before Saline searched paragraphs. Most were about results that these papers do not cover. |
+| **Speed**, on an M5 Max | A search takes about 160 ms, or 40 ms for statements only. Indexing 1,000 papers takes 40 s, plus about 45 minutes to embed them the first time. |
+| **Coding agents**, 10 algorithms to implement | Before Saline searched paragraphs, solved 8 with it and 8 with web search alone. The median time fell from 35 s to 14 s, and input tokens from 195,000 to 42,000. |
 
 What these numbers do not show:
 
 - AI models wrote the search questions and the agent tasks, and judged most of the
   answers. The results compare versions of Saline better than they predict real use.
-- The first 34 questions were scored several times as search changed. Choices were
+- The 50 questions are each about a paper in the index, which makes them easier than
+  a real search.
+- The 34 questions were scored several times as search changed. Choices were
   made on 34 other questions.
 - The agent comparison is one run per task, and all ten papers were in the index.
   It found Saline faster, not more accurate.
@@ -72,8 +75,8 @@ bin/saline search "compress data with many computers in few rounds"
 
 `corpus/eval.json` lists 50 more papers and `corpus/large.json` another 1,000,
 which take over two hours to download. `embed` can be stopped and started again.
-Indexing a paper again replaces its statements, and keeps the vectors of those
-that did not change.
+Indexing a paper again replaces its text, and keeps the vectors of what did not
+change.
 
 Set `SALINE_DATABASE_URL` or `SALINE_EMBED_URL` to use other servers.
 
@@ -82,9 +85,9 @@ Set `SALINE_DATABASE_URL` or `SALINE_EMBED_URL` to use other servers.
 Saline is also an [MCP](https://modelcontextprotocol.io) server with two
 read-only tools:
 
-- `search_statements` finds statements by what they say, in all papers or one. It
-  can return one kind only, such as algorithms.
-- `get_statement` returns a statement with the paragraphs around it, which often
+- `search_statements` finds statements and paragraphs by what they say, in all papers
+  or one. It can return one kind only, such as algorithms.
+- `get_statement` returns a search result with the paragraphs around it, which often
   define its symbols. It adds the statements and numbered equations that it refers
   to in the same paper, such as the definition behind `\cref{def:x}`.
 
@@ -109,11 +112,11 @@ curl "localhost:8080/v1/statements/2611.00797v1/prelim.tex:39"
 
 | Endpoint | Returns |
 |---|---|
-| `GET /v1/search` | `results`, best first. Takes `q`, and optionally `paper` (an arXiv ID), `kind` (a printed name such as `algorithm`) and `limit` (1 to 50, default 10). `keywords_only` is true if the embedding server could not be reached. |
-| `GET /v1/statements/{id}` | One statement with the text `before` and `after` it, the statements (`references`) and `equations` that it refers to, and its `unresolved_labels`. |
+| `GET /v1/search` | `results`, best first. Takes `q`, and optionally `paper` (an arXiv ID), `kind` (`statement`, `paragraph`, or a printed name such as `algorithm`) and `limit` (1 to 50, default 10). `keywords_only` is true if the embedding server could not be reached. |
+| `GET /v1/statements/{id}` | One search result with the text `before` and `after` it, the statements (`references`) and `equations` that it refers to, and its `unresolved_labels`. |
 | `/mcp` | The MCP tools over streamable HTTP. |
 
-A statement's `id` is its paper, version, file and line. Errors are JSON with an
+A result's `id` is its paper, version, file and line. Errors are JSON with an
 `error` message. A version in `paper` is ignored, since only one version of each
 paper is stored.
 
@@ -127,13 +130,16 @@ machine. For safety, `/mcp` rejects requests from web pages on other sites.
    memory, and nothing in them is executed.
 2. **Extract.** Theorems, definitions, algorithms and similar statements are
    found by the environments that the paper declares. Each keeps its file and
-   line, the text around it, and the labels it refers to.
-3. **Index.** Postgres stores the statements, their vectors, and an inverted
-   index of their words. Formulas are indexed by symbol name, so `lambda` finds
+   line, the text around it, and the labels it refers to. Ordinary paragraphs are
+   kept too, apart from abstracts, proofs, figures and tables.
+3. **Index.** Postgres stores the text, its vectors, and an inverted
+   index of its words. Formulas are indexed by symbol name, so `lambda` finds
    `$\lambda$`.
 4. **Search.** The score is the similarity of the vectors plus 0.3 times the share
    of the query that the words match, by BM25. Vectors find statements that are
-   worded differently, and words find exact names. If the embedding server is
+   worded differently, and words find exact names. Paragraphs are held back a
+   little, because text that announces a theorem often matches better than the
+   theorem. If the embedding server is
    not running, search says so and uses words only.
 
 [`docs/commands.md`](docs/commands.md) covers the commands that read a single
@@ -141,8 +147,9 @@ paper (`inspect`, `flatten` and `extract`) and exactly which LaTeX they support.
 
 ## Limits
 
-- Only statements are searched. What a paper says in ordinary paragraphs, such as
-  the best known result on a problem, is shown around a statement but not found.
+- Abstracts, proofs, figures and tables are not searched. Neither is anything before
+  a paper's first section heading.
+- Files included with `\subfile` or `\import` are not read.
 - Statements are found only in LaTeX environments. Headings typed by hand, such
   as `\textbf{Theorem 1.}`, and pseudocode outside an algorithm box are missed.
 - Papers with two root documents and no arXiv metadata are skipped, as are

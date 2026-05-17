@@ -162,8 +162,9 @@ go run ./cmd/saline index corpus/pilot.json
 go run ./cmd/saline index corpus/eval.json
 go run ./cmd/saline index corpus/large.json
 go run ./cmd/saline embed
-go run ./cmd/eval search corpus/queries.json
-go run ./cmd/eval search -keywords corpus/queries.json   # leave out vectors
+go run ./cmd/eval search -kind statement corpus/queries.json
+go run ./cmd/eval search -kind statement -keywords corpus/queries.json   # leave out vectors
+go run ./cmd/eval search corpus/queries.json                             # with paragraphs
 ```
 
 **The queries and answers were written by an AI model (Claude), not by people
@@ -204,6 +205,11 @@ differences mean little.
 | | | test | 27 | 33 | 34 | 0.877 |
 | 20,190 | Same, with algorithms indexed | dev | 25 | 30 | 33 | 0.819 |
 | | | test | 27 | 33 | 34 | 0.877 |
+| 106,457 | Same, with paragraphs indexed | dev | 22 | 27 | 31 | 0.733 |
+| | | test | 26 | 33 | 34 | 0.851 |
+
+Searching statements only still gives the scores of the row before the last. A
+paragraph never counts as right here, even when it answers the question.
 
 The two BM25 results use the same ranking on a larger index. To see whether new
 papers also answer the old queries, the new statements among each query's top
@@ -287,8 +293,54 @@ did equally well on those two, so this says nothing about which is better.
 - **Answers outside statements:** a search of the full papers found at least part
   of an answer to four more questions (u06, u14, u19 and u20), always in ordinary
   paragraphs. One paper gives "the best current bound on the KLS constant" right
-  after a theorem. Saline searches statements only, so it cannot find these. Claude
-  did this search knowing the results, so treat it as a lead and not a score.
+  after a theorem. Saline searched statements only at the time, so it could not
+  find these. Claude did this search knowing the results, so treat it as a lead
+  and not a score.
+
+### Paragraphs
+
+Because of those four questions, Saline now also indexes ordinary paragraphs:
+86,228 of them, next to 20,230 statements. `questions-blind.json` was made to
+measure the change. For 25 random papers from each category of `large.json`,
+Claude Fable 5.2 read only the title and abstract and wrote one question for
+someone who has never heard of the paper. Half had to be answered by the abstract
+and half had not to be. GPT-6.3-Astra checked them, and 13 were rewritten.
+
+The questions and the results of the old search were saved before any code for
+paragraphs was written. Claude Opus 5.6, which wrote that code, did not read the
+questions until they were scored. Abstracts are not indexed, since they would
+answer half of the questions.
+
+The top five results were pooled and judged like those above. The two judges
+agreed on 687 of 726 passages, and a passage counts if both accept it. The user
+then marked 25 without seeing the verdicts, and the user's mark decides: of 10
+that both accepted, the user accepted 10; of 10 that only GPT accepted, 3; and of
+5 that both rejected, none. `judgments-blind.json` has everything.
+
+| Answer in the top five | All 50 | Abstract answers it (25) | It does not (25) |
+|---|---:|---:|---:|
+| Statements, by words | 12 | 12 | 0 |
+| Statements, by vectors | 22 | 15 | 7 |
+| Statements, by both | 23 | 16 | 7 |
+| Everything, by words | 32 | 21 | 11 |
+| **Everything, by both** | **37** | **21** | **16** |
+
+- **Paragraphs help.** 16 questions gained an answer and 2 lost theirs (p = 0.001,
+  exact sign test). Counting what either judge accepted gives 28 and 41.
+- **It is not only introductions.** For 10 of the 16, an accepted passage is
+  outside the introduction and conclusion. The others may partly gain from
+  introductions that repeat the abstract.
+- **Most misses found the right paper.** For 12 of the 13 questions without an
+  answer, the top ten had other passages from the paper that the question was
+  written from. The last paper uses `\subfile`, which Saline does not follow.
+- **It is an easy test in one way.** Every question is about a paper in the index.
+
+**Holding paragraphs back.** Text that announces a theorem often matches a question
+better than the theorem does. With a query vector, paragraphs lose 0.05 from their
+score, and without one they lose a quarter of it. These are the largest steps tried
+that did not move down any of the outside questions' prose answers that came
+first. On `dev`, the first raised MRR from 0.547 to 0.733 and the second from 0.249
+to 0.492. Searching everything takes about 160 ms, against 40 ms for statements.
 
 # Pilot corpus
 

@@ -1,0 +1,2828 @@
+[
+ {
+  "id": "b01",
+  "top5": {
+   "statements by words": [
+    "2611.27918v1/benefit-migration-unrelated-arx.tex:1489",
+    "2611.27918v1/benefit-migration-unrelated-arx.tex:658",
+    "2611.04889v1/main.tex:649",
+    "2608.28313v2/intro-1.tex:34",
+    "2610.17958v1/ALENEX27_full-version.tex:1459"
+   ],
+   "statements by vectors": [
+    "2611.06223v1/main.tex:1845",
+    "2611.04889v1/main.tex:544",
+    "2610.18017v2/manuscript.tex:1321",
+    "2611.04889v1/main.tex:428",
+    "2611.04889v1/main.tex:649"
+   ],
+   "statements": [
+    "2611.04889v1/main.tex:544",
+    "2611.06223v1/main.tex:1845",
+    "2611.04889v1/main.tex:649",
+    "2611.04889v1/main.tex:428",
+    "2610.18017v2/manuscript.tex:1321"
+   ],
+   "everything by words": [
+    "2611.04889v1/main.tex:71",
+    "2611.04889v1/main.tex:80",
+    "2611.04889v1/main.tex:100",
+    "2611.27918v1/benefit-migration-unrelated-arx.tex:658",
+    "2611.27918v1/benefit-migration-unrelated-arx.tex:1489"
+   ],
+   "everything": [
+    "2611.04889v1/main.tex:71",
+    "2611.04889v1/main.tex:730",
+    "2611.34089v1/intervals.tex:714",
+    "2611.04889v1/main.tex:544",
+    "2611.34089v1/intervals.tex:248"
+   ]
+  },
+  "judgments": [
+   {"key": "2610.18017v2/manuscript.tex:1321", "claude": false, "gpt": false},
+   {"key": "2610.17958v1/ALENEX27_full-version.tex:1459", "claude": false, "gpt": false},
+   {"key": "2611.04889v1/main.tex:649", "claude": false, "gpt": false},
+   {"key": "2611.04889v1/main.tex:71", "claude": false, "gpt": false},
+   {"key": "2611.04889v1/main.tex:428", "claude": false, "gpt": false},
+   {"key": "2611.04889v1/main.tex:100", "claude": true, "gpt": true, "user": true},
+   {"key": "2611.04889v1/main.tex:730", "claude": false, "gpt": false},
+   {"key": "2608.28313v2/intro-1.tex:34", "claude": false, "gpt": false},
+   {"key": "2611.27918v1/benefit-migration-unrelated-arx.tex:658", "claude": false, "gpt": false},
+   {"key": "2611.04889v1/main.tex:544", "claude": false, "gpt": false},
+   {"key": "2611.34089v1/intervals.tex:248", "claude": false, "gpt": false},
+   {"key": "2611.27918v1/benefit-migration-unrelated-arx.tex:1489", "claude": false, "gpt": false},
+   {"key": "2611.34089v1/intervals.tex:714", "claude": false, "gpt": false},
+   {"key": "2611.04889v1/main.tex:80", "claude": false, "gpt": false},
+   {"key": "2611.06223v1/main.tex:1845", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b02",
+  "top5": {
+   "statements by words": [
+    "2609.06022v1/sections/addition_accounting.tex:388",
+    "2605.16610v3/chapter3_operations.tex:1043",
+    "2611.13913v1/appendices/G_lower.tex:61",
+    "2610.14988v2/main.tex:2788",
+    "2609.06022v1/sections/constructions/decoder_calculus.tex:717"
+   ],
+   "statements by vectors": [
+    "2611.13938v2/DCTW.tex:825",
+    "2610.02385v1/simd-hashtables.tex:1272",
+    "2610.02385v1/simd-hashtables.tex:252",
+    "2212.03851v3/intro.tex:228",
+    "2609.17487v1/sections/structure.tex:137"
+   ],
+   "statements": [
+    "2611.13938v2/DCTW.tex:825",
+    "2610.02385v1/simd-hashtables.tex:1272",
+    "2212.03851v3/intro.tex:228",
+    "2610.02385v1/simd-hashtables.tex:252",
+    "2610.16705v1/intro.tex:63"
+   ],
+   "everything by words": [
+    "2610.10593v1/main.tex:66",
+    "2610.10593v1/main.tex:199",
+    "2610.10593v1/main.tex:443",
+    "2609.06022v1/sections/addition_accounting.tex:388",
+    "2609.06022v1/sections/experiments.tex:206"
+   ],
+   "everything": [
+    "2610.10593v1/main.tex:66",
+    "2611.13938v2/DCTW.tex:825",
+    "2610.02385v1/simd-hashtables.tex:1272",
+    "2611.13938v2/DCTW.tex:2634",
+    "2610.10593v1/main.tex:199"
+   ]
+  },
+  "judgments": [
+   {"key": "2609.17487v1/sections/structure.tex:137", "claude": false, "gpt": false},
+   {"key": "2611.13913v1/appendices/G_lower.tex:61", "claude": false, "gpt": false},
+   {"key": "2611.13938v2/DCTW.tex:2634", "claude": false, "gpt": false},
+   {"key": "2610.10593v1/main.tex:199", "claude": false, "gpt": false},
+   {"key": "2610.02385v1/simd-hashtables.tex:1272", "claude": false, "gpt": false},
+   {"key": "2610.10593v1/main.tex:66", "claude": false, "gpt": false},
+   {"key": "2212.03851v3/intro.tex:228", "claude": false, "gpt": false},
+   {"key": "2611.13938v2/DCTW.tex:825", "claude": false, "gpt": false},
+   {"key": "2609.06022v1/sections/experiments.tex:206", "claude": false, "gpt": false},
+   {"key": "2610.16705v1/intro.tex:63", "claude": false, "gpt": false},
+   {"key": "2610.02385v1/simd-hashtables.tex:252", "claude": false, "gpt": false},
+   {"key": "2609.06022v1/sections/addition_accounting.tex:388", "claude": false, "gpt": false},
+   {"key": "2609.06022v1/sections/constructions/decoder_calculus.tex:717", "claude": false, "gpt": false},
+   {"key": "2610.14988v2/main.tex:2788", "claude": false, "gpt": false},
+   {"key": "2610.10593v1/main.tex:443", "claude": false, "gpt": false},
+   {"key": "2605.16610v3/chapter3_operations.tex:1043", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b03",
+  "top5": {
+   "statements by words": [
+    "2610.10135v2/sections/intro.tex:33",
+    "2610.10135v2/sections/intro.tex:141",
+    "2610.10135v2/sections/intro.tex:26",
+    "2611.15067v1/main.tex:1198",
+    "2611.13431v1/apps/eigensystem.tex:39"
+   ],
+   "statements by vectors": [
+    "2610.10135v2/sections/intro.tex:141",
+    "2610.10135v2/sections/lower-bound.tex:29",
+    "2610.10135v2/sections/intro.tex:126",
+    "2610.10135v2/sections/lower-bound.tex:121",
+    "2610.10135v2/sections/algorithms-appendix.tex:232"
+   ],
+   "statements": [
+    "2610.10135v2/sections/intro.tex:141",
+    "2610.10135v2/sections/lower-bound.tex:29",
+    "2610.10135v2/sections/intro.tex:126",
+    "2610.10135v2/sections/algorithms-appendix.tex:232",
+    "2610.10135v2/sections/intro.tex:33"
+   ],
+   "everything by words": [
+    "2610.10135v2/sections/intro.tex:33",
+    "2610.10135v2/sections/intro.tex:141",
+    "2610.10135v2/sections/algorithm.tex:41",
+    "2603.16849v4/main.tex:108",
+    "2610.10135v2/sections/intro.tex:26"
+   ],
+   "everything": [
+    "2610.10135v2/sections/intro.tex:141",
+    "2610.10135v2/sections/experiments.tex:121",
+    "2610.10135v2/sections/lower-bound.tex:29",
+    "2610.10135v2/sections/intro.tex:126",
+    "2610.10135v2/sections/intro.tex:148"
+   ]
+  },
+  "judgments": [
+   {"key": "2610.10135v2/sections/intro.tex:126", "claude": true, "gpt": true},
+   {"key": "2610.10135v2/sections/lower-bound.tex:29", "claude": false, "gpt": false},
+   {"key": "2610.10135v2/sections/lower-bound.tex:121", "claude": false, "gpt": false},
+   {"key": "2610.10135v2/sections/algorithm.tex:41", "claude": true, "gpt": true},
+   {"key": "2610.10135v2/sections/intro.tex:33", "claude": false, "gpt": false},
+   {"key": "2603.16849v4/main.tex:108", "claude": false, "gpt": false},
+   {"key": "2611.15067v1/main.tex:1198", "claude": false, "gpt": false},
+   {"key": "2610.10135v2/sections/intro.tex:148", "claude": false, "gpt": false},
+   {"key": "2611.13431v1/apps/eigensystem.tex:39", "claude": false, "gpt": false},
+   {"key": "2610.10135v2/sections/intro.tex:141", "claude": true, "gpt": true},
+   {"key": "2610.10135v2/sections/algorithms-appendix.tex:232", "claude": false, "gpt": false},
+   {"key": "2610.10135v2/sections/intro.tex:26", "claude": false, "gpt": false},
+   {"key": "2610.10135v2/sections/experiments.tex:121", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b04",
+  "top5": {
+   "statements by words": [
+    "2609.01283v1/main.tex:1698",
+    "2609.01283v1/main.tex:2815",
+    "2608.04583v2/arxiv_update.tex:750",
+    "2611.11513v1/app-treecover.tex:12",
+    "2611.06209v1/arXiv.tex:266"
+   ],
+   "statements by vectors": [
+    "2609.01283v1/main.tex:1698",
+    "2604.03735v2/main.tex:316",
+    "2609.21696v1/introduction.tex:90",
+    "2609.21696v1/introduction.tex:126",
+    "2504.02421v3/intro.tex:32"
+   ],
+   "statements": [
+    "2609.01283v1/main.tex:1698",
+    "2609.21696v1/introduction.tex:126",
+    "2504.02421v3/intro.tex:32",
+    "2609.01283v1/main.tex:1632",
+    "2604.03735v2/main.tex:316"
+   ],
+   "everything by words": [
+    "2609.01283v1/main.tex:1698",
+    "2609.01283v1/main.tex:2815",
+    "2611.11513v1/app-treecover.tex:12",
+    "2608.04583v2/arxiv_update.tex:750",
+    "2611.06209v1/arXiv.tex:266"
+   ],
+   "everything": [
+    "2609.01283v1/main.tex:1698",
+    "2504.02421v3/intro.tex:32",
+    "2609.21696v1/introduction.tex:126",
+    "2609.01283v1/main.tex:1696",
+    "2609.01283v1/main.tex:1632"
+   ]
+  },
+  "judgments": [
+   {"key": "2504.02421v3/intro.tex:32", "claude": false, "gpt": false},
+   {"key": "2609.01283v1/main.tex:1698", "claude": false, "gpt": false},
+   {"key": "2609.21696v1/introduction.tex:90", "claude": false, "gpt": false},
+   {"key": "2609.01283v1/main.tex:2815", "claude": false, "gpt": false},
+   {"key": "2609.21696v1/introduction.tex:126", "claude": false, "gpt": false},
+   {"key": "2611.06209v1/arXiv.tex:266", "claude": false, "gpt": false},
+   {"key": "2609.01283v1/main.tex:1632", "claude": false, "gpt": false},
+   {"key": "2608.04583v2/arxiv_update.tex:750", "claude": false, "gpt": false},
+   {"key": "2611.11513v1/app-treecover.tex:12", "claude": false, "gpt": false},
+   {"key": "2609.01283v1/main.tex:1696", "claude": false, "gpt": false},
+   {"key": "2604.03735v2/main.tex:316", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b05",
+  "top5": {
+   "statements by words": [
+    "2606.05380v2/main.tex:817",
+    "2606.05380v2/main.tex:904",
+    "2610.37192v1/main.tex:114",
+    "2610.37192v1/main.tex:102",
+    "2606.05380v2/main.tex:990"
+   ],
+   "statements by vectors": [
+    "2606.05380v2/main.tex:817",
+    "2606.05380v2/main.tex:192",
+    "2606.05380v2/main.tex:904",
+    "2606.05380v2/main.tex:1238",
+    "2606.05380v2/main.tex:358"
+   ],
+   "statements": [
+    "2606.05380v2/main.tex:817",
+    "2606.05380v2/main.tex:904",
+    "2606.05380v2/main.tex:192",
+    "2606.05380v2/main.tex:781",
+    "2606.05380v2/main.tex:358"
+   ],
+   "everything by words": [
+    "2606.05380v2/main.tex:706",
+    "2606.05380v2/main.tex:714",
+    "2606.05380v2/main.tex:181",
+    "2610.37192v1/main.tex:114",
+    "2606.05380v2/main.tex:817"
+   ],
+   "everything": [
+    "2606.05380v2/main.tex:817",
+    "2606.05380v2/main.tex:904",
+    "2606.05380v2/main.tex:192",
+    "2606.05380v2/main.tex:781",
+    "2606.05380v2/main.tex:358"
+   ]
+  },
+  "judgments": [
+   {"key": "2606.05380v2/main.tex:990", "claude": false, "gpt": false},
+   {"key": "2606.05380v2/main.tex:904", "claude": false, "gpt": false},
+   {"key": "2606.05380v2/main.tex:706", "claude": false, "gpt": false},
+   {"key": "2606.05380v2/main.tex:781", "claude": false, "gpt": false},
+   {"key": "2606.05380v2/main.tex:714", "claude": false, "gpt": false},
+   {"key": "2606.05380v2/main.tex:192", "claude": true, "gpt": true},
+   {"key": "2606.05380v2/main.tex:1238", "claude": true, "gpt": true},
+   {"key": "2606.05380v2/main.tex:181", "claude": false, "gpt": false},
+   {"key": "2606.05380v2/main.tex:358", "claude": true, "gpt": true},
+   {"key": "2610.37192v1/main.tex:114", "claude": false, "gpt": false},
+   {"key": "2610.37192v1/main.tex:102", "claude": false, "gpt": false},
+   {"key": "2606.05380v2/main.tex:817", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b06",
+  "top5": {
+   "statements by words": [
+    "2611.05932v1/intro.tex:99",
+    "2611.10184v1/main.tex:4437",
+    "2610.35131v1/main.tex:472",
+    "2611.05932v1/alg.tex:1152",
+    "2611.05932v1/runtime.tex:201"
+   ],
+   "statements by vectors": [
+    "2611.05932v1/intro.tex:99",
+    "2611.05932v1/alg.tex:1152",
+    "2611.05932v1/alg.tex:792",
+    "2611.05932v1/runtime.tex:292",
+    "2611.05932v1/adaptive.tex:37"
+   ],
+   "statements": [
+    "2611.05932v1/intro.tex:99",
+    "2611.05932v1/alg.tex:1152",
+    "2611.05932v1/alg.tex:792",
+    "2611.05932v1/runtime.tex:292",
+    "2611.05932v1/adaptive.tex:37"
+   ],
+   "everything by words": [
+    "2611.10184v1/main.tex:4420",
+    "2611.05932v1/intro.tex:99",
+    "2611.10184v1/main.tex:116",
+    "2611.10184v1/main.tex:4437",
+    "2610.35131v1/main.tex:472"
+   ],
+   "everything": [
+    "2611.05932v1/intro.tex:99",
+    "2611.05932v1/alg.tex:1152",
+    "2611.05932v1/intro.tex:52",
+    "2611.05932v1/alg.tex:792",
+    "2611.05932v1/intro.tex:90"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.05932v1/alg.tex:792", "claude": false, "gpt": false},
+   {"key": "2611.05932v1/intro.tex:90", "claude": false, "gpt": false},
+   {"key": "2611.05932v1/intro.tex:52", "claude": true, "gpt": true},
+   {"key": "2611.10184v1/main.tex:116", "claude": false, "gpt": false},
+   {"key": "2611.05932v1/alg.tex:1152", "claude": false, "gpt": false},
+   {"key": "2611.05932v1/intro.tex:99", "claude": false, "gpt": false},
+   {"key": "2611.05932v1/runtime.tex:201", "claude": false, "gpt": false},
+   {"key": "2611.05932v1/adaptive.tex:37", "claude": false, "gpt": false},
+   {"key": "2611.05932v1/runtime.tex:292", "claude": false, "gpt": false},
+   {"key": "2611.10184v1/main.tex:4437", "claude": false, "gpt": false},
+   {"key": "2611.10184v1/main.tex:4420", "claude": false, "gpt": false},
+   {"key": "2610.35131v1/main.tex:472", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b07",
+  "top5": {
+   "statements by words": [
+    "2611.03594v1/2prelims.tex:80",
+    "2611.05932v1/intro.tex:99",
+    "2611.03457v1/main.tex:582",
+    "2606.01187v2/Arxiv3.tex:891",
+    "2611.08869v1/main.tex:2130"
+   ],
+   "statements by vectors": [
+    "2504.04619v3/dynamic-cdt.tex:590",
+    "2611.06387v1/incremental.tex:9",
+    "2504.04619v3/dynamic-cdt.tex:417",
+    "2504.04619v3/dynamic-cdt.tex:1204",
+    "2606.01187v2/Arxiv3.tex:891"
+   ],
+   "statements": [
+    "2606.01187v2/Arxiv3.tex:891",
+    "2504.04619v3/dynamic-cdt.tex:590",
+    "2611.06387v1/incremental.tex:9",
+    "2504.04619v3/dynamic-cdt.tex:417",
+    "2504.04619v3/dynamic-cdt.tex:1204"
+   ],
+   "everything by words": [
+    "2610.16637v1/arxiv.tex:109",
+    "2611.03594v1/2prelims.tex:80",
+    "2611.05932v1/intro.tex:3",
+    "2610.29781v1/Farthest-PointAlgos/Gonzalez.tex:32",
+    "2611.05932v1/intro.tex:99"
+   ],
+   "everything": [
+    "2606.01187v2/Arxiv3.tex:891",
+    "2504.04619v3/dynamic-cdt.tex:590",
+    "2611.06387v1/incremental.tex:9",
+    "2504.04619v3/dynamic-cdt.tex:417",
+    "2504.04619v3/dynamic-cdt.tex:1204"
+   ]
+  },
+  "judgments": [
+   {"key": "2504.04619v3/dynamic-cdt.tex:417", "claude": false, "gpt": false},
+   {"key": "2606.01187v2/Arxiv3.tex:891", "claude": true, "gpt": true},
+   {"key": "2611.03594v1/2prelims.tex:80", "claude": false, "gpt": false},
+   {"key": "2611.06387v1/incremental.tex:9", "claude": false, "gpt": false},
+   {"key": "2611.03457v1/main.tex:582", "claude": false, "gpt": false},
+   {"key": "2611.05932v1/intro.tex:3", "claude": false, "gpt": false},
+   {"key": "2610.29781v1/Farthest-PointAlgos/Gonzalez.tex:32", "claude": false, "gpt": false},
+   {"key": "2610.16637v1/arxiv.tex:109", "claude": false, "gpt": false},
+   {"key": "2504.04619v3/dynamic-cdt.tex:590", "claude": false, "gpt": false},
+   {"key": "2611.05932v1/intro.tex:99", "claude": false, "gpt": false},
+   {"key": "2504.04619v3/dynamic-cdt.tex:1204", "claude": false, "gpt": false},
+   {"key": "2611.08869v1/main.tex:2130", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b08",
+  "top5": {
+   "statements by words": [
+    "2611.04094v1/framework.tex:42",
+    "2611.35229v1/UFL_Tight.tex:4730",
+    "2611.04094v1/framework.tex:6",
+    "2611.18262v1/FLPO-STOC.tex:116",
+    "2611.18262v1/FLPO-STOC.tex:608"
+   ],
+   "statements by vectors": [
+    "2611.04094v1/framework.tex:6",
+    "2611.04094v1/introduction.tex:45",
+    "2611.18262v1/FLPO-STOC.tex:116",
+    "2611.18262v1/FLPO-STOC.tex:456",
+    "2611.35229v1/UFL_Tight.tex:182"
+   ],
+   "statements": [
+    "2611.04094v1/framework.tex:6",
+    "2611.04094v1/introduction.tex:45",
+    "2611.18262v1/FLPO-STOC.tex:116",
+    "2611.18262v1/FLPO-STOC.tex:456",
+    "2611.04094v1/framework.tex:42"
+   ],
+   "everything by words": [
+    "2611.04094v1/introduction.tex:34",
+    "2611.04094v1/introduction.tex:9",
+    "2611.04094v1/penalty.tex:18",
+    "2611.04094v1/framework.tex:42",
+    "2611.35229v1/UFL_Tight.tex:4730"
+   ],
+   "everything": [
+    "2611.04094v1/penalty.tex:18",
+    "2611.04094v1/penalty.tex:98",
+    "2611.04094v1/framework.tex:6",
+    "2611.04094v1/introduction.tex:45",
+    "2611.04094v1/introduction.tex:9"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.04094v1/introduction.tex:9", "claude": false, "gpt": false},
+   {"key": "2611.04094v1/introduction.tex:45", "claude": false, "gpt": false},
+   {"key": "2611.04094v1/framework.tex:42", "claude": false, "gpt": false},
+   {"key": "2611.04094v1/introduction.tex:34", "claude": false, "gpt": false},
+   {"key": "2611.35229v1/UFL_Tight.tex:182", "claude": false, "gpt": false},
+   {"key": "2611.18262v1/FLPO-STOC.tex:456", "claude": false, "gpt": false},
+   {"key": "2611.04094v1/penalty.tex:18", "claude": true, "gpt": true},
+   {"key": "2611.04094v1/framework.tex:6", "claude": false, "gpt": false},
+   {"key": "2611.04094v1/penalty.tex:98", "claude": false, "gpt": false},
+   {"key": "2611.18262v1/FLPO-STOC.tex:116", "claude": false, "gpt": false},
+   {"key": "2611.35229v1/UFL_Tight.tex:4730", "claude": false, "gpt": false},
+   {"key": "2611.18262v1/FLPO-STOC.tex:608", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b09",
+  "top5": {
+   "statements by words": [
+    "2611.15074v1/sections/appendix.tex:100",
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:171",
+    "2611.15074v1/sections/binary-hardness.tex:108",
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:194",
+    "2611.15074v1/sections/preliminaries.tex:92"
+   ],
+   "statements by vectors": [
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:171",
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:139",
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:194",
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:319",
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:240"
+   ],
+   "statements": [
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:171",
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:139",
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:194",
+    "2611.15074v1/sections/binary-hardness.tex:108",
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:319"
+   ],
+   "everything by words": [
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:171",
+    "2611.15074v1/sections/introduction.tex:5",
+    "2611.15074v1/sections/binary-hardness.tex:108",
+    "2611.15074v1/sections/appendix.tex:100",
+    "2611.15074v1/sections/preliminaries.tex:4"
+   ],
+   "everything": [
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:171",
+    "2611.15074v1/sections/introduction.tex:5",
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:139",
+    "2611.15074v1/sections/index.tex:39",
+    "2611.15074v1/sections/binary-bicriteria-reorganized.tex:194"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.15074v1/sections/binary-bicriteria-reorganized.tex:139", "claude": false, "gpt": false},
+   {"key": "2611.15074v1/sections/introduction.tex:5", "claude": false, "gpt": false},
+   {"key": "2611.15074v1/sections/appendix.tex:100", "claude": false, "gpt": false},
+   {"key": "2611.15074v1/sections/binary-bicriteria-reorganized.tex:240", "claude": false, "gpt": false},
+   {"key": "2611.15074v1/sections/binary-bicriteria-reorganized.tex:194", "claude": false, "gpt": false},
+   {"key": "2611.15074v1/sections/binary-hardness.tex:108", "claude": true, "gpt": true},
+   {"key": "2611.15074v1/sections/preliminaries.tex:4", "claude": false, "gpt": false},
+   {"key": "2611.15074v1/sections/binary-bicriteria-reorganized.tex:171", "claude": false, "gpt": false},
+   {"key": "2611.15074v1/sections/index.tex:39", "claude": false, "gpt": false},
+   {"key": "2611.15074v1/sections/preliminaries.tex:92", "claude": false, "gpt": false},
+   {"key": "2611.15074v1/sections/binary-bicriteria-reorganized.tex:319", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b10",
+  "top5": {
+   "statements by words": [
+    "2611.06857v1/lower-bound.tex:395",
+    "2610.34373v2/arXiv_current.tex:715",
+    "2610.16715v1/sections/05_lower_bounds.tex:169",
+    "2610.16715v1/sections/02_reduction.tex:201",
+    "2610.20995v1/main.tex:1057"
+   ],
+   "statements by vectors": [
+    "2609.30044v1/main.tex:1249",
+    "2609.06669v1/adaptive_meyerson.tex:2607",
+    "2611.27907v2/spec_spars_sign_descent.tex:637",
+    "2609.30044v1/main.tex:89",
+    "2610.34373v2/arXiv_current.tex:715"
+   ],
+   "statements": [
+    "2609.30044v1/main.tex:1249",
+    "2609.06669v1/adaptive_meyerson.tex:2607",
+    "2610.34373v2/arXiv_current.tex:715",
+    "2610.20995v1/main.tex:1057",
+    "2610.16715v1/sections/02_reduction.tex:201"
+   ],
+   "everything by words": [
+    "2610.16715v1/sections/01_introduction.tex:135",
+    "2610.16715v1/sections/02_reduction.tex:765",
+    "2610.20995v1/main.tex:82",
+    "2610.34373v2/arXiv_current.tex:715",
+    "2611.06857v1/lower-bound.tex:395"
+   ],
+   "everything": [
+    "2610.16715v1/sections/01_introduction.tex:135",
+    "2610.20995v1/main.tex:82",
+    "2609.30044v1/main.tex:74",
+    "2609.30044v1/main.tex:1249",
+    "2610.20995v1/main.tex:91"
+   ]
+  },
+  "judgments": [
+   {"key": "2609.30044v1/main.tex:74", "claude": false, "gpt": false},
+   {"key": "2609.06669v1/adaptive_meyerson.tex:2607", "claude": false, "gpt": false},
+   {"key": "2609.30044v1/main.tex:89", "claude": true, "gpt": true},
+   {"key": "2609.30044v1/main.tex:1249", "claude": false, "gpt": true},
+   {"key": "2610.16715v1/sections/01_introduction.tex:135", "claude": false, "gpt": false},
+   {"key": "2610.16715v1/sections/02_reduction.tex:765", "claude": false, "gpt": false},
+   {"key": "2610.16715v1/sections/02_reduction.tex:201", "claude": false, "gpt": false},
+   {"key": "2610.20995v1/main.tex:91", "claude": true, "gpt": true},
+   {"key": "2610.20995v1/main.tex:82", "claude": false, "gpt": false},
+   {"key": "2611.06857v1/lower-bound.tex:395", "claude": false, "gpt": false},
+   {"key": "2610.34373v2/arXiv_current.tex:715", "claude": false, "gpt": false},
+   {"key": "2610.16715v1/sections/05_lower_bounds.tex:169", "claude": false, "gpt": false},
+   {"key": "2611.27907v2/spec_spars_sign_descent.tex:637", "claude": false, "gpt": false},
+   {"key": "2610.20995v1/main.tex:1057", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b11",
+  "top5": {
+   "statements by words": [
+    "2609.22940v1/ntsp-final-final.tex:186",
+    "2609.04059v1/hardness.tex:31",
+    "2610.15682v1/Introduction.tex:7",
+    "2610.15682v1/Algorithm.tex:141",
+    "2610.15682v1/Introduction.tex:27"
+   ],
+   "statements by vectors": [
+    "2610.15682v1/Introduction.tex:7",
+    "2610.15682v1/Introduction.tex:27",
+    "2610.15682v1/Introduction.tex:66",
+    "2610.15682v1/Introduction.tex:59",
+    "2610.15682v1/Introduction.tex:50"
+   ],
+   "statements": [
+    "2610.15682v1/Introduction.tex:7",
+    "2610.15682v1/Introduction.tex:27",
+    "2610.15682v1/Introduction.tex:66",
+    "2610.15682v1/Introduction.tex:59",
+    "2610.15682v1/Introduction.tex:50"
+   ],
+   "everything by words": [
+    "2607.02883v2/introduction.tex:1",
+    "2610.15682v1/Algorithm.tex:44",
+    "2609.22940v1/ntsp-final-final.tex:186",
+    "2610.15682v1/Introduction.tex:30",
+    "2609.04059v1/hardness.tex:31"
+   ],
+   "everything": [
+    "2610.15682v1/Introduction.tex:7",
+    "2610.15682v1/Introduction.tex:27",
+    "2610.15682v1/Introduction.tex:66",
+    "2610.15682v1/Introduction.tex:30",
+    "2610.15682v1/ETHHardness.tex:1"
+   ]
+  },
+  "judgments": [
+   {"key": "2610.15682v1/Introduction.tex:7", "claude": false, "gpt": false},
+   {"key": "2609.04059v1/hardness.tex:31", "claude": false, "gpt": false},
+   {"key": "2610.15682v1/Algorithm.tex:44", "claude": false, "gpt": false},
+   {"key": "2610.15682v1/Introduction.tex:66", "claude": false, "gpt": false},
+   {"key": "2610.15682v1/Introduction.tex:50", "claude": false, "gpt": false},
+   {"key": "2609.22940v1/ntsp-final-final.tex:186", "claude": false, "gpt": false},
+   {"key": "2610.15682v1/Introduction.tex:27", "claude": true, "gpt": true},
+   {"key": "2610.15682v1/Introduction.tex:59", "claude": false, "gpt": false},
+   {"key": "2610.15682v1/Introduction.tex:30", "claude": false, "gpt": false},
+   {"key": "2610.15682v1/Algorithm.tex:141", "claude": false, "gpt": false},
+   {"key": "2607.02883v2/introduction.tex:1", "claude": false, "gpt": false},
+   {"key": "2610.15682v1/ETHHardness.tex:1", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b12",
+  "top5": {
+   "statements by words": [
+    "2610.10135v2/sections/lower-bound.tex:29",
+    "2401.14394v7/NewCuckoo.tex:223",
+    "2611.03457v1/main.tex:281",
+    "2609.31290v1/main_ArXiv.tex:1111",
+    "2609.31290v1/main_ArXiv.tex:685"
+   ],
+   "statements by vectors": [
+    "2611.06657v1/arxiv.tex:1667",
+    "2609.27781v1/faster_k_cut.tex:2299",
+    "2609.20717v2/main.tex:3716",
+    "2609.27781v1/faster_k_cut.tex:2252",
+    "2611.04786v1/CrtIsing.tex:2150"
+   ],
+   "statements": [
+    "2611.06657v1/arxiv.tex:1667",
+    "2609.27781v1/faster_k_cut.tex:2299",
+    "2609.20717v2/main.tex:3716",
+    "2609.27781v1/faster_k_cut.tex:2252",
+    "2602.14625v2/arxiv_refined.tex:454"
+   ],
+   "everything by words": [
+    "2609.12352v3/section/preliminaries.tex:73",
+    "2611.06657v1/arxiv.tex:517",
+    "2611.08699v1/main.tex:523",
+    "2609.12352v3/section/introduction.tex:16",
+    "2611.06657v1/arxiv.tex:399"
+   ],
+   "everything": [
+    "2611.06657v1/arxiv.tex:517",
+    "2611.06657v1/arxiv.tex:1667",
+    "2611.06657v1/arxiv.tex:297",
+    "2510.17714v3/main.tex:352",
+    "2611.06657v1/arxiv.tex:399"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.06657v1/arxiv.tex:399", "claude": false, "gpt": false},
+   {"key": "2611.06657v1/arxiv.tex:297", "claude": true, "gpt": true},
+   {"key": "2609.31290v1/main_ArXiv.tex:1111", "claude": false, "gpt": false},
+   {"key": "2401.14394v7/NewCuckoo.tex:223", "claude": false, "gpt": false},
+   {"key": "2611.03457v1/main.tex:281", "claude": false, "gpt": false},
+   {"key": "2602.14625v2/arxiv_refined.tex:454", "claude": false, "gpt": false},
+   {"key": "2611.04786v1/CrtIsing.tex:2150", "claude": false, "gpt": false},
+   {"key": "2609.27781v1/faster_k_cut.tex:2299", "claude": false, "gpt": false},
+   {"key": "2609.31290v1/main_ArXiv.tex:685", "claude": false, "gpt": false},
+   {"key": "2609.12352v3/section/introduction.tex:16", "claude": false, "gpt": false},
+   {"key": "2611.06657v1/arxiv.tex:1667", "claude": true, "gpt": true},
+   {"key": "2611.08699v1/main.tex:523", "claude": false, "gpt": false},
+   {"key": "2609.12352v3/section/preliminaries.tex:73", "claude": false, "gpt": false},
+   {"key": "2611.06657v1/arxiv.tex:517", "claude": true, "gpt": true},
+   {"key": "2510.17714v3/main.tex:352", "claude": false, "gpt": false},
+   {"key": "2609.27781v1/faster_k_cut.tex:2252", "claude": false, "gpt": false},
+   {"key": "2610.10135v2/sections/lower-bound.tex:29", "claude": false, "gpt": false},
+   {"key": "2609.20717v2/main.tex:3716", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b13",
+  "top5": {
+   "statements by words": [
+    "2610.16705v1/averaged_differentials.tex:130",
+    "2610.16705v1/averaged_differentials.tex:273",
+    "2610.16705v1/intro.tex:63",
+    "2610.16705v1/intro.tex:92",
+    "2610.16705v1/intro.tex:97"
+   ],
+   "statements by vectors": [
+    "2610.16705v1/intro.tex:92",
+    "2610.16705v1/intro.tex:63",
+    "2610.16705v1/averaged_differentials.tex:130",
+    "2610.16705v1/strong_recovery_every_order.tex:6",
+    "2610.16705v1/averaged_differentials.tex:273"
+   ],
+   "statements": [
+    "2610.16705v1/intro.tex:92",
+    "2610.16705v1/intro.tex:63",
+    "2610.16705v1/averaged_differentials.tex:130",
+    "2610.16705v1/averaged_differentials.tex:273",
+    "2610.16705v1/strong_recovery_odd.tex:669"
+   ],
+   "everything by words": [
+    "2610.16705v1/intro.tex:119",
+    "2610.16705v1/averaged_differentials.tex:130",
+    "2610.16705v1/intro.tex:2",
+    "2610.16705v1/intro.tex:27",
+    "2610.16705v1/averaged_differentials.tex:273"
+   ],
+   "everything": [
+    "2610.16705v1/intro.tex:2",
+    "2610.16705v1/intro.tex:119",
+    "2610.16705v1/intro.tex:92",
+    "2610.16705v1/intro.tex:63",
+    "2610.16705v1/averaged_differentials.tex:130"
+   ]
+  },
+  "judgments": [
+   {"key": "2610.16705v1/averaged_differentials.tex:273", "claude": false, "gpt": false},
+   {"key": "2610.16705v1/intro.tex:2", "claude": false, "gpt": false},
+   {"key": "2610.16705v1/intro.tex:119", "claude": true, "gpt": true},
+   {"key": "2610.16705v1/intro.tex:97", "claude": false, "gpt": false},
+   {"key": "2610.16705v1/intro.tex:27", "claude": true, "gpt": true},
+   {"key": "2610.16705v1/strong_recovery_every_order.tex:6", "claude": true, "gpt": true},
+   {"key": "2610.16705v1/intro.tex:92", "claude": true, "gpt": true},
+   {"key": "2610.16705v1/strong_recovery_odd.tex:669", "claude": false, "gpt": false},
+   {"key": "2610.16705v1/intro.tex:63", "claude": true, "gpt": true},
+   {"key": "2610.16705v1/averaged_differentials.tex:130", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b14",
+  "top5": {
+   "statements by words": [
+    "2509.08503v2/attractors.tex:505",
+    "2611.02840v1/neurips_2026_final.tex:643",
+    "2611.13568v1/sec-warmup.tex:175",
+    "2610.11385v1/temporal_cliques_arxiv.tex:165",
+    "2611.13568v1/app-unary.tex:116"
+   ],
+   "statements by vectors": [
+    "2509.08503v2/attractors.tex:1125",
+    "2509.08503v2/attractors.tex:767",
+    "2509.08503v2/attractors.tex:692",
+    "2509.08503v2/attractors.tex:538",
+    "2509.08503v2/attractors.tex:397"
+   ],
+   "statements": [
+    "2509.08503v2/attractors.tex:1125",
+    "2509.08503v2/attractors.tex:767",
+    "2509.08503v2/attractors.tex:692",
+    "2509.08503v2/attractors.tex:505",
+    "2509.08503v2/attractors.tex:538"
+   ],
+   "everything by words": [
+    "2604.04377v5/main.tex:113",
+    "2604.04377v5/main.tex:88",
+    "2611.06022v2/main.tex:244",
+    "2509.08503v2/attractors.tex:505",
+    "2509.08503v2/attractors.tex:248"
+   ],
+   "everything": [
+    "2509.08503v2/attractors.tex:1125",
+    "2509.08503v2/attractors.tex:559",
+    "2509.08503v2/attractors.tex:767",
+    "2509.08503v2/attractors.tex:248",
+    "2604.04377v5/main.tex:113"
+   ]
+  },
+  "judgments": [
+   {"key": "2509.08503v2/attractors.tex:248", "claude": false, "gpt": false},
+   {"key": "2509.08503v2/attractors.tex:767", "claude": false, "gpt": false},
+   {"key": "2610.11385v1/temporal_cliques_arxiv.tex:165", "claude": false, "gpt": false},
+   {"key": "2611.13568v1/app-unary.tex:116", "claude": false, "gpt": false},
+   {"key": "2509.08503v2/attractors.tex:397", "claude": false, "gpt": false},
+   {"key": "2509.08503v2/attractors.tex:559", "claude": false, "gpt": false},
+   {"key": "2509.08503v2/attractors.tex:505", "claude": false, "gpt": false},
+   {"key": "2611.06022v2/main.tex:244", "claude": false, "gpt": false},
+   {"key": "2611.02840v1/neurips_2026_final.tex:643", "claude": false, "gpt": false},
+   {"key": "2604.04377v5/main.tex:113", "claude": true, "gpt": true},
+   {"key": "2611.13568v1/sec-warmup.tex:175", "claude": false, "gpt": false},
+   {"key": "2509.08503v2/attractors.tex:1125", "claude": false, "gpt": false},
+   {"key": "2509.08503v2/attractors.tex:692", "claude": false, "gpt": false},
+   {"key": "2604.04377v5/main.tex:88", "claude": false, "gpt": false},
+   {"key": "2509.08503v2/attractors.tex:538", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b15",
+  "top5": {
+   "statements by words": [
+    "2609.08177v1/introduction.tex:134",
+    "2609.08177v1/introduction.tex:116",
+    "2609.08177v1/introduction.tex:192",
+    "2609.08177v1/simple-eulerian-digraphs.tex:95",
+    "2610.16869v1/cmso-full-version.tex:26"
+   ],
+   "statements by vectors": [
+    "2609.08177v1/simple-eulerian-digraphs.tex:95",
+    "2609.08177v1/introduction.tex:116",
+    "2609.08177v1/introduction.tex:134",
+    "2611.14342v1/main.tex:1351",
+    "2609.08177v1/introduction.tex:192"
+   ],
+   "statements": [
+    "2609.08177v1/introduction.tex:116",
+    "2609.08177v1/simple-eulerian-digraphs.tex:95",
+    "2609.08177v1/introduction.tex:134",
+    "2611.14342v1/main.tex:1351",
+    "2609.08177v1/introduction.tex:192"
+   ],
+   "everything by words": [
+    "2609.08177v1/introduction.tex:134",
+    "2609.08177v1/introduction.tex:116",
+    "2609.08177v1/introduction.tex:107",
+    "2609.08177v1/introduction.tex:292",
+    "2609.08177v1/introduction.tex:219"
+   ],
+   "everything": [
+    "2609.08177v1/introduction.tex:116",
+    "2609.08177v1/simple-eulerian-digraphs.tex:95",
+    "2609.08177v1/introduction.tex:134",
+    "2609.08177v1/introduction.tex:107",
+    "2611.14342v1/main.tex:125"
+   ]
+  },
+  "judgments": [
+   {"key": "2609.08177v1/introduction.tex:107", "claude": true, "gpt": true},
+   {"key": "2609.08177v1/introduction.tex:134", "claude": true, "gpt": true},
+   {"key": "2609.08177v1/introduction.tex:219", "claude": true, "gpt": true},
+   {"key": "2609.08177v1/introduction.tex:292", "claude": false, "gpt": true},
+   {"key": "2609.08177v1/introduction.tex:116", "claude": true, "gpt": true},
+   {"key": "2609.08177v1/introduction.tex:192", "claude": false, "gpt": false},
+   {"key": "2611.14342v1/main.tex:125", "claude": false, "gpt": false},
+   {"key": "2609.08177v1/simple-eulerian-digraphs.tex:95", "claude": true, "gpt": true},
+   {"key": "2611.14342v1/main.tex:1351", "claude": false, "gpt": false},
+   {"key": "2610.16869v1/cmso-full-version.tex:26", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b16",
+  "top5": {
+   "statements by words": [
+    "2609.15884v1/main.tex:319",
+    "2609.17403v2/preclustering.tex:611",
+    "2609.15884v1/main.tex:301",
+    "2605.05877v2/sections/introduction2.tex:653",
+    "2610.16705v1/strong_recovery_odd.tex:669"
+   ],
+   "statements by vectors": [
+    "2609.15884v1/main.tex:1224",
+    "2609.15884v1/main.tex:319",
+    "2609.15884v1/main.tex:1563",
+    "2609.15884v1/main.tex:1132",
+    "2609.15884v1/main.tex:1539"
+   ],
+   "statements": [
+    "2609.15884v1/main.tex:319",
+    "2609.15884v1/main.tex:1224",
+    "2609.15884v1/main.tex:1563",
+    "2609.15884v1/main.tex:1132",
+    "2609.15884v1/main.tex:1539"
+   ],
+   "everything by words": [
+    "2609.15884v1/main.tex:143",
+    "2609.15884v1/main.tex:628",
+    "2609.15884v1/main.tex:1080",
+    "2609.15884v1/main.tex:1188",
+    "2609.15884v1/main.tex:1398"
+   ],
+   "everything": [
+    "2609.15884v1/main.tex:628",
+    "2609.15884v1/main.tex:1080",
+    "2609.15884v1/main.tex:346",
+    "2609.15884v1/main.tex:1171",
+    "2609.15884v1/main.tex:143"
+   ]
+  },
+  "judgments": [
+   {"key": "2609.15884v1/main.tex:1398", "claude": false, "gpt": false},
+   {"key": "2609.15884v1/main.tex:301", "claude": false, "gpt": false},
+   {"key": "2609.15884v1/main.tex:1188", "claude": false, "gpt": false},
+   {"key": "2609.15884v1/main.tex:346", "claude": false, "gpt": false},
+   {"key": "2609.15884v1/main.tex:1132", "claude": true, "gpt": true},
+   {"key": "2610.16705v1/strong_recovery_odd.tex:669", "claude": false, "gpt": false},
+   {"key": "2605.05877v2/sections/introduction2.tex:653", "claude": false, "gpt": false},
+   {"key": "2609.15884v1/main.tex:1171", "claude": true, "gpt": true},
+   {"key": "2609.15884v1/main.tex:1224", "claude": true, "gpt": true},
+   {"key": "2609.15884v1/main.tex:1539", "claude": false, "gpt": false},
+   {"key": "2609.17403v2/preclustering.tex:611", "claude": false, "gpt": false},
+   {"key": "2609.15884v1/main.tex:628", "claude": false, "gpt": false},
+   {"key": "2609.15884v1/main.tex:143", "claude": false, "gpt": false},
+   {"key": "2609.15884v1/main.tex:1080", "claude": false, "gpt": false},
+   {"key": "2609.15884v1/main.tex:1563", "claude": true, "gpt": true},
+   {"key": "2609.15884v1/main.tex:319", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b17",
+  "top5": {
+   "statements by words": [
+    "2611.29952v1/paper.tex:143",
+    "2611.29952v1/paper.tex:584",
+    "2611.29952v1/paper.tex:218",
+    "2606.05380v2/main.tex:904",
+    "2611.29952v1/paper.tex:110"
+   ],
+   "statements by vectors": [
+    "2611.29952v1/paper.tex:143",
+    "2611.29952v1/paper.tex:584",
+    "2611.29952v1/paper.tex:324",
+    "2611.29952v1/paper.tex:345",
+    "2611.29952v1/paper.tex:503"
+   ],
+   "statements": [
+    "2611.29952v1/paper.tex:143",
+    "2611.29952v1/paper.tex:584",
+    "2611.29952v1/paper.tex:345",
+    "2611.29952v1/paper.tex:324",
+    "2611.29952v1/paper.tex:503"
+   ],
+   "everything by words": [
+    "2611.29952v1/paper.tex:143",
+    "2611.29952v1/paper.tex:584",
+    "2611.29952v1/paper.tex:218",
+    "2611.29952v1/paper.tex:148",
+    "2611.29952v1/paper.tex:587"
+   ],
+   "everything": [
+    "2611.29952v1/paper.tex:143",
+    "2611.29952v1/paper.tex:584",
+    "2611.29952v1/paper.tex:345",
+    "2611.29952v1/paper.tex:324",
+    "2611.29952v1/paper.tex:148"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.29952v1/paper.tex:143", "claude": true, "gpt": true},
+   {"key": "2611.29952v1/paper.tex:345", "claude": false, "gpt": true},
+   {"key": "2611.29952v1/paper.tex:148", "claude": true, "gpt": true},
+   {"key": "2611.29952v1/paper.tex:503", "claude": false, "gpt": false},
+   {"key": "2611.29952v1/paper.tex:324", "claude": false, "gpt": false},
+   {"key": "2606.05380v2/main.tex:904", "claude": false, "gpt": false},
+   {"key": "2611.29952v1/paper.tex:110", "claude": false, "gpt": false},
+   {"key": "2611.29952v1/paper.tex:218", "claude": false, "gpt": false},
+   {"key": "2611.29952v1/paper.tex:587", "claude": true, "gpt": true},
+   {"key": "2611.29952v1/paper.tex:584", "claude": true, "gpt": true}
+  ]
+ },
+ {
+  "id": "b18",
+  "top5": {
+   "statements by words": [
+    "2601.03573v2/main.tex:486",
+    "2601.03573v2/main.tex:518",
+    "1909.12353v2/version3.tex:550",
+    "2611.07880v1/main.tex:702",
+    "2601.03573v2/main.tex:566"
+   ],
+   "statements by vectors": [
+    "2601.03573v2/main.tex:486",
+    "2601.03573v2/main.tex:518",
+    "2611.04900v1/Strong-bidegeneracy.tex:669",
+    "2611.04900v1/Strong-bidegeneracy.tex:313",
+    "2611.04900v1/Strong-bidegeneracy.tex:1778"
+   ],
+   "statements": [
+    "2601.03573v2/main.tex:486",
+    "2601.03573v2/main.tex:518",
+    "2611.04900v1/Strong-bidegeneracy.tex:669",
+    "2611.04900v1/Strong-bidegeneracy.tex:313",
+    "2611.04900v1/Strong-bidegeneracy.tex:1778"
+   ],
+   "everything by words": [
+    "2601.03573v2/main.tex:486",
+    "2611.04900v1/Strong-bidegeneracy.tex:177",
+    "2601.03573v2/main.tex:544",
+    "2601.03573v2/main.tex:493",
+    "2609.16303v1/text/intro.tex:10"
+   ],
+   "everything": [
+    "2601.03573v2/main.tex:486",
+    "2611.04900v1/Strong-bidegeneracy.tex:177",
+    "2611.04900v1/Strong-bidegeneracy.tex:168",
+    "2601.03573v2/main.tex:518",
+    "2609.16303v1/text/intro.tex:10"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.04900v1/Strong-bidegeneracy.tex:1778", "claude": false, "gpt": false},
+   {"key": "2601.03573v2/main.tex:544", "claude": false, "gpt": false},
+   {"key": "2611.04900v1/Strong-bidegeneracy.tex:177", "claude": true, "gpt": true, "user": true},
+   {"key": "2609.16303v1/text/intro.tex:10", "claude": false, "gpt": false},
+   {"key": "2601.03573v2/main.tex:493", "claude": false, "gpt": false},
+   {"key": "2611.04900v1/Strong-bidegeneracy.tex:669", "claude": true, "gpt": true},
+   {"key": "2601.03573v2/main.tex:486", "claude": false, "gpt": false},
+   {"key": "2611.04900v1/Strong-bidegeneracy.tex:168", "claude": false, "gpt": false},
+   {"key": "2601.03573v2/main.tex:518", "claude": false, "gpt": false},
+   {"key": "2611.07880v1/main.tex:702", "claude": false, "gpt": false},
+   {"key": "2601.03573v2/main.tex:566", "claude": false, "gpt": false},
+   {"key": "1909.12353v2/version3.tex:550", "claude": false, "gpt": false},
+   {"key": "2611.04900v1/Strong-bidegeneracy.tex:313", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b19",
+  "top5": {
+   "statements by words": [
+    "2611.20641v1/arxiv_LHv1.tex:222",
+    "2605.05877v2/sections/componentwise-annealing.tex:555",
+    "2611.09600v1/introduction.tex:88",
+    "2611.20641v1/arxiv_LHv1.tex:346",
+    "2610.34373v2/arXiv_current.tex:1556"
+   ],
+   "statements by vectors": [
+    "2611.20641v1/arxiv_LHv1.tex:222",
+    "2610.38920v1/arxiv.tex:4182",
+    "2611.09600v1/introduction.tex:88",
+    "2611.09600v1/euclidean_kmeans.tex:24",
+    "2611.09600v1/introduction.tex:95"
+   ],
+   "statements": [
+    "2611.20641v1/arxiv_LHv1.tex:222",
+    "2611.09600v1/introduction.tex:88",
+    "2610.38920v1/arxiv.tex:4182",
+    "2611.09600v1/introduction.tex:95",
+    "2610.34373v2/arXiv_current.tex:1556"
+   ],
+   "everything by words": [
+    "2611.20641v1/arxiv_LHv1.tex:222",
+    "2611.20641v1/arxiv_LHv1.tex:296",
+    "2611.20641v1/arxiv_LHv1.tex:292",
+    "2611.09600v1/introduction.tex:88",
+    "2611.20641v1/arxiv_LHv1.tex:346"
+   ],
+   "everything": [
+    "2611.20641v1/arxiv_LHv1.tex:222",
+    "2611.20641v1/arxiv_LHv1.tex:292",
+    "2611.09600v1/introduction.tex:88",
+    "2610.38920v1/arxiv.tex:4182",
+    "2611.20641v1/arxiv_LHv1.tex:201"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.20641v1/arxiv_LHv1.tex:346", "claude": false, "gpt": false},
+   {"key": "2611.09600v1/introduction.tex:88", "claude": false, "gpt": false},
+   {"key": "2605.05877v2/sections/componentwise-annealing.tex:555", "claude": false, "gpt": false},
+   {"key": "2611.20641v1/arxiv_LHv1.tex:296", "claude": false, "gpt": false},
+   {"key": "2611.09600v1/introduction.tex:95", "claude": false, "gpt": false},
+   {"key": "2611.09600v1/euclidean_kmeans.tex:24", "claude": false, "gpt": false},
+   {"key": "2611.20641v1/arxiv_LHv1.tex:222", "claude": true, "gpt": true},
+   {"key": "2610.34373v2/arXiv_current.tex:1556", "claude": false, "gpt": false},
+   {"key": "2610.38920v1/arxiv.tex:4182", "claude": false, "gpt": false},
+   {"key": "2611.20641v1/arxiv_LHv1.tex:292", "claude": false, "gpt": true, "user": false},
+   {"key": "2611.20641v1/arxiv_LHv1.tex:201", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b20",
+  "top5": {
+   "statements by words": [
+    "2611.13913v1/sections/03_results.tex:90",
+    "2611.15849v1/intro2.tex:66",
+    "2506.05503v2/application.tex:100",
+    "2611.06857v1/intro.tex:147",
+    "2611.15849v1/setting.tex:97"
+   ],
+   "statements by vectors": [
+    "2611.29320v1/main.tex:148",
+    "2607.17607v4/main_with_lower_bound_3.tex:3210",
+    "2611.29320v1/main.tex:777",
+    "2611.06857v1/intro.tex:147",
+    "2610.16715v1/sections/05_lower_bounds.tex:252"
+   ],
+   "statements": [
+    "2611.29320v1/main.tex:148",
+    "2607.17607v4/main_with_lower_bound_3.tex:3210",
+    "2611.06857v1/intro.tex:147",
+    "2611.29320v1/main.tex:777",
+    "2610.16715v1/sections/05_lower_bounds.tex:252"
+   ],
+   "everything by words": [
+    "2611.13913v1/sections/03_results.tex:90",
+    "2611.29320v1/main.tex:278",
+    "2611.05229v2/oracle-lower-bounds.tex:6",
+    "2611.29320v1/main.tex:170",
+    "2611.35129v1/submodular_matching.tex:271"
+   ],
+   "everything": [
+    "2611.29320v1/main.tex:148",
+    "2607.17607v4/main_with_lower_bound_3.tex:3210",
+    "2611.06857v1/intro.tex:147",
+    "2611.29320v1/main.tex:777",
+    "2610.16715v1/sections/05_lower_bounds.tex:252"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.06857v1/intro.tex:147", "claude": false, "gpt": false},
+   {"key": "2611.29320v1/main.tex:278", "claude": false, "gpt": false},
+   {"key": "2611.35129v1/submodular_matching.tex:271", "claude": false, "gpt": false},
+   {"key": "2611.05229v2/oracle-lower-bounds.tex:6", "claude": false, "gpt": false},
+   {"key": "2611.29320v1/main.tex:777", "claude": false, "gpt": false},
+   {"key": "2611.15849v1/setting.tex:97", "claude": false, "gpt": false},
+   {"key": "2611.29320v1/main.tex:148", "claude": true, "gpt": true},
+   {"key": "2506.05503v2/application.tex:100", "claude": false, "gpt": false},
+   {"key": "2611.29320v1/main.tex:170", "claude": false, "gpt": false},
+   {"key": "2611.15849v1/intro2.tex:66", "claude": false, "gpt": false},
+   {"key": "2610.16715v1/sections/05_lower_bounds.tex:252", "claude": false, "gpt": false},
+   {"key": "2607.17607v4/main_with_lower_bound_3.tex:3210", "claude": false, "gpt": false},
+   {"key": "2611.13913v1/sections/03_results.tex:90", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b21",
+  "top5": {
+   "statements by words": [
+    "2609.31290v1/main_ArXiv.tex:1700",
+    "2611.07880v1/main.tex:3458",
+    "2609.39666v1/alt_compact_rep.tex:135",
+    "2609.39666v1/appendix.tex:190",
+    "2611.06478v1/main.tex:1002"
+   ],
+   "statements by vectors": [
+    "2611.06478v1/main.tex:340",
+    "2611.06478v1/main.tex:1759",
+    "2611.06478v1/main.tex:1439",
+    "2609.31290v1/main_ArXiv.tex:1700",
+    "2611.06478v1/main.tex:360"
+   ],
+   "statements": [
+    "2611.06478v1/main.tex:340",
+    "2609.31290v1/main_ArXiv.tex:1700",
+    "2611.06478v1/main.tex:1759",
+    "2611.06478v1/main.tex:1490",
+    "2611.06478v1/main.tex:360"
+   ],
+   "everything by words": [
+    "2610.38730v1/contents/introduction.tex:106",
+    "2609.31290v1/main_ArXiv.tex:1700",
+    "2611.07880v1/main.tex:182",
+    "2609.31290v1/main_ArXiv.tex:254",
+    "2611.06478v1/main.tex:302"
+   ],
+   "everything": [
+    "2611.06478v1/main.tex:340",
+    "2609.31290v1/main_ArXiv.tex:1700",
+    "2611.06478v1/main.tex:302",
+    "2611.06478v1/main.tex:360",
+    "2611.06478v1/main.tex:1759"
+   ]
+  },
+  "judgments": [
+   {"key": "2609.39666v1/alt_compact_rep.tex:135", "claude": false, "gpt": false},
+   {"key": "2609.31290v1/main_ArXiv.tex:1700", "claude": false, "gpt": true},
+   {"key": "2611.06478v1/main.tex:1002", "claude": false, "gpt": false},
+   {"key": "2611.07880v1/main.tex:182", "claude": false, "gpt": false},
+   {"key": "2609.31290v1/main_ArXiv.tex:254", "claude": false, "gpt": true, "user": false},
+   {"key": "2611.06478v1/main.tex:302", "claude": false, "gpt": false},
+   {"key": "2611.06478v1/main.tex:340", "claude": false, "gpt": false},
+   {"key": "2611.06478v1/main.tex:1439", "claude": false, "gpt": false},
+   {"key": "2611.06478v1/main.tex:1490", "claude": false, "gpt": false},
+   {"key": "2609.39666v1/appendix.tex:190", "claude": false, "gpt": false},
+   {"key": "2610.38730v1/contents/introduction.tex:106", "claude": false, "gpt": false},
+   {"key": "2611.07880v1/main.tex:3458", "claude": false, "gpt": false},
+   {"key": "2611.06478v1/main.tex:1759", "claude": false, "gpt": false},
+   {"key": "2611.06478v1/main.tex:360", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b22",
+  "top5": {
+   "statements by words": [
+    "2410.00209v2/closed.tex:460",
+    "2611.11552v1/body.tex:824",
+    "2604.04377v5/main.tex:269",
+    "2611.11552v1/appendix.tex:37",
+    "2410.00209v2/closed.tex:440"
+   ],
+   "statements by vectors": [
+    "2611.11552v1/body.tex:128",
+    "2410.00209v2/closed.tex:193",
+    "2611.11552v1/appendix.tex:37",
+    "2611.11552v1/body.tex:824",
+    "2410.00209v2/closed.tex:567"
+   ],
+   "statements": [
+    "2611.11552v1/body.tex:128",
+    "2410.00209v2/closed.tex:193",
+    "2611.11552v1/appendix.tex:37",
+    "2611.11552v1/body.tex:824",
+    "2410.00209v2/closed.tex:567"
+   ],
+   "everything by words": [
+    "2410.00209v2/closed.tex:460",
+    "2604.04377v5/main.tex:269",
+    "2611.11552v1/body.tex:824",
+    "2410.00209v2/closed.tex:440",
+    "2611.11552v1/appendix.tex:37"
+   ],
+   "everything": [
+    "2611.11552v1/body.tex:128",
+    "2410.00209v2/closed.tex:207",
+    "2410.00209v2/closed.tex:604",
+    "2410.00209v2/closed.tex:193",
+    "2611.11552v1/appendix.tex:37"
+   ]
+  },
+  "judgments": [
+   {"key": "2410.00209v2/closed.tex:440", "claude": false, "gpt": false},
+   {"key": "2611.11552v1/body.tex:824", "claude": false, "gpt": false},
+   {"key": "2410.00209v2/closed.tex:604", "claude": false, "gpt": false},
+   {"key": "2410.00209v2/closed.tex:460", "claude": false, "gpt": false},
+   {"key": "2410.00209v2/closed.tex:207", "claude": true, "gpt": true},
+   {"key": "2611.11552v1/appendix.tex:37", "claude": false, "gpt": false},
+   {"key": "2611.11552v1/body.tex:128", "claude": false, "gpt": false},
+   {"key": "2410.00209v2/closed.tex:193", "claude": false, "gpt": false},
+   {"key": "2410.00209v2/closed.tex:567", "claude": false, "gpt": true},
+   {"key": "2604.04377v5/main.tex:269", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b23",
+  "top5": {
+   "statements by words": [
+    "2610.10354v1/sections/intro.tex:82",
+    "2610.10354v1/sections/3sum-low-rank.tex:35",
+    "2610.06783v1/05-other.tex:20",
+    "2610.06783v1/03-reduction.tex:161",
+    "2610.06783v1/05-other.tex:62"
+   ],
+   "statements by vectors": [
+    "2610.10354v1/sections/3sum-low-rank.tex:35",
+    "2611.15792v1/bounded_knapsack.tex:5232",
+    "2610.10354v1/sections/3sum-low-rank.tex:4",
+    "2610.10354v1/sections/prelims.tex:65",
+    "2404.04369v2/lower-bounds-until-p-graphs.tex:399"
+   ],
+   "statements": [
+    "2610.10354v1/sections/3sum-low-rank.tex:35",
+    "2611.15792v1/bounded_knapsack.tex:5232",
+    "2610.10354v1/sections/3sum-low-rank.tex:4",
+    "2610.06783v1/03-reduction.tex:150",
+    "2610.10354v1/sections/intro.tex:82"
+   ],
+   "everything by words": [
+    "2610.06783v1/05-other.tex:20",
+    "2610.06783v1/05-other.tex:62",
+    "2610.06783v1/03-reduction.tex:161",
+    "2610.10354v1/sections/intro.tex:82",
+    "2611.34733v1/min_plus_products_and_dynamic_programming_with_sparse_negative_monge_differences_revised.tex:512"
+   ],
+   "everything": [
+    "2610.10354v1/sections/3sum-low-rank.tex:35",
+    "2611.15792v1/bounded_knapsack.tex:5232",
+    "2610.10354v1/sections/3sum-low-rank.tex:4",
+    "2610.06783v1/03-reduction.tex:150",
+    "2610.06783v1/01-intro.tex:57"
+   ]
+  },
+  "judgments": [
+   {"key": "2404.04369v2/lower-bounds-until-p-graphs.tex:399", "claude": false, "gpt": false},
+   {"key": "2610.10354v1/sections/3sum-low-rank.tex:35", "claude": false, "gpt": false},
+   {"key": "2610.06783v1/05-other.tex:20", "claude": false, "gpt": false, "user": false},
+   {"key": "2610.06783v1/01-intro.tex:57", "claude": true, "gpt": true},
+   {"key": "2610.10354v1/sections/3sum-low-rank.tex:4", "claude": false, "gpt": false},
+   {"key": "2610.10354v1/sections/intro.tex:82", "claude": false, "gpt": false},
+   {"key": "2611.15792v1/bounded_knapsack.tex:5232", "claude": false, "gpt": false},
+   {"key": "2610.06783v1/05-other.tex:62", "claude": false, "gpt": false},
+   {"key": "2610.10354v1/sections/prelims.tex:65", "claude": false, "gpt": false},
+   {"key": "2611.34733v1/min_plus_products_and_dynamic_programming_with_sparse_negative_monge_differences_revised.tex:512", "claude": false, "gpt": false},
+   {"key": "2610.06783v1/03-reduction.tex:161", "claude": true, "gpt": true},
+   {"key": "2610.06783v1/03-reduction.tex:150", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b24",
+  "top5": {
+   "statements by words": [
+    "2611.06857v1/lower-bound.tex:395",
+    "2610.38920v1/arxiv.tex:3500",
+    "2610.16715v1/sections/05_lower_bounds.tex:169",
+    "2602.14320v3/intro.tex:71",
+    "2609.14918v1/sections/obstacle_active_sets.tex:233"
+   ],
+   "statements by vectors": [
+    "2610.34373v2/arXiv_current.tex:715",
+    "2609.19714v1/main.tex:70",
+    "2610.16715v1/sections/05_lower_bounds.tex:169",
+    "2611.04784v1/arxiv.tex:2096",
+    "2611.13913v1/sections/03_results.tex:78"
+   ],
+   "statements": [
+    "2610.34373v2/arXiv_current.tex:715",
+    "2610.16715v1/sections/05_lower_bounds.tex:169",
+    "2609.19714v1/main.tex:70",
+    "2611.06857v1/lower-bound.tex:395",
+    "2611.04784v1/arxiv.tex:2096"
+   ],
+   "everything by words": [
+    "2610.16715v1/sections/01_introduction.tex:135",
+    "2611.06857v1/lower-bound.tex:395",
+    "2610.20995v1/main.tex:82",
+    "2610.16715v1/sections/05_lower_bounds.tex:169",
+    "2610.16715v1/sections/02_reduction.tex:765"
+   ],
+   "everything": [
+    "2610.16715v1/sections/01_introduction.tex:135",
+    "2610.20995v1/main.tex:82",
+    "2610.34373v2/arXiv_current.tex:715",
+    "2610.16715v1/sections/05_lower_bounds.tex:169",
+    "2609.19714v1/main.tex:70"
+   ]
+  },
+  "judgments": [
+   {"key": "2609.14918v1/sections/obstacle_active_sets.tex:233", "claude": false, "gpt": false},
+   {"key": "2610.20995v1/main.tex:82", "claude": false, "gpt": false},
+   {"key": "2610.16715v1/sections/01_introduction.tex:135", "claude": false, "gpt": false},
+   {"key": "2609.19714v1/main.tex:70", "claude": false, "gpt": false},
+   {"key": "2610.16715v1/sections/05_lower_bounds.tex:169", "claude": false, "gpt": false},
+   {"key": "2611.04784v1/arxiv.tex:2096", "claude": false, "gpt": false},
+   {"key": "2611.13913v1/sections/03_results.tex:78", "claude": false, "gpt": false},
+   {"key": "2610.34373v2/arXiv_current.tex:715", "claude": false, "gpt": false},
+   {"key": "2610.38920v1/arxiv.tex:3500", "claude": false, "gpt": false},
+   {"key": "2611.06857v1/lower-bound.tex:395", "claude": false, "gpt": false},
+   {"key": "2610.16715v1/sections/02_reduction.tex:765", "claude": false, "gpt": false},
+   {"key": "2602.14320v3/intro.tex:71", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b25",
+  "top5": {
+   "statements by words": [
+    "2611.13065v1/main.tex:92",
+    "2611.12486v1/arXiv_version/sepa_arXiv.tex:94",
+    "2510.05806v2/sections/appendix-tree-footprints.tex:39",
+    "2609.33156v1/NAE-SAT.tex:35",
+    "2406.00437v4/main.tex:1216"
+   ],
+   "statements by vectors": [
+    "2611.13065v1/main.tex:92",
+    "2609.18103v1/geometric-program-no-highlights.tex:47",
+    "2611.13065v1/main.tex:666",
+    "2609.18103v1/intro.tex:39",
+    "2611.04889v1/main.tex:104"
+   ],
+   "statements": [
+    "2611.13065v1/main.tex:92",
+    "2611.13065v1/main.tex:666",
+    "2609.18103v1/intro.tex:39",
+    "2609.18103v1/geometric-program-no-highlights.tex:47",
+    "2611.04889v1/main.tex:104"
+   ],
+   "everything by words": [
+    "2611.13065v1/main.tex:92",
+    "2611.13065v1/main.tex:69",
+    "2611.12486v1/arXiv_version/sepa_arXiv.tex:94",
+    "2510.05806v2/sections/appendix-tree-footprints.tex:39",
+    "2609.01021v1/SOFSEM_version.tex:144"
+   ],
+   "everything": [
+    "2611.13065v1/main.tex:92",
+    "2611.13065v1/main.tex:69",
+    "2611.13065v1/main.tex:666",
+    "2611.04889v1/main.tex:104",
+    "2609.18103v1/intro.tex:39"
+   ]
+  },
+  "judgments": [
+   {"key": "2609.01021v1/SOFSEM_version.tex:144", "claude": false, "gpt": false},
+   {"key": "2510.05806v2/sections/appendix-tree-footprints.tex:39", "claude": false, "gpt": false},
+   {"key": "2609.18103v1/intro.tex:39", "claude": false, "gpt": false},
+   {"key": "2611.13065v1/main.tex:666", "claude": false, "gpt": false},
+   {"key": "2611.13065v1/main.tex:69", "claude": false, "gpt": false},
+   {"key": "2611.12486v1/arXiv_version/sepa_arXiv.tex:94", "claude": false, "gpt": false},
+   {"key": "2609.18103v1/geometric-program-no-highlights.tex:47", "claude": false, "gpt": false},
+   {"key": "2406.00437v4/main.tex:1216", "claude": false, "gpt": false},
+   {"key": "2611.04889v1/main.tex:104", "claude": false, "gpt": false},
+   {"key": "2609.33156v1/NAE-SAT.tex:35", "claude": false, "gpt": false},
+   {"key": "2611.13065v1/main.tex:92", "claude": true, "gpt": true}
+  ]
+ },
+ {
+  "id": "b26",
+  "top5": {
+   "statements by words": [
+    "2502.08105v2/main.tex:273",
+    "2611.12486v1/arXiv_version/arXiv.tex:304",
+    "2611.12486v1/arXiv_version/sepa_arXiv.tex:8",
+    "2512.22597v3/manuscript/appendix/02_algorithms.tex:159",
+    "2611.29320v1/main.tex:300"
+   ],
+   "statements by vectors": [
+    "2611.18396v1/paper.tex:431",
+    "2611.35077v1/preprint_uat.tex:154",
+    "2611.29588v1/mechanism.tex:71",
+    "2605.16351v2/iclr2027_conference.tex:757",
+    "2611.11379v1/sections/appendix/training_algorithm.tex:31"
+   ],
+   "statements": [
+    "2611.18396v1/paper.tex:431",
+    "2605.16351v2/iclr2027_conference.tex:757",
+    "2611.35077v1/preprint_uat.tex:154",
+    "2611.29588v1/mechanism.tex:71",
+    "2611.11379v1/sections/appendix/training_algorithm.tex:31"
+   ],
+   "everything by words": [
+    "2611.04835v1/main.tex:113",
+    "2611.04835v1/main.tex:107",
+    "2611.04835v1/main.tex:103",
+    "2611.04835v1/main.tex:497",
+    "2611.04835v1/main.tex:182"
+   ],
+   "everything": [
+    "2611.04835v1/main.tex:497",
+    "2611.04835v1/main.tex:195",
+    "2611.04835v1/main.tex:103",
+    "2611.04835v1/main.tex:113",
+    "2611.04835v1/main.tex:110"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.04835v1/main.tex:497", "claude": true, "gpt": true},
+   {"key": "2611.04835v1/main.tex:110", "claude": false, "gpt": false},
+   {"key": "2611.04835v1/main.tex:113", "claude": false, "gpt": false},
+   {"key": "2611.12486v1/arXiv_version/sepa_arXiv.tex:8", "claude": false, "gpt": false},
+   {"key": "2611.29320v1/main.tex:300", "claude": false, "gpt": false},
+   {"key": "2611.04835v1/main.tex:107", "claude": false, "gpt": false},
+   {"key": "2502.08105v2/main.tex:273", "claude": false, "gpt": false},
+   {"key": "2611.04835v1/main.tex:182", "claude": false, "gpt": false},
+   {"key": "2605.16351v2/iclr2027_conference.tex:757", "claude": false, "gpt": false},
+   {"key": "2611.35077v1/preprint_uat.tex:154", "claude": false, "gpt": false},
+   {"key": "2611.04835v1/main.tex:195", "claude": false, "gpt": false},
+   {"key": "2512.22597v3/manuscript/appendix/02_algorithms.tex:159", "claude": false, "gpt": false},
+   {"key": "2611.04835v1/main.tex:103", "claude": true, "gpt": true},
+   {"key": "2611.11379v1/sections/appendix/training_algorithm.tex:31", "claude": false, "gpt": false},
+   {"key": "2611.18396v1/paper.tex:431", "claude": false, "gpt": false},
+   {"key": "2611.12486v1/arXiv_version/arXiv.tex:304", "claude": false, "gpt": false},
+   {"key": "2611.29588v1/mechanism.tex:71", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b27",
+  "top5": {
+   "statements by words": [
+    "2610.10135v2/sections/lower-bound.tex:197",
+    "2610.10135v2/sections/lower-bound.tex:29",
+    "2610.10135v2/sections/lower-bound.tex:129",
+    "2610.10135v2/sections/lower-bound.tex:143",
+    "2610.10135v2/sections/lower-bound.tex:165"
+   ],
+   "statements by vectors": [
+    "2611.34887v1/main.tex:326",
+    "2611.34887v1/main.tex:380",
+    "2611.06428v1/sections/app_branches.tex:128",
+    "2602.16503v3/appendix.tex:167",
+    "2610.35495v2/contents/4-decision-trees.tex:5"
+   ],
+   "statements": [
+    "2611.34887v1/main.tex:326",
+    "2611.34887v1/main.tex:380",
+    "2611.06428v1/sections/app_branches.tex:128",
+    "2610.35495v2/contents/4-decision-trees.tex:5",
+    "2602.16503v3/appendix.tex:167"
+   ],
+   "everything by words": [
+    "2611.34887v1/main.tex:297",
+    "2611.34887v1/main.tex:521",
+    "2610.35495v2/contents/4-decision-trees.tex:12",
+    "2611.06428v1/sections/app_synthetic.tex:9",
+    "2611.06428v1/sections/app_frost.tex:2"
+   ],
+   "everything": [
+    "2611.34887v1/main.tex:533",
+    "2611.34887v1/main.tex:297",
+    "2611.34887v1/main.tex:280",
+    "2611.34887v1/main.tex:229",
+    "2611.34887v1/main.tex:326"
+   ]
+  },
+  "judgments": [
+   {"key": "2610.10135v2/sections/lower-bound.tex:129", "claude": false, "gpt": false},
+   {"key": "2602.16503v3/appendix.tex:167", "claude": false, "gpt": false},
+   {"key": "2610.10135v2/sections/lower-bound.tex:197", "claude": false, "gpt": false},
+   {"key": "2611.34887v1/main.tex:297", "claude": false, "gpt": false},
+   {"key": "2610.10135v2/sections/lower-bound.tex:143", "claude": false, "gpt": false},
+   {"key": "2611.34887v1/main.tex:229", "claude": false, "gpt": false},
+   {"key": "2611.06428v1/sections/app_branches.tex:128", "claude": false, "gpt": true},
+   {"key": "2611.34887v1/main.tex:380", "claude": false, "gpt": false},
+   {"key": "2610.10135v2/sections/lower-bound.tex:29", "claude": false, "gpt": false},
+   {"key": "2610.10135v2/sections/lower-bound.tex:165", "claude": false, "gpt": false},
+   {"key": "2611.06428v1/sections/app_frost.tex:2", "claude": false, "gpt": false},
+   {"key": "2611.34887v1/main.tex:280", "claude": false, "gpt": false},
+   {"key": "2611.34887v1/main.tex:521", "claude": false, "gpt": false},
+   {"key": "2610.35495v2/contents/4-decision-trees.tex:5", "claude": false, "gpt": false},
+   {"key": "2610.35495v2/contents/4-decision-trees.tex:12", "claude": false, "gpt": false},
+   {"key": "2611.06428v1/sections/app_synthetic.tex:9", "claude": false, "gpt": true, "user": false},
+   {"key": "2611.34887v1/main.tex:533", "claude": false, "gpt": false},
+   {"key": "2611.34887v1/main.tex:326", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b28",
+  "top5": {
+   "statements by words": [
+    "2611.32543v1/sections/setup.tex:48",
+    "2611.32543v1/sections/multiplicity.tex:85",
+    "2510.08369v3/sources/algorithms/inference.tex:1",
+    "2510.02945v4/neurips_2026.tex:504",
+    "2609.40063v2/larc.tex:251"
+   ],
+   "statements by vectors": [
+    "2609.40063v2/larc.tex:251",
+    "2611.12878v1/ECC-V4.tex:124",
+    "2609.40063v2/larc.tex:104",
+    "2605.16351v2/iclr2027_conference.tex:757",
+    "2602.12444v3/arxiv.tex:285"
+   ],
+   "statements": [
+    "2609.40063v2/larc.tex:251",
+    "2609.40063v2/larc.tex:104",
+    "2611.12878v1/ECC-V4.tex:124",
+    "2605.16351v2/iclr2027_conference.tex:757",
+    "2605.14364v4/cr-tex/4_theory.tex:12"
+   ],
+   "everything by words": [
+    "2605.16351v2/iclr2027_conference.tex:79",
+    "2605.16351v2/iclr2027_conference.tex:444",
+    "2605.14343v2/neurips_final.tex:378",
+    "2611.08376v1/apps/a_related.tex:3",
+    "2611.18649v1/main.tex:80"
+   ],
+   "everything": [
+    "2605.16351v2/iclr2027_conference.tex:79",
+    "2609.40063v2/larc.tex:251",
+    "2609.40063v2/larc.tex:104",
+    "2611.12878v1/ECC-V4.tex:124",
+    "2605.16351v2/iclr2027_conference.tex:441"
+   ]
+  },
+  "judgments": [
+   {"key": "2605.16351v2/iclr2027_conference.tex:757", "claude": true, "gpt": true},
+   {"key": "2510.08369v3/sources/algorithms/inference.tex:1", "claude": false, "gpt": false},
+   {"key": "2611.32543v1/sections/setup.tex:48", "claude": false, "gpt": false},
+   {"key": "2605.16351v2/iclr2027_conference.tex:444", "claude": true, "gpt": true, "user": true},
+   {"key": "2609.40063v2/larc.tex:251", "claude": false, "gpt": false},
+   {"key": "2611.18649v1/main.tex:80", "claude": false, "gpt": false},
+   {"key": "2605.14364v4/cr-tex/4_theory.tex:12", "claude": false, "gpt": false},
+   {"key": "2609.40063v2/larc.tex:104", "claude": false, "gpt": false},
+   {"key": "2611.12878v1/ECC-V4.tex:124", "claude": false, "gpt": false},
+   {"key": "2602.12444v3/arxiv.tex:285", "claude": false, "gpt": false},
+   {"key": "2605.14343v2/neurips_final.tex:378", "claude": false, "gpt": false},
+   {"key": "2605.16351v2/iclr2027_conference.tex:441", "claude": true, "gpt": true, "user": true},
+   {"key": "2510.02945v4/neurips_2026.tex:504", "claude": false, "gpt": false},
+   {"key": "2611.32543v1/sections/multiplicity.tex:85", "claude": false, "gpt": false},
+   {"key": "2605.16351v2/iclr2027_conference.tex:79", "claude": false, "gpt": false},
+   {"key": "2611.08376v1/apps/a_related.tex:3", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b29",
+  "top5": {
+   "statements by words": [
+    "2611.14956v1/sections/appendix.tex:290",
+    "2611.23880v1/main.tex:111",
+    "2611.05228v1/main.tex:772",
+    "2403.03218v8/sections/4-method.tex:73",
+    "2611.27918v1/benefit-migration-unrelated-arx.tex:4020"
+   ],
+   "statements by vectors": [
+    "2403.03218v8/sections/4-method.tex:73",
+    "2606.09868v2/main.tex:341",
+    "2509.02820v2/neurips_2026.tex:400",
+    "2611.19477v1/main.tex:1354",
+    "2611.18996v1/main.tex:166"
+   ],
+   "statements": [
+    "2403.03218v8/sections/4-method.tex:73",
+    "2606.09868v2/main.tex:341",
+    "2509.02820v2/neurips_2026.tex:400",
+    "2611.19477v1/main.tex:1354",
+    "2611.18996v1/main.tex:166"
+   ],
+   "everything by words": [
+    "2611.37104v1/sec/1_intro.tex:2",
+    "2611.11238v1/texts/app_related.tex:36",
+    "2611.37104v1/sec/1_intro.tex:6",
+    "2611.37104v1/sec/2_relatedWorks.tex:2",
+    "2606.09868v2/main.tex:135"
+   ],
+   "everything": [
+    "2611.37104v1/sec/2_relatedWorks.tex:2",
+    "2610.10854v2/main.tex:650",
+    "2610.10854v2/main.tex:648",
+    "2611.37104v1/sec/1_intro.tex:2",
+    "2610.10854v2/main.tex:739"
+   ]
+  },
+  "judgments": [
+   {"key": "2610.10854v2/main.tex:739", "claude": false, "gpt": false},
+   {"key": "2610.10854v2/main.tex:648", "claude": false, "gpt": false},
+   {"key": "2610.10854v2/main.tex:650", "claude": false, "gpt": false},
+   {"key": "2509.02820v2/neurips_2026.tex:400", "claude": false, "gpt": false},
+   {"key": "2403.03218v8/sections/4-method.tex:73", "claude": false, "gpt": false},
+   {"key": "2611.19477v1/main.tex:1354", "claude": false, "gpt": false},
+   {"key": "2611.37104v1/sec/2_relatedWorks.tex:2", "claude": false, "gpt": false},
+   {"key": "2611.37104v1/sec/1_intro.tex:2", "claude": false, "gpt": false},
+   {"key": "2611.14956v1/sections/appendix.tex:290", "claude": false, "gpt": false},
+   {"key": "2611.18996v1/main.tex:166", "claude": false, "gpt": false},
+   {"key": "2606.09868v2/main.tex:135", "claude": false, "gpt": false},
+   {"key": "2611.11238v1/texts/app_related.tex:36", "claude": false, "gpt": false},
+   {"key": "2611.27918v1/benefit-migration-unrelated-arx.tex:4020", "claude": false, "gpt": false},
+   {"key": "2611.23880v1/main.tex:111", "claude": false, "gpt": false},
+   {"key": "2611.37104v1/sec/1_intro.tex:6", "claude": false, "gpt": false},
+   {"key": "2606.09868v2/main.tex:341", "claude": false, "gpt": false},
+   {"key": "2611.05228v1/main.tex:772", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b30",
+  "top5": {
+   "statements by words": [
+    "2611.13431v1/apps/correspondence.tex:12",
+    "2611.13431v1/apps/oracle_expansions.tex:130",
+    "2611.10051v1/main-arxiv.tex:351",
+    "2611.10051v1/main-arxiv.tex:325",
+    "2611.13498v2/main.tex:171"
+   ],
+   "statements by vectors": [
+    "2611.13431v1/apps/correspondence.tex:12",
+    "2611.13431v1/apps/correspondence.tex:70",
+    "2611.13431v1/apps/oracle_expansions.tex:130",
+    "2611.13431v1/apps/correspondence.tex:112",
+    "2611.13431v1/apps/correspondence.tex:225"
+   ],
+   "statements": [
+    "2611.13431v1/apps/correspondence.tex:12",
+    "2611.13431v1/apps/oracle_expansions.tex:130",
+    "2611.13431v1/apps/correspondence.tex:70",
+    "2611.13431v1/apps/correspondence.tex:112",
+    "2611.13431v1/apps/correspondence.tex:225"
+   ],
+   "everything by words": [
+    "2611.13431v1/sections/discussion.tex:2",
+    "2611.13431v1/sections/related_works.tex:2",
+    "2611.13431v1/sections/intro.tex:107",
+    "2611.13431v1/sections/eigenstructure.tex:21",
+    "2611.13431v1/sections/related_works.tex:43"
+   ],
+   "everything": [
+    "2611.13431v1/sections/intro.tex:107",
+    "2611.13431v1/apps/correspondence.tex:12",
+    "2611.13431v1/sections/eigenstructure.tex:21",
+    "2611.13431v1/apps/correspondence.tex:6",
+    "2611.13431v1/sections/prelims.tex:2"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.13431v1/sections/eigenstructure.tex:21", "claude": false, "gpt": false},
+   {"key": "2611.13431v1/apps/correspondence.tex:12", "claude": true, "gpt": true, "user": true},
+   {"key": "2611.10051v1/main-arxiv.tex:325", "claude": false, "gpt": false},
+   {"key": "2611.13431v1/sections/intro.tex:107", "claude": false, "gpt": false},
+   {"key": "2611.13431v1/apps/correspondence.tex:112", "claude": false, "gpt": false},
+   {"key": "2611.13431v1/sections/discussion.tex:2", "claude": true, "gpt": true},
+   {"key": "2611.13431v1/apps/correspondence.tex:6", "claude": false, "gpt": true},
+   {"key": "2611.10051v1/main-arxiv.tex:351", "claude": false, "gpt": false},
+   {"key": "2611.13431v1/sections/prelims.tex:2", "claude": false, "gpt": false},
+   {"key": "2611.13431v1/apps/correspondence.tex:225", "claude": false, "gpt": true},
+   {"key": "2611.13431v1/sections/related_works.tex:43", "claude": false, "gpt": false},
+   {"key": "2611.13431v1/sections/related_works.tex:2", "claude": false, "gpt": false},
+   {"key": "2611.13498v2/main.tex:171", "claude": false, "gpt": false},
+   {"key": "2611.13431v1/apps/correspondence.tex:70", "claude": false, "gpt": false},
+   {"key": "2611.13431v1/apps/oracle_expansions.tex:130", "claude": false, "gpt": true}
+  ]
+ },
+ {
+  "id": "b31",
+  "top5": {
+   "statements by words": [
+    "2505.20535v3/neurips_2024.tex:184",
+    "2505.20535v3/neurips_2024.tex:236",
+    "2505.20535v3/neurips_2024.tex:293",
+    "2611.16642v1/algorithms/drifting_field.tex:1",
+    "2611.35077v1/preprint_uat.tex:277"
+   ],
+   "statements by vectors": [
+    "2505.20535v3/neurips_2024.tex:184",
+    "2505.20535v3/neurips_2024.tex:301",
+    "2505.20535v3/neurips_2024.tex:284",
+    "2505.20535v3/neurips_2024.tex:236",
+    "2505.20535v3/neurips_2024.tex:293"
+   ],
+   "statements": [
+    "2505.20535v3/neurips_2024.tex:184",
+    "2505.20535v3/neurips_2024.tex:301",
+    "2505.20535v3/neurips_2024.tex:236",
+    "2505.20535v3/neurips_2024.tex:284",
+    "2505.20535v3/neurips_2024.tex:293"
+   ],
+   "everything by words": [
+    "2505.20535v3/neurips_2024.tex:216",
+    "2505.20535v3/neurips_2024.tex:272",
+    "2505.20535v3/neurips_2024.tex:184",
+    "2611.02066v1/main.tex:1447",
+    "2505.20535v3/neurips_2024.tex:236"
+   ],
+   "everything": [
+    "2505.20535v3/neurips_2024.tex:216",
+    "2505.20535v3/neurips_2024.tex:272",
+    "2611.20981v1/neurips_2026.tex:206",
+    "2505.20535v3/neurips_2024.tex:192",
+    "2505.20535v3/neurips_2024.tex:205"
+   ]
+  },
+  "judgments": [
+   {"key": "2505.20535v3/neurips_2024.tex:301", "claude": false, "gpt": false},
+   {"key": "2505.20535v3/neurips_2024.tex:236", "claude": false, "gpt": false},
+   {"key": "2611.20981v1/neurips_2026.tex:206", "claude": false, "gpt": true},
+   {"key": "2505.20535v3/neurips_2024.tex:293", "claude": false, "gpt": false},
+   {"key": "2505.20535v3/neurips_2024.tex:216", "claude": true, "gpt": true},
+   {"key": "2505.20535v3/neurips_2024.tex:284", "claude": false, "gpt": false},
+   {"key": "2611.16642v1/algorithms/drifting_field.tex:1", "claude": false, "gpt": false},
+   {"key": "2505.20535v3/neurips_2024.tex:205", "claude": false, "gpt": false},
+   {"key": "2505.20535v3/neurips_2024.tex:184", "claude": false, "gpt": false},
+   {"key": "2611.02066v1/main.tex:1447", "claude": false, "gpt": false},
+   {"key": "2611.35077v1/preprint_uat.tex:277", "claude": false, "gpt": false},
+   {"key": "2505.20535v3/neurips_2024.tex:272", "claude": true, "gpt": true},
+   {"key": "2505.20535v3/neurips_2024.tex:192", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b32",
+  "top5": {
+   "statements by words": [
+    "2611.28560v1/texts/methods.tex:136",
+    "2611.27218v1/OPG.tex:1540",
+    "2611.05506v1/main.tex:536",
+    "2402.02823v3/actors.tex:10",
+    "2601.18751v3/main.tex:351"
+   ],
+   "statements by vectors": [
+    "2611.05506v1/main.tex:174",
+    "2611.05506v1/main.tex:536",
+    "2611.36603v1/appendix.tex:903",
+    "2601.16906v2/main.tex:344",
+    "2611.36603v1/appendix.tex:66"
+   ],
+   "statements": [
+    "2611.05506v1/main.tex:174",
+    "2611.05506v1/main.tex:536",
+    "2601.16906v2/main.tex:344",
+    "2611.36603v1/appendix.tex:903",
+    "2611.36603v1/appendix.tex:66"
+   ],
+   "everything by words": [
+    "2611.05506v1/main.tex:130",
+    "2611.05506v1/main.tex:358",
+    "2611.05506v1/main.tex:111",
+    "2611.05506v1/main.tex:124",
+    "2611.05506v1/main.tex:108"
+   ],
+   "everything": [
+    "2611.05506v1/main.tex:130",
+    "2611.05506v1/main.tex:627",
+    "2611.05506v1/main.tex:358",
+    "2611.05506v1/main.tex:111",
+    "2611.05506v1/main.tex:106"
+   ]
+  },
+  "judgments": [
+   {"key": "2601.18751v3/main.tex:351", "claude": false, "gpt": false},
+   {"key": "2611.27218v1/OPG.tex:1540", "claude": false, "gpt": false},
+   {"key": "2611.05506v1/main.tex:108", "claude": false, "gpt": false},
+   {"key": "2611.28560v1/texts/methods.tex:136", "claude": false, "gpt": false},
+   {"key": "2611.36603v1/appendix.tex:903", "claude": false, "gpt": false},
+   {"key": "2611.05506v1/main.tex:358", "claude": false, "gpt": true, "user": false},
+   {"key": "2402.02823v3/actors.tex:10", "claude": false, "gpt": false},
+   {"key": "2611.05506v1/main.tex:627", "claude": false, "gpt": true},
+   {"key": "2611.05506v1/main.tex:111", "claude": true, "gpt": true},
+   {"key": "2611.05506v1/main.tex:536", "claude": false, "gpt": true},
+   {"key": "2611.05506v1/main.tex:106", "claude": false, "gpt": false},
+   {"key": "2611.05506v1/main.tex:124", "claude": false, "gpt": false},
+   {"key": "2611.05506v1/main.tex:130", "claude": true, "gpt": true},
+   {"key": "2611.05506v1/main.tex:174", "claude": true, "gpt": true, "user": true},
+   {"key": "2611.36603v1/appendix.tex:66", "claude": false, "gpt": false},
+   {"key": "2601.16906v2/main.tex:344", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b33",
+  "top5": {
+   "statements by words": [
+    "2611.16678v1/main_tcyb.tex:452",
+    "2610.05200v2/iclr2027_conference_2.tex:750",
+    "2610.05200v2/iclr2027_conference_2.tex:3945",
+    "2510.01137v4/neurips_2026.tex:135",
+    "2605.10020v2/sections/appendix.tex:112"
+   ],
+   "statements by vectors": [
+    "2610.05200v2/iclr2027_conference_2.tex:2302",
+    "2610.05200v2/iclr2027_conference_2.tex:3848",
+    "2610.05200v2/iclr2027_conference_2.tex:4070",
+    "2610.05200v2/iclr2027_conference_2.tex:2682",
+    "2610.05200v2/iclr2027_conference_2.tex:1691"
+   ],
+   "statements": [
+    "2610.05200v2/iclr2027_conference_2.tex:3848",
+    "2610.05200v2/iclr2027_conference_2.tex:4070",
+    "2610.05200v2/iclr2027_conference_2.tex:3580",
+    "2610.05200v2/iclr2027_conference_2.tex:2302",
+    "2610.05200v2/iclr2027_conference_2.tex:2682"
+   ],
+   "everything by words": [
+    "2611.35190v1/backdoor.tex:602",
+    "2611.35190v1/backdoor.tex:171",
+    "2611.35190v1/backdoor.tex:1040",
+    "2611.35190v1/backdoor.tex:885",
+    "2611.35190v1/backdoor.tex:72"
+   ],
+   "everything": [
+    "2611.35190v1/backdoor.tex:602",
+    "2611.35190v1/backdoor.tex:331",
+    "2611.35190v1/backdoor.tex:270",
+    "2611.35190v1/backdoor.tex:171",
+    "2611.35190v1/backdoor.tex:155"
+   ]
+  },
+  "judgments": [
+   {"key": "2610.05200v2/iclr2027_conference_2.tex:2302", "claude": false, "gpt": false},
+   {"key": "2611.16678v1/main_tcyb.tex:452", "claude": false, "gpt": false},
+   {"key": "2610.05200v2/iclr2027_conference_2.tex:3580", "claude": false, "gpt": false},
+   {"key": "2611.35190v1/backdoor.tex:885", "claude": false, "gpt": false},
+   {"key": "2610.05200v2/iclr2027_conference_2.tex:2682", "claude": false, "gpt": false, "user": false},
+   {"key": "2611.35190v1/backdoor.tex:270", "claude": false, "gpt": false},
+   {"key": "2610.05200v2/iclr2027_conference_2.tex:750", "claude": false, "gpt": false},
+   {"key": "2611.35190v1/backdoor.tex:1040", "claude": false, "gpt": false},
+   {"key": "2605.10020v2/sections/appendix.tex:112", "claude": false, "gpt": false},
+   {"key": "2611.35190v1/backdoor.tex:602", "claude": false, "gpt": false},
+   {"key": "2611.35190v1/backdoor.tex:331", "claude": false, "gpt": false},
+   {"key": "2611.35190v1/backdoor.tex:155", "claude": false, "gpt": false},
+   {"key": "2610.05200v2/iclr2027_conference_2.tex:3945", "claude": false, "gpt": false},
+   {"key": "2610.05200v2/iclr2027_conference_2.tex:4070", "claude": false, "gpt": false},
+   {"key": "2510.01137v4/neurips_2026.tex:135", "claude": false, "gpt": false},
+   {"key": "2610.05200v2/iclr2027_conference_2.tex:1691", "claude": false, "gpt": false},
+   {"key": "2611.35190v1/backdoor.tex:72", "claude": false, "gpt": false},
+   {"key": "2610.05200v2/iclr2027_conference_2.tex:3848", "claude": false, "gpt": false},
+   {"key": "2611.35190v1/backdoor.tex:171", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b34",
+  "top5": {
+   "statements by words": [
+    "2601.18751v3/main.tex:351",
+    "2611.19597v2/intro.tex:26",
+    "2611.20715v1/sec/X_suppl.tex:43",
+    "2601.16906v2/main.tex:344",
+    "2601.16906v2/main.tex:516"
+   ],
+   "statements by vectors": [
+    "2601.18751v3/main.tex:351",
+    "2601.16906v2/main.tex:558",
+    "2601.16906v2/main.tex:344",
+    "2601.18751v3/main.tex:289",
+    "2601.16906v2/main.tex:571"
+   ],
+   "statements": [
+    "2601.18751v3/main.tex:351",
+    "2601.16906v2/main.tex:344",
+    "2601.16906v2/main.tex:558",
+    "2601.18751v3/main.tex:289",
+    "2601.16906v2/main.tex:571"
+   ],
+   "everything by words": [
+    "2601.18751v3/main.tex:131",
+    "2601.18751v3/main.tex:135",
+    "2601.18751v3/main.tex:772",
+    "2601.18751v3/main.tex:84",
+    "2601.18751v3/main.tex:90"
+   ],
+   "everything": [
+    "2601.18751v3/main.tex:131",
+    "2601.18751v3/main.tex:351",
+    "2601.18751v3/main.tex:772",
+    "2601.18751v3/main.tex:90",
+    "2601.18751v3/main.tex:135"
+   ]
+  },
+  "judgments": [
+   {"key": "2601.18751v3/main.tex:90", "claude": false, "gpt": true, "user": true},
+   {"key": "2601.16906v2/main.tex:558", "claude": false, "gpt": false},
+   {"key": "2601.18751v3/main.tex:289", "claude": true, "gpt": true},
+   {"key": "2601.18751v3/main.tex:135", "claude": false, "gpt": false},
+   {"key": "2601.16906v2/main.tex:516", "claude": false, "gpt": false},
+   {"key": "2601.18751v3/main.tex:772", "claude": true, "gpt": true},
+   {"key": "2601.18751v3/main.tex:131", "claude": true, "gpt": true, "user": true},
+   {"key": "2601.16906v2/main.tex:344", "claude": false, "gpt": false},
+   {"key": "2601.18751v3/main.tex:84", "claude": false, "gpt": false},
+   {"key": "2611.20715v1/sec/X_suppl.tex:43", "claude": false, "gpt": false},
+   {"key": "2611.19597v2/intro.tex:26", "claude": false, "gpt": false},
+   {"key": "2601.16906v2/main.tex:571", "claude": false, "gpt": false},
+   {"key": "2601.18751v3/main.tex:351", "claude": false, "gpt": true}
+  ]
+ },
+ {
+  "id": "b35",
+  "top5": {
+   "statements by words": [
+    "2611.01500v1/appendix/b8_tools.tex:77",
+    "2609.28397v1/main.tex:295",
+    "2610.04624v2/method.tex:40",
+    "2610.04624v2/appendix.tex:36",
+    "2507.11681v5/main.tex:461"
+   ],
+   "statements by vectors": [
+    "2611.04756v1/neurips_2026.tex:505",
+    "2609.08277v2/main.tex:368",
+    "2606.08993v2/Analysis.tex:202",
+    "2510.04606v3/neurips_2026.tex:327",
+    "2611.27218v1/OPG.tex:813"
+   ],
+   "statements": [
+    "2611.04756v1/neurips_2026.tex:505",
+    "2609.08277v2/main.tex:368",
+    "2606.08993v2/Analysis.tex:202",
+    "2606.08993v2/Analysis.tex:154",
+    "2611.27218v1/OPG.tex:813"
+   ],
+   "everything by words": [
+    "2611.04756v1/neurips_2026.tex:282",
+    "2611.08924v1/iclr2027_conference.tex:519",
+    "2610.33477v2/ml-muon-a2c.tex:83",
+    "2611.08924v1/iclr2027_conference.tex:673",
+    "2611.04756v1/neurips_2026.tex:471"
+   ],
+   "everything": [
+    "2611.04756v1/neurips_2026.tex:371",
+    "2611.04756v1/neurips_2026.tex:352",
+    "2611.08924v1/iclr2027_conference.tex:243",
+    "2611.04756v1/neurips_2026.tex:382",
+    "2611.08924v1/iclr2027_conference.tex:673"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.04756v1/neurips_2026.tex:382", "claude": true, "gpt": true},
+   {"key": "2611.04756v1/neurips_2026.tex:505", "claude": true, "gpt": true, "user": true},
+   {"key": "2611.01500v1/appendix/b8_tools.tex:77", "claude": false, "gpt": false},
+   {"key": "2611.04756v1/neurips_2026.tex:471", "claude": true, "gpt": true},
+   {"key": "2507.11681v5/main.tex:461", "claude": false, "gpt": false},
+   {"key": "2606.08993v2/Analysis.tex:154", "claude": false, "gpt": false},
+   {"key": "2510.04606v3/neurips_2026.tex:327", "claude": false, "gpt": false},
+   {"key": "2611.08924v1/iclr2027_conference.tex:519", "claude": false, "gpt": false},
+   {"key": "2610.04624v2/appendix.tex:36", "claude": false, "gpt": false},
+   {"key": "2609.08277v2/main.tex:368", "claude": false, "gpt": false},
+   {"key": "2610.04624v2/method.tex:40", "claude": false, "gpt": false, "user": false},
+   {"key": "2611.08924v1/iclr2027_conference.tex:673", "claude": false, "gpt": false},
+   {"key": "2611.27218v1/OPG.tex:813", "claude": false, "gpt": false},
+   {"key": "2606.08993v2/Analysis.tex:202", "claude": false, "gpt": false},
+   {"key": "2611.08924v1/iclr2027_conference.tex:243", "claude": false, "gpt": false},
+   {"key": "2610.33477v2/ml-muon-a2c.tex:83", "claude": false, "gpt": false},
+   {"key": "2611.04756v1/neurips_2026.tex:282", "claude": false, "gpt": true},
+   {"key": "2611.04756v1/neurips_2026.tex:371", "claude": true, "gpt": true},
+   {"key": "2611.04756v1/neurips_2026.tex:352", "claude": false, "gpt": true, "user": false},
+   {"key": "2609.28397v1/main.tex:295", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b36",
+  "top5": {
+   "statements by words": [
+    "2611.15291v1/sec-appendix.tex:1412",
+    "2610.15267v2/appendix_theory_design.tex:159",
+    "2610.34590v2/ff2.tex:553",
+    "2608.25290v2/sections/kserver_transfer.tex:134",
+    "2611.04365v1/main.tex:1695"
+   ],
+   "statements by vectors": [
+    "2611.18409v1/arxiv_version.tex:769",
+    "2611.13431v1/apps/correspondence.tex:12",
+    "2605.07483v3/sections/proofs.tex:333",
+    "2605.07483v3/sections/proofs.tex:282",
+    "2611.30153v1/main.tex:791"
+   ],
+   "statements": [
+    "2611.18409v1/arxiv_version.tex:769",
+    "2605.07483v3/sections/proofs.tex:333",
+    "2611.13431v1/apps/correspondence.tex:12",
+    "2605.07483v3/sections/proofs.tex:282",
+    "2605.07483v3/sections/proofs.tex:296"
+   ],
+   "everything by words": [
+    "2610.04624v2/related_work.tex:26",
+    "2604.21761v1/Main.tex:84",
+    "2604.21761v1/Main.tex:156",
+    "2604.21761v1/Main.tex:86",
+    "2604.21761v1/Main.tex:54"
+   ],
+   "everything": [
+    "2604.21761v1/Main.tex:86",
+    "2604.21761v1/Main.tex:48",
+    "2604.21761v1/Main.tex:156",
+    "2611.18409v1/arxiv_version.tex:769",
+    "2610.04624v2/related_work.tex:26"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.18409v1/arxiv_version.tex:769", "claude": false, "gpt": false},
+   {"key": "2604.21761v1/Main.tex:54", "claude": true, "gpt": true},
+   {"key": "2604.21761v1/Main.tex:84", "claude": false, "gpt": false},
+   {"key": "2605.07483v3/sections/proofs.tex:333", "claude": false, "gpt": false},
+   {"key": "2611.04365v1/main.tex:1695", "claude": false, "gpt": false},
+   {"key": "2610.15267v2/appendix_theory_design.tex:159", "claude": false, "gpt": false},
+   {"key": "2608.25290v2/sections/kserver_transfer.tex:134", "claude": false, "gpt": false},
+   {"key": "2610.04624v2/related_work.tex:26", "claude": false, "gpt": false},
+   {"key": "2611.13431v1/apps/correspondence.tex:12", "claude": false, "gpt": false},
+   {"key": "2611.15291v1/sec-appendix.tex:1412", "claude": false, "gpt": false},
+   {"key": "2610.34590v2/ff2.tex:553", "claude": false, "gpt": false},
+   {"key": "2611.30153v1/main.tex:791", "claude": false, "gpt": false},
+   {"key": "2604.21761v1/Main.tex:86", "claude": true, "gpt": true, "user": true},
+   {"key": "2605.07483v3/sections/proofs.tex:282", "claude": false, "gpt": false},
+   {"key": "2604.21761v1/Main.tex:156", "claude": false, "gpt": true},
+   {"key": "2604.21761v1/Main.tex:48", "claude": false, "gpt": false},
+   {"key": "2605.07483v3/sections/proofs.tex:296", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b37",
+  "top5": {
+   "statements by words": [
+    "2611.13498v2/main.tex:171",
+    "2610.05200v2/iclr2027_conference_2.tex:750",
+    "2610.15267v2/appendix_theory_design.tex:159",
+    "2505.20535v3/neurips_2024.tex:293",
+    "2611.06857v1/prelim.tex:40"
+   ],
+   "statements by vectors": [
+    "2505.20535v3/neurips_2024.tex:284",
+    "2505.20535v3/neurips_2024.tex:293",
+    "2505.20535v3/appendix.tex:201",
+    "2611.13498v2/main.tex:696",
+    "2611.20064v1/main.tex:327"
+   ],
+   "statements": [
+    "2505.20535v3/neurips_2024.tex:284",
+    "2505.20535v3/neurips_2024.tex:293",
+    "2505.20535v3/appendix.tex:201",
+    "2611.13498v2/main.tex:696",
+    "2611.20064v1/main.tex:327"
+   ],
+   "everything by words": [
+    "2606.11860v2/main_new.tex:160",
+    "2611.09625v1/sec/2_related_works.tex:11",
+    "2611.13498v2/main.tex:503",
+    "2605.07483v3/sections/tools.tex:19",
+    "2611.13498v2/main.tex:171"
+   ],
+   "everything": [
+    "2505.20535v3/neurips_2024.tex:131",
+    "2605.07483v3/sections/tools.tex:19",
+    "2505.20535v3/neurips_2024.tex:284",
+    "2606.11860v2/main_new.tex:160",
+    "2611.13498v2/main.tex:450"
+   ]
+  },
+  "judgments": [
+   {"key": "2605.07483v3/sections/tools.tex:19", "claude": true, "gpt": true},
+   {"key": "2611.06857v1/prelim.tex:40", "claude": false, "gpt": false},
+   {"key": "2505.20535v3/neurips_2024.tex:284", "claude": false, "gpt": false},
+   {"key": "2611.13498v2/main.tex:696", "claude": false, "gpt": false},
+   {"key": "2505.20535v3/neurips_2024.tex:293", "claude": false, "gpt": false},
+   {"key": "2610.15267v2/appendix_theory_design.tex:159", "claude": false, "gpt": false},
+   {"key": "2611.20064v1/main.tex:327", "claude": false, "gpt": false},
+   {"key": "2611.13498v2/main.tex:503", "claude": true, "gpt": true},
+   {"key": "2606.11860v2/main_new.tex:160", "claude": true, "gpt": true},
+   {"key": "2505.20535v3/appendix.tex:201", "claude": false, "gpt": false},
+   {"key": "2611.13498v2/main.tex:171", "claude": false, "gpt": false},
+   {"key": "2610.05200v2/iclr2027_conference_2.tex:750", "claude": false, "gpt": false},
+   {"key": "2505.20535v3/neurips_2024.tex:131", "claude": true, "gpt": true},
+   {"key": "2611.13498v2/main.tex:450", "claude": false, "gpt": false},
+   {"key": "2611.09625v1/sec/2_related_works.tex:11", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b38",
+  "top5": {
+   "statements by words": [
+    "2503.00547v2/sections/model_and_theory.tex:84",
+    "2503.00547v2/appendix_sections/proofs.tex:8",
+    "2506.06784v3/appendix.tex:1294",
+    "2610.13724v2/appendix/graph_size_appendix.tex:9",
+    "2506.06784v3/appendix.tex:675"
+   ],
+   "statements by vectors": [
+    "2506.06784v3/main.tex:849",
+    "2506.06784v3/appendix.tex:1093",
+    "2506.06784v3/appendix.tex:1026",
+    "2506.06784v3/appendix.tex:1398",
+    "2506.06784v3/appendix.tex:1490"
+   ],
+   "statements": [
+    "2506.06784v3/main.tex:849",
+    "2506.06784v3/appendix.tex:1093",
+    "2506.06784v3/appendix.tex:1026",
+    "2506.06784v3/appendix.tex:1398",
+    "2503.00547v2/sections/model_and_theory.tex:84"
+   ],
+   "everything by words": [
+    "2506.06784v3/main.tex:116",
+    "2506.06784v3/main.tex:855",
+    "2506.06784v3/main.tex:789",
+    "2506.06784v3/main.tex:845",
+    "2506.06784v3/main.tex:124"
+   ],
+   "everything": [
+    "2506.06784v3/main.tex:855",
+    "2506.06784v3/main.tex:849",
+    "2506.06784v3/appendix.tex:1093",
+    "2506.06784v3/main.tex:116",
+    "2506.06784v3/appendix.tex:905"
+   ]
+  },
+  "judgments": [
+   {"key": "2506.06784v3/main.tex:845", "claude": false, "gpt": false},
+   {"key": "2506.06784v3/main.tex:116", "claude": true, "gpt": true},
+   {"key": "2503.00547v2/sections/model_and_theory.tex:84", "claude": false, "gpt": false},
+   {"key": "2503.00547v2/appendix_sections/proofs.tex:8", "claude": false, "gpt": false},
+   {"key": "2506.06784v3/appendix.tex:675", "claude": false, "gpt": false},
+   {"key": "2506.06784v3/appendix.tex:1093", "claude": false, "gpt": true},
+   {"key": "2506.06784v3/main.tex:849", "claude": false, "gpt": true},
+   {"key": "2506.06784v3/appendix.tex:1490", "claude": false, "gpt": true},
+   {"key": "2506.06784v3/main.tex:124", "claude": true, "gpt": true},
+   {"key": "2506.06784v3/appendix.tex:905", "claude": false, "gpt": true},
+   {"key": "2610.13724v2/appendix/graph_size_appendix.tex:9", "claude": false, "gpt": false},
+   {"key": "2506.06784v3/appendix.tex:1398", "claude": false, "gpt": true},
+   {"key": "2506.06784v3/appendix.tex:1026", "claude": false, "gpt": true},
+   {"key": "2506.06784v3/main.tex:789", "claude": true, "gpt": true},
+   {"key": "2506.06784v3/appendix.tex:1294", "claude": false, "gpt": false},
+   {"key": "2506.06784v3/main.tex:855", "claude": false, "gpt": true, "user": false}
+  ]
+ },
+ {
+  "id": "b39",
+  "top5": {
+   "statements by words": [
+    "2611.33417v1/algorithm/binding_box.tex:27",
+    "2602.19649v2/main.tex:303",
+    "2611.37867v1/neurips_submission.tex:205",
+    "2610.09050v2/recursive_procedure.tex:32",
+    "2610.33259v2/sec_appendix.tex:453"
+   ],
+   "statements by vectors": [
+    "2512.22597v3/manuscript/appendix/02_algorithms.tex:102",
+    "2606.01187v2/Arxiv3.tex:345",
+    "2512.22597v3/manuscript/appendix/02_algorithms.tex:141",
+    "2610.33259v2/sec_appendix.tex:453",
+    "2512.22597v3/manuscript/appendix/02_algorithms.tex:13"
+   ],
+   "statements": [
+    "2512.22597v3/manuscript/appendix/02_algorithms.tex:102",
+    "2610.33259v2/sec_appendix.tex:453",
+    "2606.01187v2/Arxiv3.tex:345",
+    "2512.22597v3/manuscript/appendix/02_algorithms.tex:141",
+    "2611.14956v1/sections/appendix.tex:5"
+   ],
+   "everything by words": [
+    "2611.08522v1/main.tex:84",
+    "2611.08522v1/main.tex:106",
+    "2611.08522v1/main.tex:519",
+    "2611.08522v1/main.tex:557",
+    "2611.08522v1/main.tex:606"
+   ],
+   "everything": [
+    "2611.08522v1/main.tex:84",
+    "2611.08522v1/main.tex:106",
+    "2611.08522v1/main.tex:519",
+    "2611.08522v1/main.tex:1022",
+    "2611.08522v1/main.tex:606"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.33417v1/algorithm/binding_box.tex:27", "claude": false, "gpt": false},
+   {"key": "2610.33259v2/sec_appendix.tex:453", "claude": false, "gpt": false},
+   {"key": "2610.09050v2/recursive_procedure.tex:32", "claude": false, "gpt": false},
+   {"key": "2611.08522v1/main.tex:84", "claude": false, "gpt": false},
+   {"key": "2611.08522v1/main.tex:606", "claude": true, "gpt": true},
+   {"key": "2611.14956v1/sections/appendix.tex:5", "claude": false, "gpt": false},
+   {"key": "2611.08522v1/main.tex:519", "claude": false, "gpt": false},
+   {"key": "2611.08522v1/main.tex:557", "claude": false, "gpt": false},
+   {"key": "2512.22597v3/manuscript/appendix/02_algorithms.tex:102", "claude": false, "gpt": false},
+   {"key": "2611.37867v1/neurips_submission.tex:205", "claude": false, "gpt": false},
+   {"key": "2602.19649v2/main.tex:303", "claude": false, "gpt": false},
+   {"key": "2512.22597v3/manuscript/appendix/02_algorithms.tex:141", "claude": false, "gpt": false},
+   {"key": "2611.08522v1/main.tex:106", "claude": false, "gpt": false},
+   {"key": "2606.01187v2/Arxiv3.tex:345", "claude": false, "gpt": false},
+   {"key": "2512.22597v3/manuscript/appendix/02_algorithms.tex:13", "claude": false, "gpt": false},
+   {"key": "2611.08522v1/main.tex:1022", "claude": true, "gpt": true}
+  ]
+ },
+ {
+  "id": "b40",
+  "top5": {
+   "statements by words": [
+    "2611.02666v1/main.tex:110",
+    "2605.10020v2/sections/appendix.tex:24",
+    "2611.03374v1/libertine_body.tex:543",
+    "2605.25820v3/appendix.tex:16",
+    "2606.10944v5/sections/express.tex:541"
+   ],
+   "statements by vectors": [
+    "2611.02666v1/main.tex:110",
+    "2605.25820v3/appendix.tex:16",
+    "2510.08369v3/sources/algorithms/inference.tex:1",
+    "2611.02666v1/main.tex:117",
+    "2510.08369v3/appendix/proof_of_vlb.tex:79"
+   ],
+   "statements": [
+    "2611.02666v1/main.tex:110",
+    "2605.25820v3/appendix.tex:16",
+    "2611.02666v1/main.tex:117",
+    "2510.08369v3/sources/algorithms/inference.tex:1",
+    "2510.08369v3/appendix/proof_of_vlb.tex:79"
+   ],
+   "everything by words": [
+    "2605.25820v3/sec/02_related.tex:2",
+    "2510.08369v3/sources/02.background.tex:158",
+    "2605.25820v3/sec/01_intro.tex:8",
+    "2605.25820v3/sec/01_intro.tex:23",
+    "2605.25820v3/sec/04_experiments.tex:9"
+   ],
+   "everything": [
+    "2605.25820v3/sec/03_method.tex:6",
+    "2605.25820v3/sec/01_intro.tex:23",
+    "2510.08369v3/appendix/related_works.tex:11",
+    "2611.37573v1/main.tex:380",
+    "2510.08369v3/sources/02.background.tex:144"
+   ]
+  },
+  "judgments": [
+   {"key": "2510.08369v3/appendix/proof_of_vlb.tex:79", "claude": false, "gpt": false},
+   {"key": "2510.08369v3/sources/02.background.tex:158", "claude": false, "gpt": false},
+   {"key": "2605.25820v3/sec/01_intro.tex:8", "claude": false, "gpt": false},
+   {"key": "2611.37573v1/main.tex:380", "claude": false, "gpt": false},
+   {"key": "2611.03374v1/libertine_body.tex:543", "claude": false, "gpt": false},
+   {"key": "2611.02666v1/main.tex:117", "claude": false, "gpt": false},
+   {"key": "2611.02666v1/main.tex:110", "claude": false, "gpt": false},
+   {"key": "2605.25820v3/sec/01_intro.tex:23", "claude": false, "gpt": true},
+   {"key": "2605.10020v2/sections/appendix.tex:24", "claude": false, "gpt": false},
+   {"key": "2606.10944v5/sections/express.tex:541", "claude": false, "gpt": false},
+   {"key": "2510.08369v3/appendix/related_works.tex:11", "claude": false, "gpt": false},
+   {"key": "2510.08369v3/sources/02.background.tex:144", "claude": false, "gpt": false},
+   {"key": "2605.25820v3/sec/03_method.tex:6", "claude": false, "gpt": false},
+   {"key": "2605.25820v3/sec/02_related.tex:2", "claude": false, "gpt": false},
+   {"key": "2510.08369v3/sources/algorithms/inference.tex:1", "claude": false, "gpt": false},
+   {"key": "2605.25820v3/appendix.tex:16", "claude": true, "gpt": true},
+   {"key": "2605.25820v3/sec/04_experiments.tex:9", "claude": true, "gpt": true}
+  ]
+ },
+ {
+  "id": "b41",
+  "top5": {
+   "statements by words": [
+    "2609.14682v1/06_moment_analysis.tex:13",
+    "2502.16617v2/DR4GPv2_arXiv.tex:496",
+    "2502.16617v2/DR4GPv2_arXiv.tex:608",
+    "2602.14086v2/sections/appendix.tex:907",
+    "2611.03053v1/neurips_2026.tex:336"
+   ],
+   "statements by vectors": [
+    "2502.16617v2/DR4GPv2_arXiv.tex:608",
+    "2502.16617v2/DR4GPv2_arXiv.tex:585",
+    "2609.13692v2/paper.tex:226",
+    "2506.06784v3/appendix.tex:1490",
+    "2502.16617v2/DR4GPv2_arXiv.tex:1056"
+   ],
+   "statements": [
+    "2502.16617v2/DR4GPv2_arXiv.tex:608",
+    "2502.16617v2/DR4GPv2_arXiv.tex:585",
+    "2502.16617v2/DR4GPv2_arXiv.tex:681",
+    "2609.13692v2/paper.tex:226",
+    "2502.16617v2/DR4GPv2_arXiv.tex:1056"
+   ],
+   "everything by words": [
+    "2502.16617v2/DR4GPv2_arXiv.tex:667",
+    "2502.16617v2/DR4GPv2_arXiv.tex:137",
+    "2502.16617v2/DR4GPv2_arXiv.tex:567",
+    "2502.16617v2/DR4GPv2_arXiv.tex:608",
+    "2502.16617v2/DR4GPv2_arXiv.tex:496"
+   ],
+   "everything": [
+    "2502.16617v2/DR4GPv2_arXiv.tex:608",
+    "2502.16617v2/DR4GPv2_arXiv.tex:667",
+    "2502.16617v2/DR4GPv2_arXiv.tex:648",
+    "2502.16617v2/DR4GPv2_arXiv.tex:567",
+    "2502.16617v2/DR4GPv2_arXiv.tex:713"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.03053v1/neurips_2026.tex:336", "claude": false, "gpt": false},
+   {"key": "2502.16617v2/DR4GPv2_arXiv.tex:137", "claude": false, "gpt": false},
+   {"key": "2502.16617v2/DR4GPv2_arXiv.tex:648", "claude": true, "gpt": true},
+   {"key": "2502.16617v2/DR4GPv2_arXiv.tex:585", "claude": false, "gpt": false},
+   {"key": "2502.16617v2/DR4GPv2_arXiv.tex:713", "claude": false, "gpt": false},
+   {"key": "2609.14682v1/06_moment_analysis.tex:13", "claude": false, "gpt": false},
+   {"key": "2502.16617v2/DR4GPv2_arXiv.tex:608", "claude": false, "gpt": false},
+   {"key": "2502.16617v2/DR4GPv2_arXiv.tex:567", "claude": false, "gpt": false},
+   {"key": "2502.16617v2/DR4GPv2_arXiv.tex:667", "claude": true, "gpt": true},
+   {"key": "2602.14086v2/sections/appendix.tex:907", "claude": false, "gpt": false},
+   {"key": "2502.16617v2/DR4GPv2_arXiv.tex:1056", "claude": false, "gpt": false},
+   {"key": "2502.16617v2/DR4GPv2_arXiv.tex:681", "claude": true, "gpt": true},
+   {"key": "2502.16617v2/DR4GPv2_arXiv.tex:496", "claude": false, "gpt": false},
+   {"key": "2506.06784v3/appendix.tex:1490", "claude": false, "gpt": false},
+   {"key": "2609.13692v2/paper.tex:226", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b42",
+  "top5": {
+   "statements by words": [
+    "2611.04192v1/sections/framework.tex:55",
+    "2611.09625v1/sec/7_appendix.tex:131",
+    "2610.33259v2/sec_appendix.tex:453",
+    "2611.36603v1/appendix.tex:49",
+    "2611.36603v1/appendix.tex:580"
+   ],
+   "statements by vectors": [
+    "2611.36603v1/appendix.tex:1302",
+    "2611.36603v1/appendix.tex:954",
+    "2611.36603v1/method.tex:125",
+    "2611.36603v1/appendix.tex:1124",
+    "2611.36603v1/appendix.tex:1021"
+   ],
+   "statements": [
+    "2611.36603v1/appendix.tex:1302",
+    "2611.36603v1/appendix.tex:954",
+    "2611.36603v1/method.tex:125",
+    "2611.36603v1/appendix.tex:1124",
+    "2611.36603v1/appendix.tex:1021"
+   ],
+   "everything by words": [
+    "2611.36603v1/intro.tex:5",
+    "2611.36603v1/intro.tex:8",
+    "2611.04192v1/sections/related.tex:35",
+    "2601.21471v2/main.tex:218",
+    "2611.36603v1/background.tex:38"
+   ],
+   "everything": [
+    "2611.36603v1/intro.tex:5",
+    "2611.36603v1/intro.tex:8",
+    "2611.36603v1/main.tex:197",
+    "2611.36603v1/experiments.tex:134",
+    "2611.36603v1/method.tex:3"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.36603v1/method.tex:3", "claude": true, "gpt": true},
+   {"key": "2610.33259v2/sec_appendix.tex:453", "claude": false, "gpt": false},
+   {"key": "2611.04192v1/sections/related.tex:35", "claude": false, "gpt": false},
+   {"key": "2611.36603v1/intro.tex:8", "claude": true, "gpt": true},
+   {"key": "2611.36603v1/appendix.tex:49", "claude": false, "gpt": false},
+   {"key": "2611.36603v1/method.tex:125", "claude": false, "gpt": false},
+   {"key": "2611.36603v1/appendix.tex:1124", "claude": false, "gpt": false},
+   {"key": "2611.36603v1/appendix.tex:1021", "claude": false, "gpt": true, "user": true},
+   {"key": "2611.36603v1/appendix.tex:1302", "claude": true, "gpt": true},
+   {"key": "2611.09625v1/sec/7_appendix.tex:131", "claude": false, "gpt": false},
+   {"key": "2611.36603v1/appendix.tex:954", "claude": false, "gpt": false},
+   {"key": "2611.36603v1/intro.tex:5", "claude": true, "gpt": true},
+   {"key": "2611.36603v1/appendix.tex:580", "claude": false, "gpt": true},
+   {"key": "2601.21471v2/main.tex:218", "claude": false, "gpt": false},
+   {"key": "2611.36603v1/experiments.tex:134", "claude": true, "gpt": true},
+   {"key": "2611.04192v1/sections/framework.tex:55", "claude": false, "gpt": false},
+   {"key": "2611.36603v1/main.tex:197", "claude": true, "gpt": true},
+   {"key": "2611.36603v1/background.tex:38", "claude": true, "gpt": true}
+  ]
+ },
+ {
+  "id": "b43",
+  "top5": {
+   "statements by words": [
+    "2401.14394v7/NewCuckoo.tex:223",
+    "2611.23880v1/main.tex:111",
+    "2611.05235v2/low-dynamic-oracle.tex:160",
+    "2610.07340v2/body.tex:109",
+    "2503.00547v2/appendix_sections/proofs.tex:118"
+   ],
+   "statements by vectors": [
+    "2611.23880v1/main.tex:111",
+    "2611.16190v1/poc3.tex:1548",
+    "2611.16190v1/poc3.tex:1899",
+    "2611.16190v1/poc3.tex:1405",
+    "2611.16190v1/poc3.tex:1539"
+   ],
+   "statements": [
+    "2611.23880v1/main.tex:111",
+    "2611.16190v1/poc3.tex:1548",
+    "2610.05200v2/iclr2027_conference_2.tex:3945",
+    "2611.16190v1/poc3.tex:1899",
+    "2605.07483v3/sections/proofs.tex:319"
+   ],
+   "everything by words": [
+    "2611.23880v1/main.tex:42",
+    "2401.14394v7/NewCuckoo.tex:223",
+    "2611.00264v1/Main_Content/1_Introduction_v2.tex:66",
+    "2611.23880v1/main.tex:46",
+    "2611.00264v1/Main_Content/1_Introduction_v2.tex:26"
+   ],
+   "everything": [
+    "2611.23880v1/main.tex:42",
+    "2611.23880v1/main.tex:46",
+    "2611.23880v1/main.tex:172",
+    "2611.23880v1/main.tex:75",
+    "2611.23880v1/main.tex:111"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.16190v1/poc3.tex:1548", "claude": false, "gpt": false},
+   {"key": "2503.00547v2/appendix_sections/proofs.tex:118", "claude": false, "gpt": false},
+   {"key": "2611.16190v1/poc3.tex:1405", "claude": false, "gpt": false},
+   {"key": "2610.05200v2/iclr2027_conference_2.tex:3945", "claude": false, "gpt": false},
+   {"key": "2611.23880v1/main.tex:46", "claude": false, "gpt": false},
+   {"key": "2611.05235v2/low-dynamic-oracle.tex:160", "claude": false, "gpt": false},
+   {"key": "2610.07340v2/body.tex:109", "claude": false, "gpt": false},
+   {"key": "2611.23880v1/main.tex:75", "claude": false, "gpt": false},
+   {"key": "2605.07483v3/sections/proofs.tex:319", "claude": false, "gpt": false},
+   {"key": "2611.00264v1/Main_Content/1_Introduction_v2.tex:66", "claude": false, "gpt": false},
+   {"key": "2611.16190v1/poc3.tex:1899", "claude": false, "gpt": false},
+   {"key": "2611.00264v1/Main_Content/1_Introduction_v2.tex:26", "claude": false, "gpt": false},
+   {"key": "2401.14394v7/NewCuckoo.tex:223", "claude": false, "gpt": false},
+   {"key": "2611.23880v1/main.tex:42", "claude": false, "gpt": false},
+   {"key": "2611.23880v1/main.tex:111", "claude": false, "gpt": false},
+   {"key": "2611.23880v1/main.tex:172", "claude": false, "gpt": false},
+   {"key": "2611.16190v1/poc3.tex:1539", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b44",
+  "top5": {
+   "statements by words": [
+    "2611.16190v1/poc3.tex:1876",
+    "2611.16190v1/poc3.tex:1786",
+    "2610.34590v2/ff2.tex:553",
+    "2605.06014v2/main.tex:492",
+    "2602.20191v3/tab/algorithm.tex:9"
+   ],
+   "statements by vectors": [
+    "2611.16190v1/poc3.tex:1786",
+    "2611.16190v1/poc3.tex:1876",
+    "2611.21348v1/sections/appendix/theory.tex:149",
+    "2611.21348v1/sections/appendix/theory.tex:32",
+    "2601.21623v3/main.tex:681"
+   ],
+   "statements": [
+    "2611.16190v1/poc3.tex:1786",
+    "2611.16190v1/poc3.tex:1876",
+    "2611.21348v1/sections/appendix/theory.tex:32",
+    "2611.21348v1/sections/appendix/theory.tex:149",
+    "2611.21348v1/sections/appendix/theory.tex:390"
+   ],
+   "everything by words": [
+    "2611.06688v1/sec/2_related_work.tex:12",
+    "2611.08551v1/main.tex:76",
+    "2606.07007v2/paper/appendix_fca_llm.tex:517",
+    "2602.19931v2/sec_exp.tex:51",
+    "2606.07007v2/paper/2-related_work.tex:8"
+   ],
+   "everything": [
+    "2611.08551v1/main.tex:171",
+    "2607.17117v3/iclr2027_conference.tex:359",
+    "2611.08551v1/main.tex:76",
+    "2607.17117v3/iclr2027_conference.tex:186",
+    "2611.08551v1/main.tex:653"
+   ]
+  },
+  "judgments": [
+   {"key": "2606.07007v2/paper/appendix_fca_llm.tex:517", "claude": false, "gpt": false},
+   {"key": "2611.21348v1/sections/appendix/theory.tex:390", "claude": false, "gpt": false},
+   {"key": "2611.21348v1/sections/appendix/theory.tex:149", "claude": false, "gpt": false},
+   {"key": "2611.16190v1/poc3.tex:1786", "claude": false, "gpt": false},
+   {"key": "2611.06688v1/sec/2_related_work.tex:12", "claude": false, "gpt": false},
+   {"key": "2611.16190v1/poc3.tex:1876", "claude": false, "gpt": false},
+   {"key": "2607.17117v3/iclr2027_conference.tex:186", "claude": false, "gpt": false},
+   {"key": "2606.07007v2/paper/2-related_work.tex:8", "claude": false, "gpt": false},
+   {"key": "2611.08551v1/main.tex:76", "claude": false, "gpt": false},
+   {"key": "2610.34590v2/ff2.tex:553", "claude": false, "gpt": false},
+   {"key": "2607.17117v3/iclr2027_conference.tex:359", "claude": false, "gpt": false},
+   {"key": "2601.21623v3/main.tex:681", "claude": false, "gpt": false},
+   {"key": "2605.06014v2/main.tex:492", "claude": false, "gpt": false},
+   {"key": "2611.08551v1/main.tex:171", "claude": false, "gpt": true},
+   {"key": "2602.19931v2/sec_exp.tex:51", "claude": false, "gpt": false},
+   {"key": "2611.21348v1/sections/appendix/theory.tex:32", "claude": false, "gpt": false},
+   {"key": "2602.20191v3/tab/algorithm.tex:9", "claude": false, "gpt": false},
+   {"key": "2611.08551v1/main.tex:653", "claude": true, "gpt": true}
+  ]
+ },
+ {
+  "id": "b45",
+  "top5": {
+   "statements by words": [
+    "2611.04192v1/sections/framework.tex:55",
+    "2611.29952v1/paper.tex:312",
+    "2609.00710v1/paper.tex:329",
+    "2611.29952v1/paper.tex:110",
+    "2602.05026v2/Law_of_Learning_Dynamics.tex:999"
+   ],
+   "statements by vectors": [
+    "2609.00710v1/paper.tex:329",
+    "2611.20715v1/sec/X_suppl.tex:62",
+    "2602.02634v2/main.tex:328",
+    "2611.20715v1/sec/4_method.tex:40",
+    "2611.20715v1/sec/4_method.tex:35"
+   ],
+   "statements": [
+    "2609.00710v1/paper.tex:329",
+    "2602.02634v2/main.tex:328",
+    "2611.20715v1/sec/4_method.tex:40",
+    "2611.20715v1/sec/X_suppl.tex:62",
+    "2611.20715v1/sec/4_method.tex:35"
+   ],
+   "everything by words": [
+    "2601.21471v2/main.tex:691",
+    "2601.21471v2/main.tex:200",
+    "2601.21471v2/main.tex:1250",
+    "2611.04192v1/sections/related.tex:35",
+    "2601.21471v2/main.tex:665"
+   ],
+   "everything": [
+    "2601.21471v2/main.tex:578",
+    "2601.21471v2/main.tex:200",
+    "2601.21471v2/main.tex:691",
+    "2601.21471v2/appendix.tex:1675",
+    "2611.04192v1/sections/related.tex:35"
+   ]
+  },
+  "judgments": [
+   {"key": "2601.21471v2/main.tex:200", "claude": true, "gpt": true, "user": true},
+   {"key": "2602.02634v2/main.tex:328", "claude": false, "gpt": false},
+   {"key": "2611.20715v1/sec/X_suppl.tex:62", "claude": false, "gpt": false},
+   {"key": "2601.21471v2/main.tex:691", "claude": true, "gpt": true},
+   {"key": "2601.21471v2/main.tex:1250", "claude": false, "gpt": false},
+   {"key": "2611.29952v1/paper.tex:312", "claude": false, "gpt": false},
+   {"key": "2601.21471v2/appendix.tex:1675", "claude": false, "gpt": true},
+   {"key": "2602.05026v2/Law_of_Learning_Dynamics.tex:999", "claude": false, "gpt": false},
+   {"key": "2609.00710v1/paper.tex:329", "claude": false, "gpt": false},
+   {"key": "2601.21471v2/main.tex:578", "claude": true, "gpt": true},
+   {"key": "2611.04192v1/sections/related.tex:35", "claude": false, "gpt": false},
+   {"key": "2611.20715v1/sec/4_method.tex:35", "claude": false, "gpt": false},
+   {"key": "2611.29952v1/paper.tex:110", "claude": false, "gpt": false},
+   {"key": "2611.04192v1/sections/framework.tex:55", "claude": false, "gpt": false},
+   {"key": "2611.20715v1/sec/4_method.tex:40", "claude": false, "gpt": false},
+   {"key": "2601.21471v2/main.tex:665", "claude": true, "gpt": true}
+  ]
+ },
+ {
+  "id": "b46",
+  "top5": {
+   "statements by words": [
+    "2611.07025v1/appendix.tex:105",
+    "2610.12438v2/sec_prelim.tex:163",
+    "2611.02840v1/neurips_2026_final.tex:1269",
+    "2603.24882v1/main.tex:360",
+    "2611.29320v1/main.tex:300"
+   ],
+   "statements by vectors": [
+    "2611.07025v1/appendix.tex:105",
+    "2611.10051v1/main-arxiv.tex:385",
+    "2611.31166v1/arxiv/app_flops_analysis.tex:217",
+    "2605.22964v2/992_transformer.tex:164",
+    "2606.21023v2/final/study_v2.tex:63"
+   ],
+   "statements": [
+    "2611.07025v1/appendix.tex:105",
+    "2611.10051v1/main-arxiv.tex:385",
+    "2611.31166v1/arxiv/app_flops_analysis.tex:217",
+    "2605.22964v2/992_transformer.tex:164",
+    "2606.21023v2/final/study_v2.tex:63"
+   ],
+   "everything by words": [
+    "2611.16072v1/body.tex:21",
+    "2611.16072v1/body.tex:34",
+    "2611.16072v1/body.tex:807",
+    "2611.16072v1/body.tex:131",
+    "2611.16072v1/body.tex:472"
+   ],
+   "everything": [
+    "2611.16072v1/body.tex:21",
+    "2611.16072v1/body.tex:807",
+    "2611.16072v1/body.tex:34",
+    "2611.16072v1/body.tex:131",
+    "2611.16072v1/body.tex:850"
+   ]
+  },
+  "judgments": [
+   {"key": "2611.16072v1/body.tex:34", "claude": true, "gpt": true},
+   {"key": "2611.16072v1/body.tex:807", "claude": false, "gpt": false},
+   {"key": "2611.07025v1/appendix.tex:105", "claude": false, "gpt": false},
+   {"key": "2611.29320v1/main.tex:300", "claude": false, "gpt": false},
+   {"key": "2611.31166v1/arxiv/app_flops_analysis.tex:217", "claude": false, "gpt": false},
+   {"key": "2605.22964v2/992_transformer.tex:164", "claude": false, "gpt": false},
+   {"key": "2611.02840v1/neurips_2026_final.tex:1269", "claude": false, "gpt": false},
+   {"key": "2603.24882v1/main.tex:360", "claude": false, "gpt": false},
+   {"key": "2606.21023v2/final/study_v2.tex:63", "claude": false, "gpt": false},
+   {"key": "2611.16072v1/body.tex:21", "claude": false, "gpt": false},
+   {"key": "2611.16072v1/body.tex:131", "claude": true, "gpt": true},
+   {"key": "2611.10051v1/main-arxiv.tex:385", "claude": false, "gpt": false},
+   {"key": "2611.16072v1/body.tex:850", "claude": true, "gpt": true},
+   {"key": "2610.12438v2/sec_prelim.tex:163", "claude": false, "gpt": false},
+   {"key": "2611.16072v1/body.tex:472", "claude": true, "gpt": true}
+  ]
+ },
+ {
+  "id": "b47",
+  "top5": {
+   "statements by words": [
+    "2602.03461v2/neurips_2026.tex:216",
+    "2602.04417v3/main_paper.tex:572",
+    "2602.03461v2/neurips_2026.tex:248",
+    "2602.01990v4/example_paper.tex:798",
+    "2610.10135v2/sections/intro.tex:33"
+   ],
+   "statements by vectors": [
+    "2602.04417v3/main_paper.tex:572",
+    "2506.21220v4/tex/3_methods.tex:32",
+    "2602.04417v3/main_paper.tex:202",
+    "2602.04417v3/main_paper.tex:171",
+    "2606.21023v2/final/study_v2.tex:63"
+   ],
+   "statements": [
+    "2602.04417v3/main_paper.tex:572",
+    "2506.21220v4/tex/3_methods.tex:32",
+    "2602.04417v3/main_paper.tex:202",
+    "2602.04417v3/main_paper.tex:171",
+    "2611.02666v1/main.tex:110"
+   ],
+   "everything by words": [
+    "2610.21375v3/main.tex:167",
+    "2610.21375v3/main.tex:148",
+    "2601.17094v2/manuscript.tex:129",
+    "2610.21375v3/main.tex:257",
+    "2610.21375v3/main.tex:334"
+   ],
+   "everything": [
+    "2610.21375v3/main.tex:167",
+    "2602.04417v3/main_paper.tex:572",
+    "2610.21375v3/main.tex:1175",
+    "2610.21375v3/main.tex:257",
+    "2610.21375v3/main.tex:848"
+   ]
+  },
+  "judgments": [
+   {"key": "2602.04417v3/main_paper.tex:171", "claude": false, "gpt": false},
+   {"key": "2602.04417v3/main_paper.tex:572", "claude": false, "gpt": false},
+   {"key": "2610.21375v3/main.tex:257", "claude": false, "gpt": true, "user": false},
+   {"key": "2610.21375v3/main.tex:148", "claude": false, "gpt": false, "user": false},
+   {"key": "2602.04417v3/main_paper.tex:202", "claude": false, "gpt": false},
+   {"key": "2610.21375v3/main.tex:334", "claude": false, "gpt": false},
+   {"key": "2602.03461v2/neurips_2026.tex:248", "claude": false, "gpt": false},
+   {"key": "2610.10135v2/sections/intro.tex:33", "claude": false, "gpt": false},
+   {"key": "2610.21375v3/main.tex:167", "claude": false, "gpt": true},
+   {"key": "2506.21220v4/tex/3_methods.tex:32", "claude": false, "gpt": false},
+   {"key": "2610.21375v3/main.tex:848", "claude": false, "gpt": false},
+   {"key": "2606.21023v2/final/study_v2.tex:63", "claude": false, "gpt": false},
+   {"key": "2611.02666v1/main.tex:110", "claude": false, "gpt": false},
+   {"key": "2610.21375v3/main.tex:1175", "claude": false, "gpt": false},
+   {"key": "2602.01990v4/example_paper.tex:798", "claude": false, "gpt": false},
+   {"key": "2601.17094v2/manuscript.tex:129", "claude": false, "gpt": false},
+   {"key": "2602.03461v2/neurips_2026.tex:216", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b48",
+  "top5": {
+   "statements by words": [
+    "2512.04601v3/method.tex:73",
+    "2610.33259v2/sec_appendix.tex:453",
+    "2609.06669v1/adaptive_meyerson.tex:157",
+    "2611.36603v1/appendix.tex:49",
+    "2512.04601v3/method.tex:85"
+   ],
+   "statements by vectors": [
+    "2510.01137v4/neurips_2026.tex:1000",
+    "2506.21220v4/tex/3_methods.tex:32",
+    "2512.04601v3/method.tex:73",
+    "2510.01137v4/neurips_2026.tex:135",
+    "2606.10944v5/sections/express.tex:499"
+   ],
+   "statements": [
+    "2512.04601v3/method.tex:73",
+    "2510.01137v4/neurips_2026.tex:1000",
+    "2506.21220v4/tex/3_methods.tex:32",
+    "2510.01137v4/neurips_2026.tex:135",
+    "2512.04601v3/method.tex:129"
+   ],
+   "everything by words": [
+    "2607.02512v2/appendix.tex:744",
+    "2611.20818v1/main.tex:364",
+    "2607.02512v2/neurips_2026.tex:561",
+    "2607.02512v2/appendix.tex:26",
+    "2607.02512v2/neurips_2026.tex:94"
+   ],
+   "everything": [
+    "2610.09186v3/26_amrut_step_by_step.tex:858",
+    "2601.17094v2/manuscript.tex:101",
+    "2607.02512v2/appendix.tex:744",
+    "2510.01137v4/neurips_2026.tex:1123",
+    "2610.21375v3/main.tex:1565"
+   ]
+  },
+  "judgments": [
+   {"key": "2510.01137v4/neurips_2026.tex:1123", "claude": false, "gpt": false},
+   {"key": "2610.09186v3/26_amrut_step_by_step.tex:858", "claude": false, "gpt": false},
+   {"key": "2611.36603v1/appendix.tex:49", "claude": false, "gpt": false},
+   {"key": "2611.20818v1/main.tex:364", "claude": false, "gpt": false},
+   {"key": "2510.01137v4/neurips_2026.tex:1000", "claude": false, "gpt": false},
+   {"key": "2606.10944v5/sections/express.tex:499", "claude": false, "gpt": false},
+   {"key": "2601.17094v2/manuscript.tex:101", "claude": false, "gpt": false},
+   {"key": "2607.02512v2/neurips_2026.tex:94", "claude": false, "gpt": true, "user": true},
+   {"key": "2609.06669v1/adaptive_meyerson.tex:157", "claude": false, "gpt": false},
+   {"key": "2610.33259v2/sec_appendix.tex:453", "claude": false, "gpt": false},
+   {"key": "2607.02512v2/appendix.tex:744", "claude": false, "gpt": true},
+   {"key": "2510.01137v4/neurips_2026.tex:135", "claude": false, "gpt": false},
+   {"key": "2610.21375v3/main.tex:1565", "claude": false, "gpt": false, "user": false},
+   {"key": "2512.04601v3/method.tex:73", "claude": false, "gpt": false},
+   {"key": "2607.02512v2/appendix.tex:26", "claude": false, "gpt": false},
+   {"key": "2512.04601v3/method.tex:129", "claude": false, "gpt": false},
+   {"key": "2607.02512v2/neurips_2026.tex:561", "claude": false, "gpt": true},
+   {"key": "2506.21220v4/tex/3_methods.tex:32", "claude": false, "gpt": false},
+   {"key": "2512.04601v3/method.tex:85", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b49",
+  "top5": {
+   "statements by words": [
+    "2606.08993v2/LearningMoreauEnvelop.tex:58",
+    "2606.08993v2/Analysis.tex:154",
+    "2510.04606v3/neurips_2026.tex:940",
+    "2510.04606v3/neurips_2026.tex:381",
+    "2611.27218v1/OPG.tex:792"
+   ],
+   "statements by vectors": [
+    "2510.04606v3/neurips_2026.tex:327",
+    "2606.08993v2/LearningMoreauEnvelop.tex:99",
+    "2611.27218v1/OPG.tex:792",
+    "2606.08993v2/Analysis.tex:154",
+    "2611.27218v1/OPG.tex:1490"
+   ],
+   "statements": [
+    "2606.08993v2/LearningMoreauEnvelop.tex:58",
+    "2606.08993v2/Analysis.tex:154",
+    "2510.04606v3/neurips_2026.tex:940",
+    "2611.27218v1/OPG.tex:792",
+    "2606.08993v2/LearningMoreauEnvelop.tex:99"
+   ],
+   "everything by words": [
+    "2606.08993v2/LearningMoreauEnvelop.tex:2",
+    "2606.08993v2/ProblemStatement.tex:34",
+    "2606.08993v2/LearningMoreauEnvelop.tex:20",
+    "2606.08993v2/LearningMoreauEnvelop.tex:58",
+    "2606.08993v2/Introduction.tex:20"
+   ],
+   "everything": [
+    "2606.08993v2/LearningMoreauEnvelop.tex:2",
+    "2606.08993v2/LearningMoreauEnvelop.tex:20",
+    "2606.08993v2/ProblemStatement.tex:152",
+    "2606.08993v2/ProblemStatement.tex:34",
+    "2606.08993v2/Introduction.tex:2"
+   ]
+  },
+  "judgments": [
+   {"key": "2510.04606v3/neurips_2026.tex:327", "claude": false, "gpt": false},
+   {"key": "2510.04606v3/neurips_2026.tex:381", "claude": false, "gpt": false},
+   {"key": "2606.08993v2/LearningMoreauEnvelop.tex:2", "claude": true, "gpt": true},
+   {"key": "2611.27218v1/OPG.tex:1490", "claude": false, "gpt": false},
+   {"key": "2606.08993v2/Introduction.tex:2", "claude": false, "gpt": false},
+   {"key": "2606.08993v2/ProblemStatement.tex:34", "claude": false, "gpt": true},
+   {"key": "2606.08993v2/LearningMoreauEnvelop.tex:58", "claude": false, "gpt": false},
+   {"key": "2611.27218v1/OPG.tex:792", "claude": false, "gpt": false},
+   {"key": "2606.08993v2/LearningMoreauEnvelop.tex:20", "claude": false, "gpt": false},
+   {"key": "2606.08993v2/Analysis.tex:154", "claude": false, "gpt": false},
+   {"key": "2606.08993v2/LearningMoreauEnvelop.tex:99", "claude": true, "gpt": true},
+   {"key": "2606.08993v2/Introduction.tex:20", "claude": false, "gpt": false},
+   {"key": "2606.08993v2/ProblemStatement.tex:152", "claude": true, "gpt": true},
+   {"key": "2510.04606v3/neurips_2026.tex:940", "claude": false, "gpt": false}
+  ]
+ },
+ {
+  "id": "b50",
+  "top5": {
+   "statements by words": [
+    "2610.33259v2/sec_appendix.tex:453",
+    "2601.18751v3/main.tex:329",
+    "2602.01990v4/example_paper.tex:798",
+    "2610.16275v2/sections/05_online_RL.tex:255",
+    "2601.18751v3/main.tex:351"
+   ],
+   "statements by vectors": [
+    "2602.01990v4/example_paper.tex:752",
+    "2601.16906v2/main.tex:571",
+    "2510.06637v4/tex/appendix.tex:148",
+    "2611.29950v1/TTPR_arxiv_.tex:270",
+    "2601.18681v4/main.tex:404"
+   ],
+   "statements": [
+    "2602.01990v4/example_paper.tex:752",
+    "2601.16906v2/main.tex:571",
+    "2510.06637v4/tex/appendix.tex:148",
+    "2611.21486v1/Sections/Exact_Learning.tex:51",
+    "2601.18681v4/main.tex:404"
+   ],
+   "everything by words": [
+    "2611.07291v1/root_july2026.tex:156",
+    "2611.07291v1/root_july2026.tex:881",
+    "2611.07291v1/root_july2026.tex:885",
+    "2611.07291v1/root_july2026.tex:746",
+    "2611.07291v1/root_july2026.tex:852"
+   ],
+   "everything": [
+    "2611.07291v1/root_july2026.tex:885",
+    "2611.07291v1/root_july2026.tex:156",
+    "2611.07291v1/root_july2026.tex:881",
+    "2611.07291v1/root_july2026.tex:716",
+    "2611.07291v1/root_july2026.tex:746"
+   ]
+  },
+  "judgments": [
+   {"key": "2601.18751v3/main.tex:329", "claude": false, "gpt": false},
+   {"key": "2601.18751v3/main.tex:351", "claude": false, "gpt": false},
+   {"key": "2611.07291v1/root_july2026.tex:881", "claude": false, "gpt": false},
+   {"key": "2602.01990v4/example_paper.tex:752", "claude": false, "gpt": false},
+   {"key": "2611.07291v1/root_july2026.tex:885", "claude": true, "gpt": true},
+   {"key": "2510.06637v4/tex/appendix.tex:148", "claude": false, "gpt": false},
+   {"key": "2611.07291v1/root_july2026.tex:156", "claude": true, "gpt": true},
+   {"key": "2611.07291v1/root_july2026.tex:716", "claude": true, "gpt": true},
+   {"key": "2611.07291v1/root_july2026.tex:852", "claude": true, "gpt": true},
+   {"key": "2601.18681v4/main.tex:404", "claude": false, "gpt": false},
+   {"key": "2611.29950v1/TTPR_arxiv_.tex:270", "claude": false, "gpt": false},
+   {"key": "2610.16275v2/sections/05_online_RL.tex:255", "claude": false, "gpt": false},
+   {"key": "2610.33259v2/sec_appendix.tex:453", "claude": false, "gpt": false},
+   {"key": "2611.07291v1/root_july2026.tex:746", "claude": true, "gpt": true},
+   {"key": "2611.21486v1/Sections/Exact_Learning.tex:51", "claude": false, "gpt": false},
+   {"key": "2602.01990v4/example_paper.tex:798", "claude": false, "gpt": false},
+   {"key": "2601.16906v2/main.tex:571", "claude": false, "gpt": false}
+  ]
+ }
+]
