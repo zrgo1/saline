@@ -149,7 +149,7 @@ paper (`inspect`, `flatten` and `extract`) and exactly which LaTeX they support.
 
 - Abstracts, proofs, figures and tables are not searched. Neither is anything before
   a paper's first section heading.
-- Files included with `\subfile` or `\import` are not read.
+- Files included with `\import` are not read.
 - Statements are found only in LaTeX environments. Headings typed by hand, such
   as `\textbf{Theorem 1.}`, and pseudocode outside an algorithm box are missed.
 - Papers with two root documents and no arXiv metadata are skipped, as are

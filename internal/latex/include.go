@@ -68,7 +68,7 @@ func positionIn(files map[string]string, name string, offset int) Position {
 	return Position{Path: name, Offset: offset, Line: line, Column: column}
 }
 
-// Flatten follows \input and \include from root. Keys in files are slash
+// Flatten follows \input, \include and \subfile from root. Keys in files are slash
 // paths from the top of the bundle, where arXiv compiles. Reading stops at
 // \end{document}, and \endinput ends a file after its current line.
 //
@@ -80,7 +80,7 @@ func Flatten(files map[string]string, root string) (*Document, error) {
 		return nil, fmt.Errorf("root %q is not in the bundle", root)
 	}
 	f := flattener{doc: &Document{root: root, files: files}, active: map[string]bool{}}
-	if err := f.file(root); err != nil {
+	if err := f.file(root, false); err != nil {
 		return nil, err
 	}
 	f.doc.Text = string(f.text)
@@ -95,15 +95,23 @@ type flattener struct {
 	done     bool // Set at \end{document}.
 }
 
-func (f *flattener) file(name string) error {
+// file adds a file to the document. A subfile may be a document of its own, of
+// which only the body is used.
+func (f *flattener) file(name string, subfile bool) error {
 	src := f.doc.files[name]
 	f.active[name] = true
 	defer delete(f.active, name)
 
 	start, limit := 0, len(src)
+	if subfile {
+		start, limit = documentBody(src)
+	}
 	for cmd := range Commands(src) {
 		if cmd.Offset >= limit {
 			break
+		}
+		if cmd.Offset < start {
+			continue
 		}
 		switch cmd.Name {
 		case `\end`:
@@ -116,9 +124,9 @@ func (f *flattener) file(name string) error {
 			if end := strings.IndexAny(src[cmd.End:limit], "\r\n"); end >= 0 {
 				limit = cmd.End + end
 			}
-		case `\subfile`, `\import`, `\subimport`, `\InputIfFileExists`:
+		case `\import`, `\subimport`, `\InputIfFileExists`:
 			f.problem(name, cmd.Offset, cmd.Name+" is not supported")
-		case `\input`, `\include`:
+		case `\input`, `\include`, `\subfile`, `\subfileinclude`:
 			if strings.HasPrefix(src[cmd.End:], "@") {
 				continue // An internal name such as \input@path.
 			}
@@ -136,13 +144,14 @@ func (f *flattener) file(name string) error {
 			if err := f.copy(name, start, cmd.Offset); err != nil {
 				return err
 			}
-			if cmd.Name == `\include` {
-				f.text = append(f.text, "\n\n"...) // It starts a new page.
+			newPage := cmd.Name == `\include` || cmd.Name == `\subfileinclude`
+			if newPage {
+				f.text = append(f.text, "\n\n"...)
 			}
-			if err := f.file(target); err != nil || f.done {
+			if err := f.file(target, strings.HasPrefix(cmd.Name, `\subfile`)); err != nil || f.done {
 				return err
 			}
-			if cmd.Name == `\include` {
+			if newPage {
 				f.text = append(f.text, "\n\n"...)
 			} else {
 				f.join(src[end:limit])
@@ -151,6 +160,26 @@ func (f *flattener) file(name string) error {
 		}
 	}
 	return f.copy(name, start, max(start, limit))
+}
+
+// documentBody returns the range between \begin{document} and \end{document}, or
+// the whole text if it has neither.
+func documentBody(src string) (start, end int) {
+	end = len(src)
+	for cmd := range Commands(src) {
+		if cmd.Name != `\begin` && cmd.Name != `\end` {
+			continue
+		}
+		r := NewArgReader(src, cmd.End)
+		if arg, err := r.Required(); err != nil || arg.Body != "document" {
+			continue
+		}
+		if cmd.Name == `\end` {
+			return start, cmd.Offset
+		}
+		start = r.Offset()
+	}
+	return start, end
 }
 
 // copy appends part of a file to the document.

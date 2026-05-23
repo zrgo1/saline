@@ -37,6 +37,12 @@ func TestFlatten(t *testing.T) {
 		{"empty file", map[string]string{"main.tex": "a\n\\input{x}\nb", "x.tex": ""}, "a\n\\input{x}\nb"},
 		{"include breaks paragraph", map[string]string{"main.tex": `a\include{x}b`, "x.tex": "x"}, "a\n\nx\n\nb"},
 
+		{"subfile without a preamble", map[string]string{"main.tex": "a\n\\subfile{x}\nc", "x.tex": "b\n"}, "a\nb\nc"},
+		{"subfile with its own preamble", map[string]string{
+			"main.tex": `a \subfile{s/x} d\end{document} no`, "y.tex": "c", "p.tex": "no",
+			"s/x.tex": `\documentclass[../main]{subfiles}\input{p}\begin{document}b \input{y}\end{document} no`,
+		}, "a b c\n d\\end{document}"},
+		{"subfileinclude", map[string]string{"main.tex": `a\subfileinclude{x}b`, "x.tex": "x"}, "a\n\nx\n\nb"},
 		{"end of document", map[string]string{"main.tex": `\input{x} no`, "x.tex": `a\end{document} no`}, `a\end{document}`},
 		{"endinput", map[string]string{"main.tex": `\input{x}`, "x.tex": "a\\endinput b\nno"}, `a\endinput b`},
 		{"endinput without line break", map[string]string{"main.tex": `a\endinput b`}, `a\endinput b`},

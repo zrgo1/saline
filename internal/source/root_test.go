@@ -22,6 +22,7 @@ func TestRootCandidate(t *testing.T) {
 		{"different command", "\\documentclassName{book}\\begin{document}", false},
 		{"different environment", "\\documentclass{book}\\begin{documentary}", false},
 		{"empty class", "\\documentclass{}\\begin{document}", false},
+		{"subfile", "\\documentclass[../main.tex]{subfiles}\\begin{document}", false},
 		{"fragment", "\\section{Introduction}", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -11,7 +11,7 @@ import (
 const rootScanLimit = 1 << 20
 
 var (
-	documentClass = regexp.MustCompile(`\\documentclass\s*(\[[^]]*\]\s*)?\{[^{}\s]+\}`)
+	documentClass = regexp.MustCompile(`\\documentclass\s*(\[[^]]*\]\s*)?\{([^{}\s]+)\}`)
 	beginDocument = regexp.MustCompile(`\\begin\s*\{document\}`)
 )
 
@@ -31,8 +31,11 @@ func isRootCandidate(prefix []byte) bool {
 			text = append(text, tok.Raw...)
 		}
 	}
-	class := documentClass.FindIndex(text)
-	return class != nil && beginDocument.Match(text[class[1]:])
+	class := documentClass.FindSubmatchIndex(text)
+	if class == nil || string(text[class[4]:class[5]]) == "subfiles" {
+		return false // A subfile is part of another document.
+	}
+	return beginDocument.Match(text[class[1]:])
 }
 
 // Root returns the only root document, preferring declared roots. It returns

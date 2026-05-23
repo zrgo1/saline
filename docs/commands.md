@@ -46,8 +46,8 @@ characters, tabs, line breaks, or form feeds.
 
 ## Flatten a paper
 
-`flatten` prints the paper as one LaTeX text in reading order, with each `\input`
-and `\include` replaced by the file it names.
+`flatten` prints the paper as one LaTeX text in reading order, with each `\input`,
+`\include` and `\subfile` replaced by the file it names.
 
 ```sh
 go run ./cmd/saline flatten paper.tar.gz > paper.tex
@@ -63,7 +63,7 @@ main.tex:12:1: \input: "sections/gone" is not in the bundle
 
 Text after `\end{document}` is dropped. Commands in macro definitions and
 verbatim text are left alone. Conditionals such as `\iffalse`, `\includeonly`,
-local packages, and `\import` or `\subfile` are not followed.
+local packages, and `\import` are not followed.
 
 ## Extract statements
 
