@@ -5,6 +5,8 @@
   run.py run --model NAME [--repeat N] run every task with and without Saline
   run.py report                        summarize the results
 
+run and report are about the second round of tasks, or the first with --round 1.
+
 Agents run in Claude Code on its subscription. A run is refused if Claude Code
 would use an API key. Finished runs are kept, so run can be started again.
 """
@@ -27,7 +29,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 TASKS = sorted(p.name for p in (HERE / "tasks").iterdir() if (p / "check.py").exists())
-RESULTS = HERE / "results.jsonl"
+SECOND = ["attractor", "complement", "compress", "gossip", "peeling", "power_method", "preprocess", "secretary",
+          "two_stations", "ultrabubble"]
+ROUNDS = {1: [t for t in TASKS if t not in SECOND], 2: SECOND}
+RESULTS = {1: HERE / "results.jsonl", 2: HERE / "results-2.jsonl"}
 TRANSCRIPTS = REPO / "data" / "benchmark"
 ARMS = ["web", "web+saline"]
 TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "WebSearch", "WebFetch"]
@@ -203,19 +208,19 @@ def attempt_in(folder, task, arm, model, claude):
     }
 
 
-def finished():
+def finished(which):
     """Return the recorded runs, without those marked as excluded by hand."""
-    lines = RESULTS.read_text().splitlines() if RESULTS.exists() else []
+    lines = RESULTS[which].read_text().splitlines() if RESULTS[which].exists() else []
     return [r for r in map(json.loads, lines) if "excluded" not in r]
 
 
-def run(model, repeat, claude, tasks):
+def run(which, model, repeat, claude, tasks):
     if not selftest():
         sys.exit("the hidden tests are broken")
     if not (REPO / "bin" / "saline").exists():
         sys.exit("build Saline first: go build -o bin/saline ./cmd/saline")
     require_subscription(claude)
-    done = [(r["task"], r["arm"]) for r in finished()]
+    done = [(r["task"], r["arm"]) for r in finished(which)]
     todo = []
     for task in tasks:
         for arm in ARMS:
@@ -223,15 +228,15 @@ def run(model, repeat, claude, tasks):
     random.Random(len(todo)).shuffle(todo)  # So that neither arm always goes first.
     for n, (task, arm) in enumerate(todo, 1):
         record = attempt(task, arm, model, claude)
-        with RESULTS.open("a") as out:
+        with RESULTS[which].open("a") as out:
             out.write(json.dumps(record) + "\n")
         print(f"[{n}/{len(todo)}] {task} {arm}: {record['passed']}/{record['total']} in {record['seconds']} s", flush=True)
 
 
-def report():
-    records = finished()
+def report(which):
+    records = finished(which)
     print("| Task | " + " | ".join(ARMS) + " |\n|---|" + "---:|" * len(ARMS))
-    for task in TASKS:
+    for task in ROUNDS[which]:
         cells = [", ".join(f"{r['passed']}/{r['total']}" for r in records if (r["task"], r["arm"]) == (task, arm)) for arm in ARMS]
         print(f"| {task} | " + " | ".join(cells) + " |")
     print("\n| | " + " | ".join(ARMS) + " |\n|---|" + "---:|" * len(ARMS))
@@ -246,6 +251,7 @@ def report():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["selftest", "run", "report"])
+    parser.add_argument("--round", type=int, choices=ROUNDS, default=2)
     parser.add_argument("--model")
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--task", choices=TASKS, help="run only this task")
@@ -254,8 +260,10 @@ if __name__ == "__main__":
     if options.command == "selftest":
         sys.exit(not selftest())
     if options.command == "report":
-        report()
+        report(options.round)
+    elif options.task and options.task not in ROUNDS[options.round]:
+        parser.error(f"{options.task} is not in round {options.round}")
     elif not options.model:
         parser.error("run needs --model")
     else:
-        run(options.model, options.repeat, options.claude, [options.task] if options.task else TASKS)
+        run(options.round, options.model, options.repeat, options.claude, [options.task] if options.task else ROUNDS[options.round])

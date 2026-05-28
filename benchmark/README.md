@@ -1,22 +1,23 @@
 # Does Saline help an agent?
 
-A coding agent implements ten algorithms from recent papers, with and without
-Saline. Hidden tests then check each solution.
+A coding agent implements algorithms from recent papers, with and without Saline.
+Hidden tests then check each solution. There are two rounds of ten tasks. The
+second has not been run yet.
 
 ```sh
 python3 benchmark/run.py selftest             # no model needed
 go build -o bin/saline ./cmd/saline
-python3 benchmark/run.py run --model NAME
-python3 benchmark/run.py report
+python3 benchmark/run.py run --model NAME --repeat 3
+python3 benchmark/run.py report               # add --round 1 for the first round
 ```
 
 Running agents needs macOS, Claude Code signed in to a subscription, and for
 Saline runs the database and embedding server from the main README. The runner
 counts existing non-excluded results per task and setup, regardless of model.
-The checked-in results already satisfy the default of one run per setup; use
-`--repeat 2` to add another to each.
+The checked-in results of the first round already satisfy the default of one run
+per setup.
 
-## Method
+## Method of the first round
 
 - **Two setups.** Both have a shell, file tools, web search and web fetch, so
   either agent can read the papers on arXiv. One also has Saline's two tools.
@@ -47,7 +48,7 @@ The checked-in results already satisfy the default of one run per setup; use
 - An AI model (Claude) chose the tasks and wrote the tests and references.
 - The tasks test one algorithm at a time, not a whole project.
 
-## Results
+## Results of the first round
 
 One run per task and setup, on Claude Sonnet 5.5 in Claude Code 2.1.333,
 December 2026.
@@ -87,6 +88,31 @@ little. Scores can change from run to run.
 
 These runs came before `/tmp` was blocked and the prompt said so. Their
 transcripts show no agent reading files that another run had left.
+
+## Second round
+
+In the first round both setups solved 8 of 10, which left little room to see a
+difference in correctness. The second round asks about that. It was fixed as
+follows before any of it was run:
+
+- **Tasks.** The algorithms in the large set were put in a random order with a new
+  seed, one per paper, without the papers of the first round. A word filter removed
+  those that are random, or that train or query a model. Unlike before, algorithms
+  that need definitions from elsewhere in the paper were kept. The first ten were
+  taken whose answer is definite and depends on the paper's own rules. One was
+  passed over because its pseudocode and its text disagree.
+- **Prompts** also name the arXiv version, since a missing one spoiled a pair in the
+  first round. This helps the setup without Saline find the paper.
+- **Hidden tests.** References were also checked in a second way where there was
+  one, such as brute force, the paper's example, or the paper's pseudocode against
+  its definition.
+- **Runs.** Three per task and setup, 60 in all, on Claude Sonnet 5.5 as before.
+  Saline now also searches paragraphs.
+- **Measure.** The number of runs in which every hidden test passes, out of 30 per
+  setup. Time and tokens come second. A run only counts as missing if the
+  subscription's limit stops it, and it is then repeated.
+
+The limits above apply here too. Ten tasks run three times are still ten tasks.
 
 ## Follow-up: the text around a statement
 
