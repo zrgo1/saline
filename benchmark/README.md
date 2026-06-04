@@ -1,8 +1,10 @@
 # Does Saline help an agent?
 
 A coding agent implements algorithms from recent papers, with and without Saline.
-Hidden tests then check each solution. There are two rounds of ten tasks. The
-second has not been run yet.
+Hidden tests then check each solution. There are two rounds of ten tasks.
+
+**In neither round did Saline make solutions more often correct. It made them about
+twice as fast.**
 
 ```sh
 python3 benchmark/run.py selftest             # no model needed
@@ -14,8 +16,8 @@ python3 benchmark/run.py report               # add --round 1 for the first roun
 Running agents needs macOS, Claude Code signed in to a subscription, and for
 Saline runs the database and embedding server from the main README. The runner
 counts existing non-excluded results per task and setup, regardless of model.
-The checked-in results of the first round already satisfy the default of one run
-per setup.
+The checked-in results already satisfy one run per setup in the first round and
+three in the second.
 
 ## Method of the first round
 
@@ -113,6 +115,30 @@ follows before any of it was run:
   subscription's limit stops it, and it is then repeated.
 
 The limits above apply here too. Ten tasks run three times are still ten tasks.
+
+### Results of the second round
+
+Claude Sonnet 5.5 in Claude Code 2.1.358, December 2026. The records are in
+`results-2.jsonl`.
+
+| | Web | Web + Saline |
+|---|---:|---:|
+| Runs solved (every test passes) | 30 of 30 | 30 of 30 |
+| Median time | 31 s | 13 s |
+| Median input tokens, all models | 181,572 | 51,958 |
+| Median input tokens, Sonnet only | 54,850 | 51,958 |
+| Median output tokens, all models | 4,645 | 1,477 |
+
+- **The tasks were too easy to answer the question.** They were meant to be harder
+  than the first ten, but every run of both setups solved them. This cannot show
+  whether Saline helps with correctness. It does show that the model, given the
+  exact paper, can read it on the web and get these algorithms right.
+- **Saline was faster in all ten tasks**, by the median of three runs. The smallest
+  gain was in `complement`, whose definitions are spread over the paper. One of its
+  runs with Saline also downloaded the source from arXiv.
+- **The saving in input tokens is in reading web pages**, which Claude Code gives to
+  the smaller Claude Haiku. Sonnet itself read about as much in both setups.
+- No other run with Saline used the web. Every run without it read the paper there.
 
 ## Follow-up: the text around a statement
 
