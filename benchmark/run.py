@@ -5,7 +5,7 @@
   run.py run --model NAME [--repeat N] run every task with and without Saline
   run.py report                        summarize the results
 
-run and report are about the second round of tasks, or the first with --round 1.
+run and report are about the third round of tasks, unless --round says otherwise.
 
 Agents run in Claude Code on its subscription. A run is refused if Claude Code
 would use an API key. Finished runs are kept, so run can be started again.
@@ -31,11 +31,19 @@ REPO = HERE.parent
 TASKS = sorted(p.name for p in (HERE / "tasks").iterdir() if (p / "check.py").exists())
 SECOND = ["attractor", "complement", "compress", "gossip", "peeling", "power_method", "preprocess", "secretary",
           "two_stations", "ultrabubble"]
-ROUNDS = {1: [t for t in TASKS if t not in SECOND], 2: SECOND}
-RESULTS = {1: HERE / "results.jsonl", 2: HERE / "results-2.jsonl"}
+# The third round describes the problem and does not name the paper.
+PAPERS = {"attractor": "2509.08503", "copwin": "2611.31191", "gossip": "2602.22847", "hisa": "2603.28458",
+          "knapsack": "2609.06470", "peeling": "2610.00846", "power_method": "2611.12198", "preprocess": "2610.39992",
+          "prim": "2611.06092", "secretary": "2609.19016", "staircase": "2610.03277", "testing": "2608.30911",
+          "zorro": "2609.02851"}
+ROUNDS = {1: [t for t in TASKS if t not in SECOND], 2: SECOND, 3: sorted(PAPERS)}
+RESULTS = {1: HERE / "results.jsonl", 2: HERE / "results-2.jsonl", 3: HERE / "results-3.jsonl"}
+MEMORY_RUNS, LARGEST_ROUND = 2, 10
 TRANSCRIPTS = REPO / "data" / "benchmark"
 ARMS = ["web", "web+saline"]
+MEMORY = "memory"  # Neither web nor Saline. Tasks solved this way are left out of the third round.
 TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "WebSearch", "WebFetch"]
+MEMORY_TOOLS = ["Read", "Write", "Edit"]  # A shell could reach the web.
 RUN_LIMIT = 20 * 60  # Seconds.
 
 # Nothing else reaches the agent, so an API key in the shell cannot.
@@ -47,11 +55,24 @@ Use Python 3.9 and its standard library only. Follow the paper: where it defines
 
 """
 
-# The answers are in this repository, so agents may not read it. Nor may they
-# use /tmp, where one run could find papers that another downloaded.
+UNNAMED_PROMPT = """Implement the method for the problem below in a file named solution.py in the current directory.
+
+The method comes from a research paper on arXiv. You are not told which one. Find the paper and follow it: where it defines something in a particular way, that definition counts. Hidden tests compare your results with those of the paper's method, so a different method for the same problem can fail. Also write the arXiv identifier of the paper you followed, such as 1234.56789, to a file named paper.txt, or the word none if you did not find it. In that case, still implement what you think the method is.
+
+Use Python 3.9 and its standard library only. The functions must have exactly these names and parameters. Hidden tests will import solution.py and call them. Nobody can answer questions, so decide for yourself and finish. Keep temporary files in the current directory, because /tmp is blocked.
+
+"""
+
+# The answers are in this repository and in the logs of the agents that wrote it,
+# so agents may not read those, or reach the private copy on GitHub. Nor may they use /tmp or the downloads of other
+# runs, where one run could find papers that another used.
 SANDBOX = """(version 1)
 (allow default)
-(deny file-read* file-write* (subpath "{repo}") (subpath "/private/tmp"))
+(deny file-read* file-write* (subpath "{repo}") (subpath "/private/tmp") (subpath "{home}/.pi") (subpath "{home}/.codex")
+  (subpath "{home}/.ssh") (subpath "{home}/.config/gh"))
+(deny network-outbound (regex #"/docker[^/]*\\.sock$"))
+(deny file-read-data (subpath "{home}/.claude/projects") (literal "{home}/.claude/history.jsonl"))
+(allow file-read-data (regex #"^{home}/\\.claude/projects/[^/]*{run}"))
 """
 NO_SALINE = '(deny network-outbound (remote tcp "localhost:5433") (remote tcp "localhost:8080") (remote tcp "localhost:8091"))\n'
 GRADING = "(deny network*)\n(deny file-write*)\n"
@@ -79,14 +100,33 @@ def score(task, solution):
     return passed, count(task)
 
 
+def names(path):
+    return re.findall(r"def (\w+)\(", path.read_text())
+
+
+def renamed(task, solution):
+    """Give the functions of an unnamed task the names that its checks call."""
+    folder = HERE / "tasks" / task
+    pairs = zip(names(folder / "task.md"), names(folder / "unnamed.md"))
+    return types.SimpleNamespace(**{old: getattr(solution, new, None) for old, new in pairs})
+
+
+def sandbox(folder):
+    # Claude Code names a project folder after the working directory.
+    return SANDBOX.format(repo=REPO, home=Path.home(), run=re.sub(r"[^A-Za-z0-9]", "-", folder.name))
+
+
 def selftest():
     ok = True
     for task in TASKS:
         module = load(HERE / "tasks" / task / "check.py")
         passed, total = score(task, types.SimpleNamespace(**module.FUNCTIONS))
         wrong = [score(task, types.SimpleNamespace(**w))[0] for w in module.WRONG]
-        stated = re.findall(r"def (\w+)\(", (HERE / "tasks" / task / "task.md").read_text())
+        stated = names(HERE / "tasks" / task / "task.md")
         good = passed == total > 0 and all(n < total for n in wrong) and sorted(stated) == sorted(module.FUNCTIONS)
+        if task in PAPERS:
+            described = names(HERE / "tasks" / task / "unnamed.md")
+            good &= len(described) == len(stated) and not set(described) & set(stated)
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} {task:12} reference {passed}/{total}, wrong solutions {wrong}")
     return ok
@@ -106,7 +146,7 @@ def require_subscription(claude):
         sys.exit(f"refusing to run: Claude Code is not using a subscription (authMethod {status.get('authMethod')!r})")
 
 
-def grade(task, solution, folder):
+def grade(which, task, solution, folder):
     """Run the checks on untrusted code, without network or write access."""
     if not solution.exists():
         return 0, count(task), "no solution.py"
@@ -114,8 +154,11 @@ def grade(task, solution, folder):
     shutil.copytree(HERE / "tasks" / task, box / "tasks" / task)
     shutil.copy(__file__, box / "run.py")
     shutil.copy(solution, box / "solution.py")
-    profile = SANDBOX.format(repo=REPO) + GRADING
-    code = f"import run, pathlib; print('SCORE', *run.score({task!r}, run.load(pathlib.Path('solution.py'))))"
+    profile = sandbox(folder) + GRADING
+    loaded = "run.load(pathlib.Path('solution.py'))"
+    if which == 3:
+        loaded = f"run.renamed({task!r}, {loaded})"
+    code = f"import run, pathlib; print('SCORE', *run.score({task!r}, {loaded}))"
     try:
         done = subprocess.run(["sandbox-exec", "-p", profile, sys.executable, "-B", "-c", code], cwd=box,
                               env=environment(), capture_output=True, text=True, timeout=300)
@@ -127,19 +170,20 @@ def grade(task, solution, folder):
     return int(found[1]), int(found[2]), ""
 
 
-def attempt(task, arm, model, claude):
+def attempt(which, task, arm, model, claude):
     folder = Path(tempfile.mkdtemp(prefix="bench-")).resolve()
     try:
-        return attempt_in(folder, task, arm, model, claude)
+        return attempt_in(folder, which, task, arm, model, claude)
     finally:
         shutil.rmtree(folder)
 
 
-def attempt_in(folder, task, arm, model, claude):
+def attempt_in(folder, which, task, arm, model, claude):
     work, temporary = folder / "work", folder / "tmp"
     work.mkdir()
     temporary.mkdir()
-    servers, tools, profile = {}, list(TOOLS), SANDBOX.format(repo=REPO)
+    offered = MEMORY_TOOLS if arm == MEMORY else TOOLS
+    servers, tools, profile = {}, list(offered), sandbox(folder)
     if arm == "web+saline":
         shutil.copy(REPO / "bin" / "saline", folder / "saline")
         servers["saline"] = {"command": str(folder / "saline"), "args": ["mcp"]}
@@ -148,10 +192,12 @@ def attempt_in(folder, task, arm, model, claude):
         profile += NO_SALINE
     config = folder / "mcp.json"
     config.write_text(json.dumps({"mcpServers": servers}))
-    command = ["sandbox-exec", "-p", profile, claude, "-p", PROMPT + (HERE / "tasks" / task / "task.md").read_text(),
+    prompt = UNNAMED_PROMPT if which == 3 else PROMPT
+    prompt += (HERE / "tasks" / task / ("unnamed.md" if which == 3 else "task.md")).read_text()
+    command = ["sandbox-exec", "-p", profile, claude, "-p", prompt,
                "--model", model, "--output-format", "stream-json", "--verbose", "--no-session-persistence",
                "--setting-sources", "", "--disable-slash-commands", "--strict-mcp-config", "--mcp-config", str(config),
-               "--permission-mode", "dontAsk", "--tools", ",".join(TOOLS), "--allowedTools", ",".join(tools)]
+               "--permission-mode", "dontAsk", "--tools", ",".join(offered), "--allowedTools", ",".join(tools)]
     start = time.time()
     agent = subprocess.Popen(command, cwd=work, env=environment() | {
         "TMPDIR": str(temporary), "CLAUDE_CODE_TMPDIR": str(temporary), "TMPPREFIX": str(temporary / "zsh")}, stdin=subprocess.DEVNULL,
@@ -193,7 +239,9 @@ def attempt_in(folder, task, arm, model, claude):
         sys.exit(f"stopped: the agent did not finish: {last.get('result') or ''.join(errors)[-500:]}")
 
     solution = work / "solution.py"
-    passed, total, problem = grade(task, solution, folder)
+    passed, total, problem = grade(which, task, solution, folder)
+    paper = work / "paper.txt"
+    paper = {"paper": paper.read_text().strip() if paper.exists() else ""} if which == 3 else {}
     calls = [part for e in events if e.get("type") == "assistant" for part in e["message"]["content"] if part.get("type") == "tool_use"]
     usage = last.get("modelUsage", {}).values()  # Includes the small model that reads web pages.
     return {
@@ -204,7 +252,7 @@ def attempt_in(folder, task, arm, model, claude):
         "output_tokens": sum(u.get("outputTokens", 0) for u in usage),
         "tools": {n: sum(c["name"] == n for c in calls) for n in sorted({c["name"] for c in calls})},
         "timed_out": not last, "transcript": name,
-        "solution": solution.read_text() if solution.exists() else None,
+        "solution": solution.read_text() if solution.exists() else None, **paper,
     }
 
 
@@ -214,20 +262,38 @@ def finished(which):
     return [r for r in map(json.loads, lines) if "excluded" not in r]
 
 
-def run(which, model, repeat, claude, tasks):
+def found(record):
+    return PAPERS[record["task"]] in record["paper"]
+
+
+def kept():
+    """Return the third round's tasks: a fixed random order of those that no run from memory solved."""
+    solved = {r["task"] for r in finished(3) if r["arm"] == MEMORY and r["passed"] == r["total"]}
+    order = random.Random(2032).sample(sorted(PAPERS), len(PAPERS))
+    return [t for t in order if t not in solved][:LARGEST_ROUND]
+
+
+def run(which, model, repeat, claude, task):
     if not selftest():
         sys.exit("the hidden tests are broken")
     if not (REPO / "bin" / "saline").exists():
         sys.exit("build Saline first: go build -o bin/saline ./cmd/saline")
     require_subscription(claude)
+    if which == 3:
+        run_all(which, model, MEMORY_RUNS, claude, [task] if task else ROUNDS[3], [MEMORY])
+    tasks = kept() if which == 3 else ROUNDS[which]
+    run_all(which, model, repeat, claude, [t for t in tasks if task in (None, t)], ARMS)
+
+
+def run_all(which, model, repeat, claude, tasks, arms):
     done = [(r["task"], r["arm"]) for r in finished(which)]
     todo = []
     for task in tasks:
-        for arm in ARMS:
+        for arm in arms:
             todo += [(task, arm)] * (repeat - done.count((task, arm)))
     random.Random(len(todo)).shuffle(todo)  # So that neither arm always goes first.
     for n, (task, arm) in enumerate(todo, 1):
-        record = attempt(task, arm, model, claude)
+        record = attempt(which, task, arm, model, claude)
         with RESULTS[which].open("a") as out:
             out.write(json.dumps(record) + "\n")
         print(f"[{n}/{len(todo)}] {task} {arm}: {record['passed']}/{record['total']} in {record['seconds']} s", flush=True)
@@ -235,12 +301,19 @@ def run(which, model, repeat, claude, tasks):
 
 def report(which):
     records = finished(which)
+    if which == 3:
+        solved = [t for t in ROUNDS[3] if any(r["task"] == t and r["arm"] == MEMORY and r["passed"] == r["total"] for r in records)]
+        print("Solved from memory, so left out:", ", ".join(solved) or "none", "\n")
+    tasks = kept() if which == 3 else ROUNDS[which]
+    records = [r for r in records if r["task"] in tasks and r["arm"] in ARMS]
     print("| Task | " + " | ".join(ARMS) + " |\n|---|" + "---:|" * len(ARMS))
-    for task in ROUNDS[which]:
+    for task in tasks:
         cells = [", ".join(f"{r['passed']}/{r['total']}" for r in records if (r["task"], r["arm"]) == (task, arm)) for arm in ARMS]
         print(f"| {task} | " + " | ".join(cells) + " |")
     print("\n| | " + " | ".join(ARMS) + " |\n|---|" + "---:|" * len(ARMS))
     rows = {"Runs": len, "Solved (every test passes)": lambda rs: sum(r["passed"] == r["total"] for r in rs)}
+    if which == 3:
+        rows["Named the right paper"] = lambda rs: sum(map(found, rs))
     for label, key in [("Median seconds", "seconds"), ("Median turns", "turns"), ("Median input tokens", "input_tokens"), ("Median output tokens", "output_tokens")]:
         rows[label] = lambda rs, key=key: round(statistics.median(r[key] or 0 for r in rs)) if rs else ""
     for label, value in rows.items():
@@ -251,7 +324,7 @@ def report(which):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["selftest", "run", "report"])
-    parser.add_argument("--round", type=int, choices=ROUNDS, default=2)
+    parser.add_argument("--round", type=int, choices=ROUNDS, default=3)
     parser.add_argument("--model")
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--task", choices=TASKS, help="run only this task")
@@ -266,4 +339,4 @@ if __name__ == "__main__":
     elif not options.model:
         parser.error("run needs --model")
     else:
-        run(options.round, options.model, options.repeat, options.claude, [options.task] if options.task else ROUNDS[options.round])
+        run(options.round, options.model, options.repeat, options.claude, options.task)

@@ -1,16 +1,17 @@
 # Does Saline help an agent?
 
 A coding agent implements algorithms from recent papers, with and without Saline.
-Hidden tests then check each solution. There are two rounds of ten tasks.
+Hidden tests then check each solution. There are three
+rounds, and the third has not been run yet.
 
-**In neither round did Saline make solutions more often correct. It made them about
+**In neither of the first two rounds did Saline make solutions more often correct. It made them about
 twice as fast.**
 
 ```sh
 python3 benchmark/run.py selftest             # no model needed
 go build -o bin/saline ./cmd/saline
 python3 benchmark/run.py run --model NAME --repeat 3
-python3 benchmark/run.py report               # add --round 1 for the first round
+python3 benchmark/run.py report               # add --round 1 or 2 for earlier rounds
 ```
 
 Running agents needs macOS, Claude Code signed in to a subscription, and for
@@ -139,6 +140,36 @@ Claude Sonnet 5.5 in Claude Code 2.1.358, December 2026. The records are in
 - **The saving in input tokens is in reading web pages**, which Claude Code gives to
   the smaller Claude Haiku. Sonnet itself read about as much in both setups.
 - No other run with Saline used the web. Every run without it read the paper there.
+
+## Third round
+
+The first two rounds named the paper. The third describes the problem in plain
+words and leaves finding the paper to the agent. It was fixed as follows before any
+of it was run:
+
+- **Tasks.** The algorithms of the first two rounds, with the same hidden tests.
+  Agents solved nearly all of them when told the paper, so a failure now mostly
+  means that they did not find it. Seven of the 20 were left out by judgment. For
+  `cat_label`, `complement`, `density`, `two_stations` and `vaccination`, a
+  description gives the method away or the problem alone fixes the answer.
+  `compress` and `ultrabubble` are steps that mean nothing outside their paper.
+- **Descriptions** are in `unnamed.md` of each task. Claude, which knew the papers,
+  wrote them in its own words and without trying them in Saline. Functions have new
+  names. No description shares four words in a row with its paper's title or
+  abstract, except "one unit of time" in `testing`.
+- **Runs from memory.** Each task first goes twice to an agent without the web,
+  Saline or a shell. A task that either run solves is left out, since it does not
+  need the paper. Of the rest, the first ten in a fixed random order are kept.
+- **Runs.** Three per kept task and setup, on Claude Sonnet 5.5.
+- **Measure.** The number of runs in which every hidden test passes. Second is the
+  number that name the right paper in `paper.txt`. Time and tokens come after that.
+- **Isolation.** Agents can no longer read the logs of other agents on the machine,
+  downloads of other runs, or this repository's private copy on GitHub, and cannot
+  use Docker, through which the database could be reached.
+
+**This round favors Saline.** Every paper is among the 1,048 in its index, while the
+web has all of arXiv. It shows what Saline adds when the right paper is indexed, and
+says nothing about how often that is so.
 
 ## Follow-up: the text around a statement
 
