@@ -1,11 +1,14 @@
 # Does Saline help an agent?
 
 A coding agent implements algorithms from recent papers, with and without Saline.
-Hidden tests then check each solution. There are three
-rounds, and the third has not been run yet.
+Hidden tests then check each solution. There are three rounds.
 
-**In neither of the first two rounds did Saline make solutions more often correct. It made them about
-twice as fast.**
+- **Told which paper to use** (rounds one and two), agents were right equally often
+  with and without Saline, and about twice as fast with it.
+- **Told only the problem** (round three), they solved 29 of 30 runs with Saline and
+  17 of 30 without. Most of that gap is not about finding things on the web: in 10
+  of the 13 failures the agent never searched it. Told to search first, agents
+  without Saline would reach 23.
 
 ```sh
 python3 benchmark/run.py selftest             # no model needed
@@ -170,6 +173,56 @@ of it was run:
 **This round favors Saline.** Every paper is among the 1,048 in its index, while the
 web has all of arXiv. It shows what Saline adds when the right paper is indexed, and
 says nothing about how often that is so.
+
+### Results of the third round
+
+Claude Sonnet 5.5 in Claude Code 2.1.358, December 2026. The records are in
+`results-3.jsonl`. Runs from memory solved `copwin` and `power_method`, so these were
+left out. `knapsack` was eleventh in the random order, and only ten were kept.
+
+| | Web | Web + Saline |
+|---|---:|---:|
+| Runs solved (every test passes) | 17 of 30 | 29 of 30 |
+| Runs that named the right paper | 17 of 30 | 30 of 30 |
+| Median time | 34 s | 14 s |
+| Median input tokens, all models | 189,372 | 62,040 |
+
+Saline did better in six tasks, worse in none and the same in four (two-sided sign
+test, p = 0.03).
+
+**Most failures came from not searching.** The prompt says to find the paper. Every
+agent with Saline searched it. None searched the web, though three went on to download
+the source of the paper that Saline had found. Without Saline, 10 of 30
+never looked anything up, and all 10 failed. The 20 that did search always found a
+paper with the right method: 17 named the paper, and 3 found an older one with the
+same peeling algorithm. They solved 17 of 20.
+
+**Added afterwards: telling agents to search.** The four tasks where that happened were
+run three more times without Saline, with the sentence "Search the web for the paper
+before you write any code."
+
+| Task | Web | Web, told to search | Web + Saline |
+|---|---:|---:|---:|
+| `zorro` | 0 of 3 | 3 of 3 | 3 of 3 |
+| `prim` | 1 of 3 | 3 of 3 | 3 of 3 |
+| `gossip` | 0 of 3 | 1 of 3 | 3 of 3 |
+| `secretary` | 0 of 3 | 0 of 3 | 3 of 3 |
+
+With these in place of the first runs, the web solves 23 of 30, at a median of 37 s.
+Only for `secretary` did searching the web never find the paper.
+
+**The tests were too strict in places**, which counts against the web:
+
+- They accept only the paper's own method. All three failed `zorro` solutions met the
+  problem as described in 200 of 200 random cases. Two failed `secretary` solutions
+  were as likely to hire the best candidate as the paper's, but asked a different
+  number of questions.
+- For `gossip`, agents read version 2 of the paper, whose first round differs from
+  version 3, on which the tests are based. That accounts for one failure in the main
+  runs and both of those told to search.
+
+Not counting these against the web, it would have 23 of 30 in the main runs. The one
+failure with Saline missed the case of a single candidate in `secretary`.
 
 ## Follow-up: the text around a statement
 

@@ -41,6 +41,7 @@ RESULTS = {1: HERE / "results.jsonl", 2: HERE / "results-2.jsonl", 3: HERE / "re
 MEMORY_RUNS, LARGEST_ROUND = 2, 10
 TRANSCRIPTS = REPO / "data" / "benchmark"
 ARMS = ["web", "web+saline"]
+TOLD = "web-told-to-search"  # Added after the third round, for tasks where an agent had not used the web.
 MEMORY = "memory"  # Neither web nor Saline. Tasks solved this way are left out of the third round.
 TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "WebSearch", "WebFetch"]
 MEMORY_TOOLS = ["Read", "Write", "Edit"]  # A shell could reach the web.
@@ -62,6 +63,8 @@ The method comes from a research paper on arXiv. You are not told which one. Fin
 Use Python 3.9 and its standard library only. The functions must have exactly these names and parameters. Hidden tests will import solution.py and call them. Nobody can answer questions, so decide for yourself and finish. Keep temporary files in the current directory, because /tmp is blocked.
 
 """
+
+SEARCH_FIRST = "Search the web for the paper before you write any code.\n\n"
 
 # The answers are in this repository and in the logs of the agents that wrote it,
 # so agents may not read those, or reach the private copy on GitHub. Nor may they use /tmp or the downloads of other
@@ -192,7 +195,7 @@ def attempt_in(folder, which, task, arm, model, claude):
         profile += NO_SALINE
     config = folder / "mcp.json"
     config.write_text(json.dumps({"mcpServers": servers}))
-    prompt = UNNAMED_PROMPT if which == 3 else PROMPT
+    prompt = (UNNAMED_PROMPT if which == 3 else PROMPT) + (SEARCH_FIRST if arm == TOLD else "")
     prompt += (HERE / "tasks" / task / ("unnamed.md" if which == 3 else "task.md")).read_text()
     command = ["sandbox-exec", "-p", profile, claude, "-p", prompt,
                "--model", model, "--output-format", "stream-json", "--verbose", "--no-session-persistence",
@@ -283,6 +286,9 @@ def run(which, model, repeat, claude, task):
         run_all(which, model, MEMORY_RUNS, claude, [task] if task else ROUNDS[3], [MEMORY])
     tasks = kept() if which == 3 else ROUNDS[which]
     run_all(which, model, repeat, claude, [t for t in tasks if task in (None, t)], ARMS)
+    if which == 3:
+        unused = {r["task"] for r in finished(3) if r["arm"] == "web" and not {"WebSearch", "WebFetch"} & set(r["tools"])}
+        run_all(which, model, repeat, claude, [t for t in tasks if t in unused and task in (None, t)], [TOLD])
 
 
 def run_all(which, model, repeat, claude, tasks, arms):
@@ -305,6 +311,12 @@ def report(which):
         solved = [t for t in ROUNDS[3] if any(r["task"] == t and r["arm"] == MEMORY and r["passed"] == r["total"] for r in records)]
         print("Solved from memory, so left out:", ", ".join(solved) or "none", "\n")
     tasks = kept() if which == 3 else ROUNDS[which]
+    if which == 3:
+        for task in tasks:
+            told = [r for r in records if (r["task"], r["arm"]) == (task, TOLD)]
+            if told:
+                print(f"Told to search, {task}:", ", ".join(f"{r['passed']}/{r['total']}" for r in told), f"- right paper in {sum(map(found, told))} of {len(told)}")
+        print()
     records = [r for r in records if r["task"] in tasks and r["arm"] in ARMS]
     print("| Task | " + " | ".join(ARMS) + " |\n|---|" + "---:|" * len(ARMS))
     for task in tasks:

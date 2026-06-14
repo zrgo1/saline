@@ -28,7 +28,8 @@ uses. (Paper by Lindermayr, Megow and Rapp, CC BY 4.0.)
 | **Search**, 34 questions written from statements | The right statement came first for 26 and in the top ten for all 34. Searching statements only, it came first for 27. |
 | **Search**, 20 questions written without the papers | Only 2 had an answer in the top five, before Saline searched paragraphs. Most were about results that these papers do not cover. |
 | **Speed**, on an M5 Max | A search takes about 160 ms, or 40 ms for statements only. Indexing 1,000 papers takes 40 s, plus about 45 minutes to embed them the first time. |
-| **Coding agents**, 10 algorithms to implement, 3 runs each | Every run was solved, with Saline or with the web alone. The median time fell from 31 s to 13 s, and input tokens from 182,000 to 52,000. |
+| **Coding agents, told the paper**, 10 algorithms, 3 runs each | Every run was solved, with Saline or with the web alone. The median time fell from 31 s to 13 s, and input tokens from 182,000 to 52,000. |
+| **Coding agents, told only the problem**, 10 algorithms, 3 runs each | 29 of 30 solved with Saline, 17 with the web alone. In 10 of the 13 failures the agent never searched the web. Telling it to would bring the web to 23. |
 
 What these numbers do not show:
 
@@ -38,10 +39,11 @@ What these numbers do not show:
   a real search.
 - The 34 questions were scored several times as search changed. Choices were
   made on 34 other questions.
-- Saline made agents faster, not more accurate. All the papers were in the index,
-  and the prompts named them. The tokens saved are mostly those of a small model
-  that reads web pages. An earlier round, with one run each, solved 8 of 10 both
-  ways.
+- All the papers in the agent tests were in the index, which favors Saline. When the
+  prompt named the paper, Saline made agents faster, not more accurate. When it did
+  not, much of the gain came from agents using Saline without being told to, while
+  they often skipped the web. The hidden tests also rejected some good answers from
+  the web. The tokens saved are mostly those of a small model that reads web pages.
 
 The method and full results are in [`corpus/README.md`](corpus/README.md) for
 extraction and search, and [`benchmark/README.md`](benchmark/README.md) for
