@@ -58,6 +58,7 @@ You need Go 1.26, Docker, and [llama.cpp](https://github.com/ggml-org/llama.cpp)
 ```sh
 docker compose up -d --wait                    # Postgres, open only to this machine
 go build -o bin/saline ./cmd/saline
+bin/saline migrate                             # create the tables
 go run ./cmd/eval fetch corpus/pilot.json      # download five papers from arXiv
 bin/saline index corpus/pilot.json
 ```
@@ -81,6 +82,9 @@ bin/saline search "compress data with many computers in few rounds"
 which take over two hours to download. `embed` can be stopped and started again.
 Indexing a paper again replaces its text, and keeps the vectors of what did not
 change.
+
+After an upgrade, a command may ask you to run `saline migrate` again. Only that
+command changes the tables, and searching needs no more than read access.
 
 Set `SALINE_DATABASE_URL` or `SALINE_EMBED_URL` to use other servers.
 

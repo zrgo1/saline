@@ -3,7 +3,6 @@ package store
 
 import (
 	"context"
-	_ "embed"
 	"errors"
 	"fmt"
 	"os"
@@ -18,9 +17,6 @@ import (
 	"saline/internal/statement"
 )
 
-//go:embed schema.sql
-var schema string
-
 // maxSearchText keeps a statement's search vector under Postgres's 1 MB limit.
 const maxSearchText = 200_000
 
@@ -31,7 +27,7 @@ type Store struct {
 	Ranking Ranking
 }
 
-// Open connects to the database and creates any missing tables.
+// Open connects to a database that Migrate has prepared. It changes nothing.
 func Open(ctx context.Context, url string) (*Store, error) {
 	config, err := pgxpool.ParseConfig(url)
 	if err != nil {
@@ -44,7 +40,7 @@ func Open(ctx context.Context, url string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	if _, err := pool.Exec(ctx, schema); err != nil {
+	if err := checkVersion(ctx, pool); err != nil {
 		pool.Close()
 		return nil, err
 	}
@@ -247,12 +243,18 @@ func (s *Store) Keys(ctx context.Context) (map[string]bool, error) {
 const DefaultURL = "postgres://saline:saline@localhost:5433/saline"
 
 // OpenDefault opens the database at SALINE_DATABASE_URL or DefaultURL.
-func OpenDefault(ctx context.Context) (*Store, error) {
-	url := os.Getenv("SALINE_DATABASE_URL")
-	if url == "" {
-		url = DefaultURL
+func OpenDefault(ctx context.Context) (*Store, error) { return Open(ctx, databaseURL()) }
+
+// MigrateDefault is Migrate for the same database as OpenDefault.
+func MigrateDefault(ctx context.Context) (from, to int, err error) {
+	return Migrate(ctx, databaseURL())
+}
+
+func databaseURL() string {
+	if url := os.Getenv("SALINE_DATABASE_URL"); url != "" {
+		return url
 	}
-	return Open(ctx, url)
+	return DefaultURL
 }
 
 func searchText(s string) string {

@@ -19,8 +19,8 @@ import (
 	"saline/internal/statement"
 )
 
-// open returns a store in a new schema that is dropped after the test.
-func open(t *testing.T) *Store {
+// emptySchema returns the URL of a new schema that is dropped after the test.
+func emptySchema(t *testing.T) string {
 	t.Helper()
 	base := os.Getenv("SALINE_TEST_DATABASE_URL")
 	if base == "" {
@@ -47,7 +47,17 @@ func open(t *testing.T) *Store {
 	values := u.Query()
 	values.Set("search_path", name+",public") // The vector type is in public.
 	u.RawQuery = values.Encode()
-	s, err := Open(ctx, u.String())
+	return u.String()
+}
+
+// open returns a store in a new schema that is dropped after the test.
+func open(t *testing.T) *Store {
+	t.Helper()
+	ctx, url := context.Background(), emptySchema(t)
+	if _, _, err := Migrate(ctx, url); err != nil {
+		t.Fatal(err)
+	}
+	s, err := Open(ctx, url)
 	if err != nil {
 		t.Fatal(err)
 	}

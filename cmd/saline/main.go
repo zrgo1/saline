@@ -21,13 +21,14 @@ const usage = `usage:
   saline inspect <file>
   saline flatten <file> [root]
   saline extract <file> [root]
+  saline migrate           create the tables, or update them after an upgrade
   saline index <manifest>
   saline embed             add vectors to what has none
   saline search <query> [kind]   kind is statement, paragraph, or a name such as algorithm
   saline serve [address]   HTTP API and MCP, by default on 127.0.0.1:8080
   saline mcp               MCP over standard input and output
 
-The last five use the database at SALINE_DATABASE_URL, by default the one in
+The last six use the database at SALINE_DATABASE_URL, by default the one in
 compose.yaml, and an embedding server at SALINE_EMBED_URL, by default
 ` + embed.DefaultURL + `. Without that server, search uses keywords only.`
 
@@ -47,6 +48,8 @@ func main() {
 		err = flatten(args[1], arg(2))
 	case command == "extract" && (n == 1 || n == 2):
 		err = extract(args[1], arg(2))
+	case command == "migrate" && n == 0:
+		err = migrate()
 	case command == "index" && n == 1:
 		err = index(args[1])
 	case command == "embed" && n == 0:
@@ -131,6 +134,20 @@ func load(path string) (source.Bundle, error) {
 	}
 	defer file.Close()
 	return source.Load(file)
+}
+
+// migrate is the only command that changes the tables.
+func migrate() error {
+	from, to, err := store.MigrateDefault(context.Background())
+	if err != nil {
+		return err
+	}
+	if from == to {
+		fmt.Printf("the database is up to date, at version %d\n", to)
+	} else {
+		fmt.Printf("updated the database from version %d to %d\n", from, to)
+	}
+	return nil
 }
 
 // index extracts and stores every paper in a manifest. A paper that cannot be
