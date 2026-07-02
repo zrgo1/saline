@@ -49,6 +49,9 @@ func Open(ctx context.Context, url string) (*Store, error) {
 
 func (s *Store) Close() { s.pool.Close() }
 
+// Ping reports whether the database can be reached.
+func (s *Store) Ping(ctx context.Context) error { return s.pool.Ping(ctx) }
+
 // PutPaper stores a paper and what was read from it, replacing any earlier
 // version. Statements whose text did not change keep their vectors, which are
 // slow to make.

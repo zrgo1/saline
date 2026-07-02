@@ -1,19 +1,32 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"saline/internal/store"
 )
 
-// Handler serves the JSON API under /v1 and MCP at /mcp.
+// Handler serves the JSON API under /v1 and MCP at /mcp. /healthz answers while
+// the program runs, and /readyz only while it can also reach the database. Search
+// still works by keywords without the embedding server, so neither checks that.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /healthz", func(http.ResponseWriter, *http.Request) {})
+	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		defer cancel()
+		if err := s.Store.Ping(ctx); err != nil {
+			s.Log.Warn("not ready", "error", err)
+			http.Error(w, "the database cannot be reached", http.StatusServiceUnavailable)
+		}
+	})
 	mux.HandleFunc("GET /v1/search", func(w http.ResponseWriter, r *http.Request) {
 		params := r.URL.Query()
 		limit := 0

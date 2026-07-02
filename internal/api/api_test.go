@@ -36,6 +36,13 @@ func embed(_ context.Context, query string) ([]float32, error) {
 	return []float32{1}, nil
 }
 
+func (f *fakeStore) Ping(context.Context) error {
+	if f.fail {
+		return errors.New("password is hunter2")
+	}
+	return nil
+}
+
 func (f *fakeStore) Search(_ context.Context, q store.Query) ([]store.Result, error) {
 	f.query = q
 	if f.fail {
@@ -87,6 +94,8 @@ func TestHTTP(t *testing.T) {
 		{"/v1/statements/math/01v2/s/a.tex:7", 200, `"unresolved_labels":["eq:gone"]`},
 		{"/v1/statements/other", 404, "not found"},
 		{"/v2", 404, ""},
+		{"/healthz", 200, ""},
+		{"/readyz", 200, ""},
 	} {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest("GET", tc.url, nil))
@@ -110,10 +119,12 @@ func TestHTTP(t *testing.T) {
 	}
 
 	db.fail = true
-	w = httptest.NewRecorder()
-	h.ServeHTTP(w, httptest.NewRequest("GET", "/v1/search?q=a", nil))
-	if w.Code != 500 || strings.Contains(w.Body.String(), "hunter2") {
-		t.Errorf("failure: got %d %s", w.Code, w.Body)
+	for url, status := range map[string]int{"/v1/search?q=a": 500, "/readyz": 503, "/healthz": 200} {
+		w = httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", url, nil))
+		if w.Code != status || strings.Contains(w.Body.String(), "hunter2") {
+			t.Errorf("%s without a database: got %d %s", url, w.Code, w.Body)
+		}
 	}
 }
 

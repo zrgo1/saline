@@ -22,6 +22,7 @@ const (
 
 // Store is the part of store.Store that the API needs.
 type Store interface {
+	Ping(ctx context.Context) error
 	Search(ctx context.Context, q store.Query) ([]store.Result, error)
 	Get(ctx context.Context, key string) (store.Detail, error)
 	WithLabels(ctx context.Context, paperID string, labels []string) ([]store.Result, error)
