@@ -1,0 +1,6 @@
+# Only what the images need. Papers and experiments stay out.
+*
+!cmd
+!internal
+!go.mod
+!go.sum

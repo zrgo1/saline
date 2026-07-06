@@ -1,0 +1,26 @@
+api:
+  image: {repository: saline, tag: dev}
+  replicas: 2
+  resources:
+    requests: {cpu: 100m, memory: 64Mi}
+    limits: {memory: 256Mi}
+
+embeddings:
+  image: {repository: saline-embeddings, tag: dev}
+  replicas: 1
+  threads: 2
+  resources:
+    requests: {cpu: "1", memory: 1200Mi}
+    limits: {memory: 2Gi}
+
+database:
+  image: pgvector/pgvector:1.0.0-pg18
+  storage: 20Gi
+  sharedBuffers: 1GB
+  resources:
+    requests: {cpu: 500m, memory: 1500Mi}
+    limits: {memory: 3Gi}
+
+# A secret made outside the chart, with the keys admin-password and
+# reader-password. Both must be safe in a URL.
+databaseSecret: saline-database

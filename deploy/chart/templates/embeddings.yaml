@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-embeddings
+  labels: &labels
+    {{- include "saline.labels" . | nindent 4 }}
+    app.kubernetes.io/component: embeddings
+spec:
+  replicas: {{ .Values.embeddings.replicas }}
+  selector:
+    matchLabels: *labels
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      {{- include "saline.podSecurity" . | nindent 6 }}
+      containers:
+        - name: embeddings
+          image: "{{ .Values.embeddings.image.repository }}:{{ .Values.embeddings.image.tag }}"
+          env:
+            - name: LLAMA_ARG_THREADS
+              value: {{ .Values.embeddings.threads | quote }}
+          ports:
+            - {name: http, containerPort: 8080}
+          # Loading the model takes a while.
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 2
+            failureThreshold: 60
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            timeoutSeconds: 5
+          lifecycle:
+            preStop:
+              sleep: {seconds: 5}
+          resources:
+            {{- toYaml .Values.embeddings.resources | nindent 12 }}
+          {{- include "saline.containerSecurity" . | nindent 10 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-embeddings
+  labels:
+    {{- include "saline.labels" . | nindent 4 }}
+    app.kubernetes.io/component: embeddings
+spec:
+  selector:
+    {{- include "saline.labels" . | nindent 4 }}
+    app.kubernetes.io/component: embeddings
+  ports:
+    - {name: http, port: 80, targetPort: http}

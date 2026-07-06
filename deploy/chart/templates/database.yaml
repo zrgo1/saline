@@ -1,0 +1,96 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-database
+  labels: &labels
+    {{- include "saline.labels" . | nindent 4 }}
+    app.kubernetes.io/component: database
+spec:
+  serviceName: {{ .Release.Name }}-database
+  selector:
+    matchLabels: *labels
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: postgres
+          image: {{ .Values.database.image }}
+          args: [-c, "shared_buffers={{ .Values.database.sharedBuffers }}", -c, max_connections=50]
+          env:
+            - {name: POSTGRES_USER, value: saline}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.databaseSecret }}, key: admin-password}
+            - name: READER_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.databaseSecret }}, key: reader-password}
+          ports:
+            - {name: postgres, containerPort: 5432}
+          # Over TCP, which Postgres opens only after the first setup.
+          readinessProbe:
+            exec: {command: [pg_isready, -U, saline, -h, 127.0.0.1]}
+            timeoutSeconds: 5
+          startupProbe:
+            exec: {command: [pg_isready, -U, saline, -h, 127.0.0.1]}
+            periodSeconds: 2
+            failureThreshold: 150
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql}
+            - {name: setup, mountPath: /docker-entrypoint-initdb.d}
+            - {name: run, mountPath: /var/run/postgresql}
+            - {name: tmp, mountPath: /tmp}
+            - {name: shm, mountPath: /dev/shm}
+          resources:
+            {{- toYaml .Values.database.resources | nindent 12 }}
+          {{- include "saline.containerSecurity" . | nindent 10 }}
+      volumes:
+        - name: setup
+          configMap: {name: {{ .Release.Name }}-database-setup}
+        - {name: run, emptyDir: {}}
+        - {name: tmp, emptyDir: {}}
+        # For parallel queries and index builds. The default is only 64 MB.
+        - {name: shm, emptyDir: {medium: Memory, sizeLimit: 512Mi}}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: {{ .Values.database.storage }}}
+---
+# Runs once, when the volume is empty.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-database-setup
+  labels:
+    {{- include "saline.labels" . | nindent 4 }}
+data:
+  reader.sh: |
+    psql -v ON_ERROR_STOP=1 -U saline -d saline -v password="$READER_PASSWORD" <<'SQL'
+    CREATE ROLE saline_reader LOGIN PASSWORD :'password' IN ROLE pg_read_all_data;
+    ALTER ROLE saline_reader SET statement_timeout = '20s';
+    SQL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-database
+  labels:
+    {{- include "saline.labels" . | nindent 4 }}
+    app.kubernetes.io/component: database
+spec:
+  clusterIP: None
+  selector:
+    {{- include "saline.labels" . | nindent 4 }}
+    app.kubernetes.io/component: database
+  ports:
+    - {name: postgres, port: 5432}
