@@ -44,3 +44,24 @@ jobs:
           SALINE_TEST_DATABASE_URL: postgres://saline:saline@localhost:5432/saline
       - name: Check the benchmark's hidden tests
         run: python3 benchmark/run.py selftest
+
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Check the Terraform files, without an AWS account
+        working-directory: deploy/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -lockfile=readonly
+          terraform validate
+          terraform test
+      - run: shellcheck deploy/terraform/server.sh
+      - run: helm lint --strict deploy/chart

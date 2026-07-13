@@ -4,7 +4,9 @@ The chart in `chart/` runs the API, the embedding server and Postgres. Only the 
 may reach the other two, and it may only read the database. Before an API pod starts,
 it brings the tables up to date.
 
-It is meant for one server with 2 CPUs and 8 GB of memory. Nothing is deployed yet.
+`terraform/` describes the AWS side: one server with 2 CPUs and 8 GB of memory that
+runs [k3s](https://k3s.io), its network, a place for images and database copies, and
+a budget alert. Nothing is deployed yet.
 
 ## Try it locally
 
@@ -46,3 +48,39 @@ cloud server has slower cores.
 | Failed requests during an update of the API | 0 of 89 |
 | Failed requests while the embedding server was gone | 0 of 42, by keywords only |
 | Failed requests while the database restarted | 1 of 67 |
+
+## AWS
+
+One `t4g.large` costs about $55 a month in `us-east-1`, with its disk and address.
+EKS with RDS and a load balancer would be about five times that.
+
+- **No open ports** except 80 and 443. A shell goes through Session Manager.
+- **No stored keys.** The server and GitHub Actions each take a role with only what
+  they need. GitHub can push images from the main branch, and nothing else.
+- **No passwords in Git or in Terraform's state.** Terraform makes them and puts them
+  in Parameter Store, where the server reads them.
+- **The server can be replaced.** `server.sh` sets it up from nothing, and the papers
+  come from a copy in S3.
+- **A busy server slows down** and does not cost extra, unless `cpu_credits` is set to
+  `unlimited`.
+
+Terraform keeps its state in a bucket, which has to exist first:
+
+```sh
+cd deploy/terraform
+export AWS_REGION=us-east-1
+bucket=saline-terraform-$(aws sts get-caller-identity --query Account --output text)
+aws s3api create-bucket --bucket "$bucket"
+aws s3api put-bucket-versioning --bucket "$bucket" --versioning-configuration Status=Enabled
+terraform init -backend-config="bucket=$bucket" -backend-config="region=$AWS_REGION"
+```
+
+A new server has no CPU credits saved up, so let it use extra ones while it is set up.
+**This starts costing money:**
+
+```sh
+terraform apply -var budget_email=you@example.com -var cpu_credits=unlimited
+terraform apply -var budget_email=you@example.com        # afterwards, to cap the cost
+```
+
+`terraform test` checks the files without an AWS account.
