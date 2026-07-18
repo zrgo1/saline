@@ -11,8 +11,10 @@ resource "aws_instance" "server" {
   iam_instance_profile        = aws_iam_instance_profile.server.name
 
   user_data = templatefile("${path.module}/server.sh", {
-    region   = var.region
-    registry = split("/", aws_ecr_repository.images["saline"].repository_url)[0]
+    region     = var.region
+    registry   = split("/", aws_ecr_repository.images["saline"].repository_url)[0]
+    repository = var.repository
+    bucket     = aws_s3_bucket.database.bucket
   })
   # Everything on the server can be made again, so a changed setup means a new one.
   user_data_replace_on_change = true

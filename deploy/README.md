@@ -44,10 +44,12 @@ cloud server has slower cores.
 | Search, one at a time | 353 ms (161 ms for statements only) |
 | Most searches per second | 4.0 (6.8 for statements only) |
 | Memory | 3.4 GB, with Kubernetes and Argo CD |
-| Database on disk | 1.8 GB, loaded in 74 s |
+| Database on disk | 1.8 GB, or 0.5 GB as a copy in S3 |
 | Failed requests during an update of the API | 0 of 89 |
 | Failed requests while the embedding server was gone | 0 of 42, by keywords only |
 | Failed requests while the database restarted | 1 of 67 |
+| Failed requests while new papers were swapped in | 2 of 269 |
+| Failed requests during a broken release and its revert | 0 of 449 |
 
 ## AWS
 
@@ -84,3 +86,47 @@ terraform apply -var budget_email=you@example.com        # afterwards, to cap th
 ```
 
 `terraform test` checks the files without an AWS account.
+
+## Releases
+
+Every push to `master` that passes its tests is released:
+
+1. **GitHub Actions** builds the images whose files changed, and stops if one has a
+   serious flaw that a newer package fixes. It pushes the rest to ECR.
+2. It commits the chart and the image tags to the `production` branch.
+3. **Argo CD** on the server sees the commit within a few minutes and updates the
+   cluster. A pod that does not start gets no traffic, and the old ones stay.
+
+To undo a release, revert its commit on `production`. The next push to `master`
+releases again, so fix the cause there first.
+
+This needs setting up once, after `terraform apply`:
+
+```sh
+# Lets GitHub Actions use AWS
+gh variable set AWS_REGION --body us-east-1
+gh variable set AWS_ROLE --body "$(terraform output -raw github_role)"
+```
+
+While the repository is private, Argo CD also needs a key that can only read it. Make
+it before `terraform apply`, because a new server looks for it once:
+
+```sh
+ssh-keygen -t ed25519 -N '' -C saline-argocd -f deploy-key
+gh repo deploy-key add deploy-key.pub --title "Argo CD"
+aws ssm put-parameter --name /saline/github/deploy-key --type SecureString --value file://deploy-key
+rm deploy-key deploy-key.pub
+```
+
+## Papers
+
+The server never downloads from arXiv. Index papers on your own machine, then upload
+the finished database:
+
+```sh
+docker compose exec -T postgres pg_dump -U saline -Fc saline |
+  aws s3 cp - "s3://$(terraform -chdir=deploy/terraform output -raw database_bucket)/saline.dump"
+```
+
+The server looks for a new copy every five minutes, loads it next to the old one, and
+swaps them. Old copies stay in S3 for 30 days.

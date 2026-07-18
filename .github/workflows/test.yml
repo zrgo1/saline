@@ -63,5 +63,36 @@ jobs:
           terraform init -backend=false -lockfile=readonly
           terraform validate
           terraform test
-      - run: shellcheck deploy/terraform/server.sh
+      - run: shellcheck deploy/*.sh deploy/terraform/server.sh
       - run: helm lint --strict deploy/chart
+
+  # Builds what changed and puts it on the production branch, which Argo CD
+  # follows. It starts to run once the variable AWS_ROLE exists.
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.AWS_ROLE != ''
+    needs: [test, deploy]
+    runs-on: ubuntu-24.04-arm # The server has an ARM processor.
+    timeout-minutes: 30
+    concurrency: release
+    permissions:
+      contents: write # For the production branch.
+      id-token: write # To take the AWS role, so that no key is stored.
+    env:
+      TRIVY: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    steps:
+      # Pinned to exact commits, because these steps can reach AWS.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
+      - name: Build, scan and push what is new
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: deploy/images.sh
+      - name: Release
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: deploy/release.sh

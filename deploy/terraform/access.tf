@@ -38,9 +38,12 @@ data "aws_iam_policy_document" "server" {
     resources = ["${aws_s3_bucket.database.arn}/*"]
   }
   statement {
-    sid       = "ReadPasswords"
-    actions   = ["ssm:GetParameter"]
-    resources = [for p in aws_ssm_parameter.database : p.arn]
+    sid     = "ReadPasswords"
+    actions = ["ssm:GetParameter"]
+    resources = concat([for p in aws_ssm_parameter.database : p.arn], [
+      # Made by hand, so that Terraform never sees it.
+      "arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/saline/github/deploy-key",
+    ])
   }
 }
 

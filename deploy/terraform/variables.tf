@@ -30,6 +30,12 @@ variable "budget_email" {
   type        = string
 }
 
+variable "repository" {
+  description = "Argo CD reads the production branch here. A private repository needs a deploy key in the parameter /saline/github/deploy-key."
+  type        = string
+  default     = "git@github.com:zrgo1/saline.git"
+}
+
 variable "github_subject" {
   description = "How GitHub names the repository to AWS: gh api repos/OWNER/REPO/actions/oidc/customization/sub"
   type        = string
