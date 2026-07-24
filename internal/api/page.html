@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{with .Query}}{{.}} · {{end}}Saline</title>
+<meta name="description" content="Gives coding agents exact theorems, algorithms and definitions from research papers.">
+<script src="/copy.js" defer></script>
+<style>
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#1b1d1f, #e4e6e7);
+  --quiet: light-dark(#5b6266, #9aa2a6);
+  --ground: light-dark(#fbfcfc, #141617);
+  --panel: light-dark(#eff2f2, #1e2122);
+  --line: light-dark(#d5dada, #33383a);
+  --edge: light-dark(#7f888b, #737c80);
+  --accent: light-dark(#0b6470, #6cc3cf);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; max-width: 44rem; padding: 4.5rem 1.25rem 3rem;
+  background: var(--ground); color: var(--ink);
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+h1, h2, h3, p, ol, pre { margin: 0; }
+h1 { font-size: 1.125rem; font-weight: 600; }
+h1 a { color: inherit; text-decoration: none; }
+.lead { margin-top: .75rem; font-size: 1.5rem; line-height: 1.35; letter-spacing: -.012em; text-wrap: balance; }
+h2 { font-size: 1rem; font-weight: 600; }
+section { margin-top: 3rem; }
+code, pre { font: .875rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-ligatures: none; }
+a { color: var(--accent); text-underline-offset: .15em; }
+.quiet { color: var(--quiet); font-size: .875rem; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.command { display: flex; align-items: center; gap: .75rem; margin: .625rem 0; padding: .5rem .5rem .5rem 1rem; min-height: 3.25rem; background: var(--panel); border-radius: .5rem; }
+.command code { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.command span { white-space: nowrap; }
+@media (max-width: 30rem) { .command { flex-direction: column; align-items: stretch; padding: .75rem; } }
+
+form { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .625rem; }
+input, select, button { font: inherit; color: inherit; height: 2.75rem; padding: 0 .875rem; border: 1px solid var(--edge); border-radius: .5rem; background: var(--ground); }
+input { flex: 1 1 16rem; min-width: 0; }
+::placeholder { color: var(--quiet); opacity: 1; }
+select { flex: 0 1 auto; }
+button { cursor: pointer; font-weight: 500; }
+form button { background: var(--accent); border-color: var(--accent); color: var(--ground); }
+#copy { height: 2.25rem; min-width: 5.5rem; font-size: .875rem; }
+button:active { transform: scale(.97); }
+@media (prefers-reduced-motion: no-preference) { button { transition: transform 120ms cubic-bezier(.23, 1, .32, 1); } }
+
+.examples { margin-top: .75rem; padding: 0; list-style: none; }
+.notice { margin-top: 1.5rem; }
+.results { margin-top: 1.75rem; padding: 0; list-style: none; }
+.results li { padding: 1.5rem 0; border-top: 1px solid var(--line); }
+h3 { font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
+.results pre { margin: .5rem 0 .75rem; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="/">Saline</a></h1>
+  <p class="lead">Gives your coding agent the exact theorem, algorithm or definition from a research paper.</p>
+</header>
+<main>
+  <section aria-labelledby="connect">
+    <h2 id="connect">Connect Claude Code</h2>
+    <div class="command">
+      <code id="command">claude mcp add <span>--transport http</span> saline {{.Endpoint}}</code>
+      <button id="copy" type="button" aria-live="polite" hidden>Copy</button>
+    </div>
+    <p class="quiet">For other agents, add <code>{{.Endpoint}}</code> as an HTTP server. There is no account or key.</p>
+  </section>
+
+  <section aria-labelledby="try">
+    <h2 id="try">See what it finds</h2>
+    <form action="/" role="search">
+      <input type="search" name="q" value="{{.Query}}" required maxlength="500" aria-label="Search" placeholder="Describe a result, or name it">
+      <select name="kind" aria-label="Kind of result">
+        {{- range .Kinds}}
+        <option value="{{.Value}}"{{if eq .Value $.Kind}} selected{{end}}>{{.Label}}</option>
+        {{- end}}
+      </select>
+      <button>Search</button>
+    </form>
+    {{- if .Error}}
+    <p class="notice" role="alert">{{.Error}}</p>
+    {{- else if .Query}}
+    {{- if .KeywordsOnly}}
+    <p class="notice">Only exact words were matched, because search by meaning is not running right now.</p>
+    {{- end}}
+    {{- if .Statements}}
+    <ol class="results">
+      {{- range .Statements}}
+      <li>
+        <h3>{{.Name}}{{with oneLine .Title}} ({{.}}){{end}}</h3>
+        <pre>{{preview .Text}}</pre>
+        <p class="quiet"><a href="{{.Paper.URL}}">{{oneLine .Paper.Title}}</a><br>{{authors .Paper.Authors}} · <a href="{{.Paper.License}}">{{license .Paper.License}}</a></p>
+      </li>
+      {{- end}}
+    </ol>
+    {{- else}}
+    <p class="notice">Nothing matches. Try other words, or search everything.</p>
+    {{- end}}
+    {{- else}}
+    <ul class="examples">
+      {{- range .Examples}}
+      <li><a href="/?q={{.Query}}&amp;kind={{.Kind}}">{{.Query}}</a></li>
+      {{- end}}
+    </ul>
+    {{- end}}
+  </section>
+</main>
+<footer class="quiet">
+  <p>Covers about 1,000 open-license arXiv papers on algorithms and machine learning. Agents get the LaTeX shown here, taken from each paper's source with its own macros expanded.</p>
+</footer>
+</body>
+</html>

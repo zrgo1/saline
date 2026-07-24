@@ -120,6 +120,7 @@ curl "localhost:8080/v1/statements/2611.00797v1/prelim.tex:39"
 
 | Endpoint | Returns |
 |---|---|
+| `/` | A page for people, with the command that connects an agent and a search box. |
 | `GET /v1/search` | `results`, best first. Takes `q`, and optionally `paper` (an arXiv ID), `kind` (`statement`, `paragraph`, or a printed name such as `algorithm`) and `limit` (1 to 50, default 10). `keywords_only` is true if the embedding server could not be reached. |
 | `GET /v1/statements/{id}` | One search result with the text `before` and `after` it, the statements (`references`) and `equations` that it refers to, and its `unresolved_labels`. |
 | `/mcp` | The MCP tools over streamable HTTP. |
