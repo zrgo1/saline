@@ -2,71 +2,173 @@ package api
 
 import (
 	"bytes"
-	_ "embed"
+	"crypto/sha256"
+	"embed"
+	"encoding/hex"
 	"errors"
 	"html/template"
+	"io"
+	"io/fs"
 	"net/http"
 	"strings"
 
+	"saline/internal/latex"
 	"saline/internal/store"
 )
 
-//go:embed page.html
-var pageHTML string
+var (
+	//go:embed web/*.html
+	templates embed.FS
 
-//go:embed copy.js
-var copyJS []byte
+	//go:embed web/*.css web/*.js web/*.svg web/fonts web/katex
+	assets embed.FS
 
-var page = template.Must(template.New("page").Funcs(template.FuncMap{
-	"authors": authors,
-	"oneLine": func(s string) string { return strings.Join(strings.Fields(s), " ") },
-	"preview": func(s string) string {
-		const limit = 1000
-		if runes := []rune(strings.TrimSpace(s)); len(runes) > limit {
-			return string(runes[:limit]) + " …"
+	// assetPath changes with the files, so that browsers can keep them.
+	assetPath = "/static/" + assetVersion()
+)
+
+func assetVersion() string {
+	hash := sha256.New()
+	err := fs.WalkDir(assets, ".", func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
 		}
-		return strings.TrimSpace(s)
-	},
-	"license": func(url string) string {
-		if strings.Contains(url, "creativecommons.org/licenses/by/4.0") {
-			return "CC BY 4.0"
-		}
-		return "License"
-	},
-}).Parse(pageHTML))
+		data, err := assets.ReadFile(path)
+		io.WriteString(hash, path)
+		hash.Write(data)
+		return err
+	})
+	if err != nil {
+		panic(err) // The files are part of the program.
+	}
+	return hex.EncodeToString(hash.Sum(nil))[:12]
+}
 
-// pageData is what page.html shows. Error is set instead of the results.
+// webPage is a page of the site. The sidebar lists its sections.
+type webPage struct {
+	Path, Title, file string
+	Formulas          bool // Needs KaTeX.
+	Sections          []webSection
+	template          *template.Template
+}
+
+type webSection struct{ ID, Title string }
+
+var webPages = []webPage{
+	{Path: "/", Title: "Search", file: "search.html", Formulas: true},
+	{Path: "/connect", Title: "Connect", file: "connect.html", Sections: []webSection{
+		{"claude-code", "Claude Code"}, {"codex", "Codex"}, {"others", "Cursor and others"}, {"ask", "What to ask"}, {"tools", "The two tools"}, {"http", "Without an agent"},
+	}},
+	{Path: "/benchmarks", Title: "Benchmarks", file: "benchmarks.html", Sections: []webSection{
+		{"finding", "Finding the method"}, {"speed", "Speed"}, {"search", "Search quality"}, {"reading", "Reading papers"}, {"limits", "What is not shown"},
+	}},
+	{Path: "/how-it-works", Title: "How it works", file: "method.html", Formulas: true, Sections: []webSection{
+		{"read", "Read the source"}, {"extract", "Pick out statements"}, {"match", "Match"}, {"answer", "Give context"}, {"limits", "Limits"},
+	}},
+}
+
+func init() {
+	functions := template.FuncMap{
+		"authors": authors,
+		"trim":    strings.TrimSpace,
+		"typeset": func(s string) template.HTML { return template.HTML(latex.HTML(s)) },
+		"inline":  func(s string) template.HTML { return template.HTML(latex.InlineHTML(s)) },
+		// Titles come from arXiv, where % is a percent sign and not a comment.
+		"paperTitle": func(s string) template.HTML {
+			return template.HTML(latex.InlineHTML(strings.ReplaceAll(strings.ReplaceAll(s, `\%`, "%"), "%", `\%`)))
+		},
+		"license": func(url string) string {
+			if strings.Contains(url, "creativecommons.org/licenses/by/4.0") {
+				return "CC BY 4.0"
+			}
+			return "License"
+		},
+		"solved": func(runs []string) int {
+			n := 0
+			for _, run := range runs {
+				if run == solved {
+					n++
+				}
+			}
+			return n
+		},
+	}
+	for i := range webPages {
+		p := &webPages[i]
+		p.template = template.Must(template.New("layout.html").Funcs(functions).ParseFS(templates, "web/layout.html", "web/"+p.file))
+	}
+}
+
+// pageData is what the templates show.
 type pageData struct {
-	Endpoint string
+	webPage
+	Pages  []webPage
+	Static string
+	Origin string // Such as https://example.org, as the visitor sees it.
+
+	// For the search page. Error is set instead of the results.
 	Query    string
 	Kind     string
 	Kinds    []kindOption
 	Examples []example
+	Sample   Statement
 	Error    string
 	Results
+
+	// For the page on how it works.
+	Before string
+	After  Statement
+
+	benchmarks
 }
+
+func (d pageData) Endpoint() string { return d.Origin + "/mcp" }
+func (d pageData) ClaudeCode() string {
+	return "claude mcp add --transport http saline " + d.Endpoint()
+}
+func (d pageData) Codex() string { return "codex mcp add saline --url " + d.Endpoint() }
 
 type kindOption struct{ Value, Label string }
 
 type example struct{ Query, Kind string }
 
-var kindOptions = []kindOption{{"", "Everything"}, {"statement", "Statements"}, {"algorithm", "Algorithms"}, {"paragraph", "Paragraphs"}}
-
-var examples = []example{
-	{"temporal spanner with few edges", ""},
-	{"when does benign overfitting fail", ""},
-	{"peeling for the densest directed subgraph", "algorithm"},
+// site adds the pages for people to mux.
+func (s *Server) site(mux *http.ServeMux) {
+	for _, page := range webPages {
+		pattern := "GET " + page.Path
+		if page.Path == "/" {
+			pattern = "GET /{$}"
+		}
+		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) { s.page(w, r, page) })
+	}
+	files, err := fs.Sub(assets, "web")
+	if err != nil {
+		panic(err) // The files are part of the program.
+	}
+	mux.HandleFunc("GET /static/{version}/{file...}", func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, assetPath+"/") {
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		}
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		http.ServeFileFS(w, r, files, r.PathValue("file"))
+	})
+	// Crawlers may read the pages, but not run searches through their links.
+	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, _ *http.Request) {
+		io.WriteString(w, "User-agent: *\nDisallow: /?\nDisallow: /v1/\n")
+	})
 }
 
-// home is the page for people. It shows how to connect an agent, and what that
-// agent would find.
-func (s *Server) home(w http.ResponseWriter, r *http.Request) {
-	params := r.URL.Query()
+func (s *Server) page(w http.ResponseWriter, r *http.Request, page webPage) {
 	data := pageData{
-		Endpoint: endpoint(r), Query: strings.TrimSpace(params.Get("q")), Kind: params.Get("kind"), Kinds: kindOptions,
-		Examples: examples,
+		webPage: page, Pages: webPages, Static: assetPath, Origin: origin(r),
+		Kinds:    []kindOption{{"", "Everything"}, {"statement", "Statements"}, {"algorithm", "Algorithms"}, {"paragraph", "Paragraphs"}},
+		Examples: examples, Sample: sample, Before: pushSource, After: push, benchmarks: recorded,
 	}
 	status := http.StatusOK
+	if page.Path == "/" {
+		params := r.URL.Query()
+		data.Query, data.Kind = strings.TrimSpace(params.Get("q")), params.Get("kind")
+	}
 	if data.Query != "" {
 		results, err := s.search(r.Context(), store.Query{Text: data.Query, Kind: data.Kind, Limit: 5})
 		var bad requestError
@@ -79,26 +181,26 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 		data.Results = results
 	}
 	var out bytes.Buffer
-	if err := page.Execute(&out, data); err != nil {
-		s.Log.Error("cannot write the page", "error", err)
+	if err := page.template.Execute(&out, data); err != nil {
+		s.Log.Error("cannot write the page", "page", page.Path, "error", err)
 		http.Error(w, errInternal.Error(), http.StatusInternalServerError)
 		return
 	}
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")
-	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Referrer-Policy", "no-referrer")
 	w.WriteHeader(status)
 	out.WriteTo(w)
 }
 
-// endpoint is the address of /mcp as the visitor reached this server. In
+// origin is the address of this server as the visitor reached it. In
 // production, HTTPS ends at a proxy in front.
-func endpoint(r *http.Request) string {
+func origin(r *http.Request) string {
 	scheme := "http"
 	if r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https" {
 		scheme = "https"
 	}
-	return scheme + "://" + r.Host + "/mcp"
+	return scheme + "://" + r.Host
 }

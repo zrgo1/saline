@@ -29,7 +29,7 @@ var lemma = store.Result{
 }
 var definition = store.Result{PaperID: "math/01", Version: 2, Name: "Definition", Labels: []string{"def:t"}, Expanded: "A tree.", Path: "s/a.tex", Line: 1}
 
-func embed(_ context.Context, query string) ([]float32, error) {
+func fakeEmbed(_ context.Context, query string) ([]float32, error) {
 	if query == "offline" {
 		return nil, errors.New("connection refused")
 	}
@@ -77,7 +77,7 @@ func (f *fakeStore) Equations(_ context.Context, paper string, labels []string) 
 
 func TestHTTP(t *testing.T) {
 	db := &fakeStore{}
-	h := (&Server{Store: db, Log: slog.New(slog.DiscardHandler), Embed: embed}).Handler()
+	h := (&Server{Store: db, Log: slog.New(slog.DiscardHandler), Embed: fakeEmbed}).Handler()
 	for _, tc := range []struct {
 		url    string
 		status int
@@ -131,7 +131,7 @@ func TestHTTP(t *testing.T) {
 func TestMCP(t *testing.T) {
 	ctx := context.Background()
 	db := &fakeStore{}
-	s := &Server{Store: db, Log: slog.New(slog.DiscardHandler), Embed: embed}
+	s := &Server{Store: db, Log: slog.New(slog.DiscardHandler), Embed: fakeEmbed}
 	web := httptest.NewServer(s.Handler())
 	defer web.Close()
 	local, remote := mcp.NewInMemoryTransports()

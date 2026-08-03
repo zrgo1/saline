@@ -120,7 +120,7 @@ curl "localhost:8080/v1/statements/2611.00797v1/prelim.tex:39"
 
 | Endpoint | Returns |
 |---|---|
-| `/` | A page for people, with the command that connects an agent and a search box. |
+| `/` | The site for people: a search that shows results typeset, how to connect an agent, the benchmarks and how it works. |
 | `GET /v1/search` | `results`, best first. Takes `q`, and optionally `paper` (an arXiv ID), `kind` (`statement`, `paragraph`, or a printed name such as `algorithm`) and `limit` (1 to 50, default 10). `keywords_only` is true if the embedding server could not be reached. |
 | `GET /v1/statements/{id}` | One search result with the text `before` and `after` it, the statements (`references`) and `equations` that it refers to, and its `unresolved_labels`. |
 | `/mcp` | The MCP tools over streamable HTTP. |
@@ -181,7 +181,8 @@ on every push.
 
 ## License
 
-The code is under the [MIT license](LICENSE). Papers belong to their authors and
+The code is under the [MIT license](LICENSE). The site includes KaTeX and two fonts,
+whose licenses are next to them in `internal/api/web`. Papers belong to their authors and
 keep their own licenses. They are not part of this repository, and every search
 result carries its paper's license and a link to arXiv.
 

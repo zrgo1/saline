@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"net/http"
 	"strconv"
 	"time"
@@ -14,20 +13,13 @@ import (
 	"saline/internal/store"
 )
 
-// Handler serves a page for people at /, the JSON API under /v1 and MCP at /mcp. /healthz answers while
-// the program runs, and /readyz only while it can also reach the database. Search
-// still works by keywords without the embedding server, so neither checks that.
+// Handler serves the site for people, the JSON API under /v1 and MCP at /mcp.
+// /healthz answers while the program runs, and /readyz only while it can also
+// reach the database. Search still works by keywords without the embedding
+// server, so neither checks that.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", s.home)
-	mux.HandleFunc("GET /copy.js", func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-		w.Write(copyJS)
-	})
-	// Crawlers may read the page, but not run searches through its links.
-	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, _ *http.Request) {
-		io.WriteString(w, "User-agent: *\nDisallow: /?\nDisallow: /v1/\n")
-	})
+	s.site(mux)
 	mux.HandleFunc("GET /healthz", func(http.ResponseWriter, *http.Request) {})
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)

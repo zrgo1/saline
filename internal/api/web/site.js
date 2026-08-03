@@ -1,0 +1,78 @@
+// The site works without this file. It draws formulas and adds conveniences.
+
+// Commands that papers use and KaTeX does not have.
+const macros = {
+  "\\ensuremath": "#1", "\\mbox": "\\text{#1}", "\\textsc": "\\text{#1}", "\\textsl": "\\textit{#1}", "\\mathds": "\\mathbb{#1}", "\\mathbbm": "\\mathbb{#1}",
+  "\\lowercase": "#1", "\\uppercase": "#1", "\\MakeLowercase": "#1", "\\MakeUppercase": "#1", "\\normalfont": "", "\\scshape": "", "\\sc": "", "\\upshape": "", "\\boldmath": "",
+  "\\widebar": "\\overline{#1}", "\\Tilde": "\\tilde{#1}", "\\Vec": "\\vec{#1}", "\\Hat": "\\hat{#1}", "\\Bar": "\\bar{#1}", "\\mleft": "\\left", "\\mright": "\\right",
+  "\\nicefrac": "{#1}/{#2}", "\\Call": "\\text{#1}(#2)", "\\ref": "\\text{#1}", "\\cref": "\\text{#1}", "\\eqref": "\\text{#1}", "\\num": "#1", "\\xspace": "", "\\qedhere": "",
+  "\\abs": "\\left|#1\\right|", "\\norm": "\\left\\|#1\\right\\|",
+};
+for (const el of document.querySelectorAll(".math")) {
+  const source = el.textContent;
+  try {
+    // Copied, because a formula could redefine them.
+    katex.render(source, el, { displayMode: el.classList.contains("display"), strict: false, maxSize: 20, macros: { ...macros } });
+  } catch {
+    el.textContent = source;
+    el.classList.add("undrawn");
+  }
+}
+
+if (navigator.clipboard) {
+  for (const command of document.querySelectorAll(".command")) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Copy";
+    button.setAttribute("aria-live", "polite");
+    let timer;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(command.firstElementChild.textContent);
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Failed";
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => (button.textContent = "Copy"), 2000);
+    });
+    command.append(button);
+  }
+}
+
+// Long results are cut, so that the next one is in reach.
+for (const excerpt of document.querySelectorAll(".result .excerpt")) {
+  if (excerpt.scrollHeight < 560) continue;
+  excerpt.classList.add("cut");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "more";
+  button.textContent = "Show all";
+  button.addEventListener("click", () => {
+    excerpt.classList.remove("cut");
+    excerpt.tabIndex = -1;
+    excerpt.focus({ preventScroll: true });
+    button.remove();
+  });
+  excerpt.after(button);
+}
+
+// Choosing a kind searches again.
+const form = document.querySelector("form[role=search]");
+form?.addEventListener("change", (event) => {
+  if (event.target.name === "kind" && form.elements.q.value.trim()) form.requestSubmit();
+});
+
+// Marks the section being read in the sidebar.
+const links = new Map([...document.querySelectorAll(".sections a")].map((a) => [a.hash.slice(1), a]));
+if (links.size) {
+  const headings = [...links.keys()].map((id) => document.getElementById(id));
+  const mark = () => {
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    const current = atEnd ? headings.at(-1) : headings.findLast((h) => h.getBoundingClientRect().top < innerHeight * 0.3);
+    for (const [id, a] of links) a.classList.toggle("current", id === current?.id);
+  };
+  addEventListener("scroll", mark, { passive: true });
+  addEventListener("resize", mark);
+  mark();
+}

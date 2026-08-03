@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{with .Query}}{{.}} · {{end}}{{if ne .Path "/"}}{{.Title}} · {{end}}Saline</title>
+<meta name="description" content="Gives coding agents exact theorems, algorithms and definitions from research papers.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1a20">
+<link rel="icon" href="{{.Static}}/icon.svg" type="image/svg+xml">
+<link rel="preload" href="{{.Static}}/fonts/ui.woff2" as="font" type="font/woff2" crossorigin>
+{{- if .Formulas}}
+<link rel="stylesheet" href="{{.Static}}/katex/katex.min.css">
+<script src="{{.Static}}/katex/katex.min.js" defer></script>
+{{- end}}
+<link rel="stylesheet" href="{{.Static}}/site.css">
+<script src="{{.Static}}/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="side">
+  <a class="brand" href="/"><img src="{{.Static}}/icon.svg" alt="" width="24" height="24">Saline</a>
+  <nav aria-label="Pages">
+    <ul>
+      {{- range .Pages}}
+      <li>
+        <a href="{{.Path}}"{{if eq .Path $.Path}} aria-current="page"{{end}}>{{.Title}}</a>
+        {{- if and .Sections (eq .Path $.Path)}}
+        <ul class="sections">
+          {{- range .Sections}}
+          <li><a href="#{{.ID}}">{{.Title}}</a></li>
+          {{- end}}
+        </ul>
+        {{- end}}
+      </li>
+      {{- end}}
+    </ul>
+  </nav>
+</header>
+<main id="main">
+{{template "content" .}}
+</main>
+<footer class="thanks">Thank you to arXiv for use of its open access interoperability. Saline is not affiliated with arXiv.</footer>
+</body>
+</html>
+
+{{define "command"}}<div class="command"><code>{{.}}</code></div>{{end}}
+
+{{define "statement"}}
+<article class="result">
+  <h3>{{inline .Name}}{{with inline .Title}} <span>({{.}})</span>{{end}}</h3>
+  <div class="excerpt">{{typeset .Text}}</div>
+  <footer>
+    <p><a href="{{.Paper.URL}}">{{paperTitle .Paper.Title}}</a><br>{{authors .Paper.Authors}} · <a href="{{.Paper.License}}">{{license .Paper.License}}</a></p>
+    <details><summary>LaTeX</summary><pre>{{trim .Text}}</pre></details>
+  </footer>
+</article>
+{{end}}

@@ -1,0 +1,41 @@
+{{define "content"}}
+<div class="page prose">
+  <h1>Connect your agent</h1>
+  <p class="lead">Saline is an MCP server. Add its address to your agent once, and the agent decides when to search.</p>
+
+  <h2 id="claude-code">Claude Code</h2>
+  {{template "command" .ClaudeCode}}
+
+  <h2 id="codex">Codex</h2>
+  {{template "command" .Codex}}
+
+  <h2 id="others">Cursor and others</h2>
+  <p>In Cursor, add this to <code>~/.cursor/mcp.json</code>. Other agents have a similar file, and need the same address over streamable HTTP.</p>
+  <div class="command"><pre>{
+  "mcpServers": {
+    "saline": { "url": "{{.Endpoint}}" }
+  }
+}</pre></div>
+
+  <h2 id="ask">What to ask</h2>
+  <p>Ask for your task as usual. It helps to say that the answer is in a paper:</p>
+  <ul>
+    <li>Implement the greedy peeling algorithm for the densest directed subgraph from the paper that describes it.</li>
+    <li>Which assumptions does the convergence proof of this optimizer need? Look for a paper that states them.</li>
+  </ul>
+
+  <h2 id="tools">The two tools</h2>
+  <dl>
+    <dt><code>search_statements</code></dt>
+    <dd>Finds theorems, definitions, algorithms and paragraphs by what they say. It can search one paper only, or return one kind only.</dd>
+    <dt><code>get_statement</code></dt>
+    <dd>Returns one result in full, with the paragraphs around it and the equations and statements it refers to. These often define its symbols.</dd>
+  </dl>
+  <p>Both only read. They cannot change anything on your machine.</p>
+
+  <h2 id="http">Without an agent</h2>
+  <p>The same search is available as JSON:</p>
+  <div class="command"><pre>curl "{{.Origin}}/v1/search?q=temporal+spanner&amp;limit=3"</pre></div>
+  <p>Add <code>kind=algorithm</code> for one kind of result, or <code>paper=2609.02851</code> for one paper. <code>/v1/statements/</code> followed by the <code>id</code> of a result returns it with its surroundings.</p>
+</div>
+{{end}}
