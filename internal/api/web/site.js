@@ -64,7 +64,7 @@ form?.addEventListener("change", (event) => {
 });
 
 // Marks the section being read in the sidebar.
-const links = new Map([...document.querySelectorAll(".sections a")].map((a) => [a.hash.slice(1), a]));
+const links = new Map([...document.querySelectorAll("nav ul ul a")].filter((a) => a.pathname === location.pathname && document.querySelector(a.hash)).map((a) => [a.hash.slice(1), a]));
 if (links.size) {
   const headings = [...links.keys()].map((id) => document.getElementById(id));
   const mark = () => {

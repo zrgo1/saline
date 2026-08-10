@@ -6,9 +6,10 @@
 <title>{{with .Query}}{{.}} · {{end}}{{if ne .Path "/"}}{{.Title}} · {{end}}Saline</title>
 <meta name="description" content="Gives coding agents exact theorems, algorithms and definitions from research papers.">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1a20">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151a26">
 <link rel="icon" href="{{.Static}}/icon.svg" type="image/svg+xml">
-<link rel="preload" href="{{.Static}}/fonts/ui.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{.Static}}/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{.Static}}/fonts/sans-bold.woff2" as="font" type="font/woff2" crossorigin>
 {{- if .Formulas}}
 <link rel="stylesheet" href="{{.Static}}/katex/katex.min.css">
 <script src="{{.Static}}/katex/katex.min.js" defer></script>
@@ -25,13 +26,12 @@
       {{- range .Pages}}
       <li>
         <a href="{{.Path}}"{{if eq .Path $.Path}} aria-current="page"{{end}}>{{.Title}}</a>
-        {{- if and .Sections (eq .Path $.Path)}}
-        <ul class="sections">
+        {{- $path := .Path}}
+        <ul>
           {{- range .Sections}}
-          <li><a href="#{{.ID}}">{{.Title}}</a></li>
+          <li><a href="{{$path}}#{{.ID}}">{{.Title}}</a></li>
           {{- end}}
         </ul>
-        {{- end}}
       </li>
       {{- end}}
     </ul>

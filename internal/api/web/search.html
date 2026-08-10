@@ -4,10 +4,10 @@
 {{- end}}
 <div class="page{{if not .Query}} home{{end}}">
 {{- if not .Query}}
-  <h1>Let your coding agent look things up inside research papers</h1>
-  <p class="lead">Saline finds the exact theorem, algorithm or definition and hands it over as the authors wrote it, with a link to the paper.</p>
+  <h1>Search inside research papers</h1>
+  <p class="lead">Saline is an MCP server that gives coding agents exact theorems, algorithms and definitions from arXiv papers.</p>
   {{template "command" .ClaudeCode}}
-  <p class="note">Run this once to connect Claude Code. <a href="/connect">Other agents</a> work too. There is no account or key.</p>
+  <p class="note">This connects Claude Code. <a href="/connect">Other agents</a> work too. There is no account or key.</p>
   <h2 id="try">Try a search</h2>
 {{- else}}
   <h1 class="hidden">Search results</h1>
@@ -42,8 +42,8 @@
   <h2 id="example">What your agent gets</h2>
   <p>This is a result for “{{(index .Examples 0).Query}}”. You see it typeset. Your agent gets the LaTeX.</p>
   {{template "statement" .Sample}}
-  <h2 id="papers">What it covers</h2>
-  <p>1,048 open-license arXiv papers on algorithms and machine learning. In the picture at the top, each pond is one of them. Larger ponds hold more text, and pinker ones have a larger share of theorems and algorithms.</p>
+  <h2 id="papers">Papers covered</h2>
+  <p>1,048 open-license arXiv papers on algorithms and machine learning. In the picture at the top, each tile is one of them. Larger tiles hold more text, and those that stand out more have a larger share of theorems and algorithms.</p>
 {{- end}}
 </div>
 {{end}}

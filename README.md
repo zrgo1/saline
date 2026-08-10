@@ -181,7 +181,7 @@ on every push.
 
 ## License
 
-The code is under the [MIT license](LICENSE). The site includes KaTeX and two fonts,
+The code is under the [MIT license](LICENSE). The site includes KaTeX and fonts,
 whose licenses are next to them in `internal/api/web`. Papers belong to their authors and
 keep their own licenses. They are not part of this repository, and every search
 result carries its paper's license and a link to arXiv.

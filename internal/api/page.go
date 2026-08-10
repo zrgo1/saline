@@ -55,7 +55,9 @@ type webPage struct {
 type webSection struct{ ID, Title string }
 
 var webPages = []webPage{
-	{Path: "/", Title: "Search", file: "search.html", Formulas: true},
+	{Path: "/", Title: "Search", file: "search.html", Formulas: true, Sections: []webSection{
+		{"try", "Try a search"}, {"example", "What your agent gets"}, {"papers", "Papers covered"},
+	}},
 	{Path: "/connect", Title: "Connect", file: "connect.html", Sections: []webSection{
 		{"claude-code", "Claude Code"}, {"codex", "Codex"}, {"others", "Cursor and others"}, {"ask", "What to ask"}, {"tools", "The two tools"}, {"http", "Without an agent"},
 	}},
@@ -125,6 +127,9 @@ type pageData struct {
 func (d pageData) Endpoint() string { return d.Origin + "/mcp" }
 func (d pageData) ClaudeCode() string {
 	return "claude mcp add --transport http saline " + d.Endpoint()
+}
+func (d pageData) Curl() string {
+	return `curl "` + d.Origin + `/v1/search?q=temporal+spanner&limit=3"`
 }
 func (d pageData) Codex() string { return "codex mcp add saline --url " + d.Endpoint() }
 

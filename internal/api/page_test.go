@@ -34,16 +34,17 @@ func TestPages(t *testing.T) {
 			t.Errorf("%s: got %d, or no address to connect to", page.Path, status)
 		}
 		for _, m := range local.FindAllStringSubmatch(body, -1) {
-			target := strings.ReplaceAll(m[1], "&amp;", "&")
-			if id, ok := strings.CutPrefix(target, "#"); ok {
-				if !strings.Contains(body, `id="`+id+`"`) {
-					t.Errorf("%s: nothing has the id %q", page.Path, id)
-				}
-			} else if !seen[target] {
-				seen[target] = true
-				if status, _ := get(target); status != 200 {
-					t.Errorf("%s: %s returns %d", page.Path, target, status)
-				}
+			if seen[m[1]] {
+				continue
+			}
+			seen[m[1]] = true
+			target, id, _ := strings.Cut(strings.ReplaceAll(m[1], "&amp;", "&"), "#")
+			found := body
+			if target != "" {
+				status, found = get(target)
+			}
+			if status != 200 || !strings.Contains(found, `id="`+id+`"`) && id != "" {
+				t.Errorf("%s: %s returns %d or lacks the section", page.Path, m[1], status)
 			}
 		}
 	}

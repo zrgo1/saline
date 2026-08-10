@@ -26,10 +26,10 @@
   <p>In another round, the prompt named the paper. Every run was solved, with and without Saline, so Saline did not make agents more accurate here. It made them faster in all ten tasks.</p>
   <figure>
     <table class="times">
-      <thead class="hidden"><tr><th scope="col">Task</th><th scope="col">Median seconds with Saline, and with the web only</th></tr></thead>
+      <thead><tr><th scope="col">Task</th><th scope="col">Median time in seconds</th></tr></thead>
       <tbody>
         {{- range .Speed}}
-        <tr><th scope="row">{{.Name}}</th><td><div class="track" style="--a:{{.Saline}};--b:{{.Web}}"><b>{{.Saline}}<span class="hidden"> seconds with Saline, </span></b><span>{{.Web}} s<span class="hidden"> with the web only</span></span></div></td></tr>
+        <tr><th scope="row">{{.Name}}</th><td><div class="track" style="--a:{{.Saline}};--b:{{.Web}}"><b>{{.Saline}}<span class="hidden"> seconds with Saline, </span></b><span>{{.Web}}<span class="hidden"> seconds with the web only</span></span></div></td></tr>
         {{- end}}
       </tbody>
     </table>
@@ -41,7 +41,7 @@
   <p>50 questions were written from the titles and abstracts of papers, without looking at the text that Saline searches. Two AI judges then read the top five results, and an answer counts if both accept it.</p>
   <figure>
     <table class="bars">
-      <thead class="hidden"><tr><th scope="col">Method</th><th scope="col">Questions answered, of 50</th></tr></thead>
+      <thead><tr><th scope="col">What is searched</th><th scope="col">Questions answered, of 50</th></tr></thead>
       <tbody>
         {{- range .Search}}
         <tr{{if .Ours}} class="ours"{{end}}><th scope="row">{{.Name}}</th><td><div class="bar" style="--v:{{.Value}};--of:50"><span>{{.Value}}</span></div></td></tr>
@@ -55,7 +55,7 @@
   <p>Saline reads LaTeX with its own parser. On 50 papers it had never seen, its output was compared with arXiv’s own web version of the same papers.</p>
   <figure>
     <table class="bars">
-      <thead class="hidden"><tr><th scope="col">Measure</th><th scope="col">Statements, of 691</th></tr></thead>
+      <thead><tr><th scope="col">Result</th><th scope="col">Statements, of 691</th></tr></thead>
       <tbody>
         {{- range .Reading}}
         <tr class="ours"><th scope="row">{{.Name}}</th><td><div class="bar" style="--v:{{.Value}};--of:691"><span>{{.Value}}</span></div></td></tr>

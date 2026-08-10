@@ -35,7 +35,7 @@
 
   <h2 id="http">Without an agent</h2>
   <p>The same search is available as JSON:</p>
-  <div class="command"><pre>curl "{{.Origin}}/v1/search?q=temporal+spanner&amp;limit=3"</pre></div>
+  {{template "command" .Curl}}
   <p>Add <code>kind=algorithm</code> for one kind of result, or <code>paper=2609.02851</code> for one paper. <code>/v1/statements/</code> followed by the <code>id</code> of a result returns it with its surroundings.</p>
 </div>
 {{end}}
