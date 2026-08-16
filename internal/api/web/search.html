@@ -1,8 +1,5 @@
 {{define "content"}}
-{{- if not .Query}}
-<img class="ponds" src="{{.Static}}/ponds.svg" alt="">
-{{- end}}
-<div class="page{{if not .Query}} home{{end}}">
+<div class="page">
 {{- if not .Query}}
   <h1>Search inside research papers</h1>
   <p class="lead">Saline is an MCP server that gives coding agents exact theorems, algorithms and definitions from arXiv papers.</p>
@@ -43,7 +40,7 @@
   <p>This is a result for “{{(index .Examples 0).Query}}”. You see it typeset. Your agent gets the LaTeX.</p>
   {{template "statement" .Sample}}
   <h2 id="papers">Papers covered</h2>
-  <p>1,048 open-license arXiv papers on algorithms and machine learning. In the picture at the top, each tile is one of them. Larger tiles hold more text, and those that stand out more have a larger share of theorems and algorithms.</p>
+  <p>1,048 open-license arXiv papers on algorithms and machine learning. In the picture at the bottom of the page, each tile is one of them. Larger tiles hold more text, and those that stand out more have a larger share of theorems and algorithms.</p>
 {{- end}}
 </div>
 {{end}}

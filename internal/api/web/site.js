@@ -64,7 +64,7 @@ form?.addEventListener("change", (event) => {
 });
 
 // Marks the section being read in the sidebar.
-const links = new Map([...document.querySelectorAll("nav ul ul a")].filter((a) => a.pathname === location.pathname && document.querySelector(a.hash)).map((a) => [a.hash.slice(1), a]));
+const links = new Map([...document.querySelectorAll("#contents ul ul a")].filter((a) => a.pathname === location.pathname && document.querySelector(a.hash)).map((a) => [a.hash.slice(1), a]));
 if (links.size) {
   const headings = [...links.keys()].map((id) => document.getElementById(id));
   const mark = () => {
@@ -76,3 +76,37 @@ if (links.size) {
   addEventListener("resize", mark);
   mark();
 }
+
+// The menu is a column on wide screens, open unless it was closed before. On
+// narrow ones it covers the page, and starts closed.
+const root = document.documentElement;
+const menu = document.querySelector("#menu");
+const wide = matchMedia("(min-width: 60rem)");
+const showMenu = (open) => {
+  root.classList.toggle("open", open && !wide.matches);
+  if (wide.matches) root.classList.toggle("closed", !open);
+  menu.setAttribute("aria-expanded", open);
+  for (const el of document.querySelectorAll("main, .end")) el.inert = open && !wide.matches;
+};
+const resetMenu = () => showMenu(wide.matches && !root.classList.contains("closed"));
+menu.addEventListener("click", () => {
+  const open = menu.getAttribute("aria-expanded") !== "true";
+  showMenu(open);
+  if (!wide.matches) return;
+  try {
+    localStorage.setItem("menu", open ? "open" : "closed");
+  } catch {
+    // Storage is blocked. The choice lasts until the next page.
+  }
+});
+document.querySelector("#contents").addEventListener("click", (event) => {
+  if (!wide.matches && event.target.closest("a")) showMenu(false);
+});
+addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && root.classList.contains("open")) {
+    showMenu(false);
+    menu.focus();
+  }
+});
+wide.addEventListener("change", resetMenu);
+resetMenu();
