@@ -77,6 +77,11 @@ if (links.size) {
   mark();
 }
 
+const bar = document.querySelector(".top");
+const underline = () => bar.classList.toggle("scrolled", scrollY > 0);
+addEventListener("scroll", underline, { passive: true });
+underline();
+
 // The menu is a column on wide screens, open unless it was closed before. On
 // narrow ones it covers the page, and starts closed.
 const root = document.documentElement;
