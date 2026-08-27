@@ -13,8 +13,8 @@ import random
 import sys
 
 WIDTH, HEIGHT, GAP = 1600, 240, 1.6
-LIGHT = ["#e9eef7", "#d3deef", "#b5c8e6", "#92aedb", "#6e92cc", "#4f77ba", "#385fa5", "#28498a", "#1b356c", "#10234c"]
-DARK = ["#1d2538", "#243050", "#2c3d68", "#345088", "#3f65a8", "#5480c6", "#739fe0", "#9abcf0", "#c3d8f8", "#edf3fd"]
+LIGHT = ["#f3f6fb", "#edf1f8", "#e6ecf6", "#dfe7f3", "#d7e1f0", "#cfdbed", "#c6d4ea", "#bccde7", "#b1c5e3", "#a5bcdf"]
+DARK = ["#181e2c", "#1a2131", "#1c2436", "#1f283d", "#222d45", "#26334e", "#2a3957", "#2f4061", "#34486d", "#3a517a"]
 
 papers = [tuple(map(int, line.split("|"))) for line in sys.stdin if line.strip()]
 papers = [(total, marked / total) for total, marked in papers]

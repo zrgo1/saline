@@ -13,6 +13,8 @@
   color-scheme: light dark;
   --ground: light-dark(#ffffff, #151a26);
   --inset: light-dark(#f3f5f9, #0d111a);
+  --panel: light-dark(#f6f8fb, #10141e);
+  --here: light-dark(#e4eaf4, #202940);
   --strong: light-dark(#05080f, #f4f6fb);
   --text: light-dark(#30384a, #b9c1d4);
   --quiet: light-dark(#5e687c, #8791a8);
@@ -65,32 +67,30 @@ pre { color: var(--strong); font-size: .9375rem; line-height: 1.5; white-space: 
 .brand { grid-column: 2; display: inline-flex; align-items: center; gap: .625rem; color: var(--strong); font: 700 1.5rem var(--sans); text-decoration: none; }
 html:not(.js) #menu { visibility: hidden; }
 
-#contents { padding: 1.25rem 1.25rem 2.5rem; font-family: var(--sans); }
+/* Every row starts at the same edge. Weight and color tell pages from their
+   sections, which are always shown, and one row marks the place. */
+#contents { padding: 1rem .75rem 2.5rem; font: 1rem/1.35 var(--sans); }
 #contents ul { list-style: none; }
-#contents a { display: block; color: inherit; text-decoration: none; }
-#contents > ul > li + li { margin-top: 1.125rem; }
-#contents > ul > li > a { padding: .125rem 0; color: var(--strong); font-size: 1.0625rem; font-weight: 700; }
-#contents > ul > li > a[aria-current] { color: var(--accent); }
-/* All sections are always shown, like the contents of a book. */
-#contents ul ul { margin-top: .25rem; border-left: 1px solid var(--line); }
-#contents ul ul a { margin-left: -1px; padding: .1875rem 0 .1875rem .875rem; border-left: 2px solid transparent; font-size: 1rem; line-height: 1.35; }
-#contents ul ul a.current { border-color: var(--accent); color: var(--strong); }
+#contents a { display: block; padding: .25rem .75rem; border-radius: 4px; color: inherit; text-decoration: none; }
+#contents > ul > li + li { margin-top: 1.25rem; }
+#contents > ul > li > a { color: var(--strong); font-weight: 700; }
+#contents .current, #contents li:not(:has(.current)) > a[aria-current] { background: var(--here); color: var(--strong); }
 
 .page { max-width: 50rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 .end p { max-width: 50rem; margin: 0 auto; padding: 0 1.25rem 2rem; color: var(--quiet); font-size: .9375rem; }
-.end img { width: 100%; height: 5rem; object-fit: cover; border-top: 1px solid var(--line); }
+.end img { width: 100%; height: 5rem; object-fit: cover; mask-image: linear-gradient(transparent, #000 60%); }
 
 @media (max-width: 59.99rem) {
   .js #contents { display: none; }
   .js.open { overflow: hidden; }
   .js.open #contents { display: block; position: fixed; inset: var(--top) 0 0; z-index: 1; overflow-y: auto; background: var(--ground); }
-  #contents ul ul a { padding-block: .375rem; }
+  #contents a { padding-block: .4375rem; }
 }
 @media (min-width: 60rem) {
   /* The menu has the full height, and pushes the header aside with the page. */
   body { padding-left: 17rem; }
   .frame { display: grid; grid-template: 1fr auto / minmax(0, 1fr); min-height: calc(100dvh - var(--top)); }
-  #contents { position: fixed; inset: 0 auto 0 0; width: 17rem; padding: .875rem 1.25rem 2.5rem 1.5rem; border-right: 1px solid var(--line); overflow-y: auto; }
+  #contents { position: fixed; inset: 0 auto 0 0; width: 17rem; padding-top: var(--top); background: var(--panel); overflow-y: auto; }
   .closed body { padding-left: 0; }
   .closed #contents { visibility: hidden; transform: translateX(-100%); }
   .page { padding: 3rem 2.5rem 5rem; }
@@ -102,7 +102,7 @@ html:not(.js) #menu { visibility: hidden; }
   #contents { transition: transform .25s ease-out, visibility .25s; }
 }
 @media (hover: hover) {
-  #contents a:hover { color: var(--accent); }
+  #contents a:hover { background: var(--here); color: var(--strong); }
   .top > :not(.brand):hover { background: none; color: var(--strong); }
 }
 

@@ -56,7 +56,7 @@ type webSection struct{ ID, Title string }
 
 var webPages = []webPage{
 	{Path: "/", Title: "Search", file: "search.html", Formulas: true, Sections: []webSection{
-		{"try", "Try a search"}, {"example", "What your agent gets"}, {"papers", "Papers covered"},
+		{"try", "Try a search"}, {"example", "What your agent gets"},
 	}},
 	{Path: "/connect", Title: "Connect", file: "connect.html", Sections: []webSection{
 		{"claude-code", "Claude Code"}, {"codex", "Codex"}, {"others", "Cursor and others"}, {"ask", "What to ask"}, {"tools", "The two tools"}, {"http", "Without an agent"},
