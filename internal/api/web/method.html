@@ -1,10 +1,10 @@
 {{define "content"}}
 <div class="page prose">
   <h1>How it works</h1>
-  <p class="lead">Saline reads the LaTeX that authors upload to arXiv, so formulas and pseudocode arrive intact instead of being guessed from a PDF.</p>
+  <p class="lead">Saline reads the LaTeX source that authors upload to arXiv, so it never has to guess formulas or pseudocode from a PDF.</p>
 
   <h2 id="read">1. Read the source</h2>
-  <p>Authors define their own shorthand, which means nothing outside the paper. A parser written for this project follows the paper’s files and replaces each shorthand with what it stands for. This is an algorithm as its authors typed it, and what Saline makes of it:</p>
+  <p>Authors define their own shorthand, which means nothing outside the paper. A parser written for this project follows the paper’s files and replaces each shorthand with what it stands for. Here is an algorithm as its authors typed it, and what Saline turns it into:</p>
   <div class="pair">
     <figure><figcaption>In the paper’s source</figcaption><pre>{{trim .Before}}</pre></figure>
     <figure><figcaption>After reading, typeset</figcaption><div class="excerpt"><h3>{{.After.Name}} <span>({{inline .After.Title}})</span></h3>{{typeset .After.Text}}</div></figure>
@@ -12,21 +12,21 @@
   <p class="note">From <a href="{{.After.Paper.URL}}">{{.After.Paper.Title}}</a> by {{authors .After.Paper.Authors}}, <a href="{{.After.Paper.License}}">{{license .After.Paper.License}}</a>.</p>
 
   <h2 id="extract">2. Pick out the statements</h2>
-  <p>Theorems, definitions, algorithms and the like are found by the way each paper declares them. Each one keeps its place in the paper, the text around it and what it refers to. Ordinary paragraphs are kept too. This gives about 20,000 statements and 86,000 paragraphs.</p>
+  <p>Saline finds theorems, definitions, algorithms and similar statements by the way each paper declares them. For each one it records the place in the paper, the text around it and what it refers to. It keeps ordinary paragraphs too. So far that comes to about 20,000 statements and 86,000 paragraphs.</p>
 
   <h2 id="match">3. Match by meaning and by words</h2>
-  <p>A question rarely uses the words of the paper. A small language model turns both into vectors, so “assign jobs without knowing how fast the machines are” finds “speed-oblivious scheduling”. Exact words count as well, which finds names such as <code>SMAWK</code>. Formulas can be searched by symbol name.</p>
+  <p>People rarely ask in the words the paper uses. A small language model turns the question and the text into vectors, so “assign jobs without knowing how fast the machines are” finds “speed-oblivious scheduling”. Exact words count as well, which helps with names such as <code>SMAWK</code>, and you can search formulas by symbol name.</p>
 
   <h2 id="answer">4. Give the agent what it needs</h2>
-  <p>The agent gets the text, the paper and a link. If a symbol is not explained, it can ask for the paragraphs around the result and the equations behind each reference.</p>
+  <p>The agent gets the text, the paper and a link. If a symbol isn’t explained, the agent can ask for the paragraphs around the result and the equations it refers to.</p>
 
   <h2 id="limits">Limits</h2>
   <ul>
     <li>It covers a selection of papers on algorithms and machine learning, all under a license that allows sharing.</li>
     <li>Abstracts, proofs, figures and tables are not searched.</li>
-    <li>Theorems with a hand-typed heading are not recognized as theorems.</li>
-    <li>It always returns the closest results, even if none answers the question.</li>
-    <li>It does not know printed numbers such as “Lemma 3.2”. References show the author’s label instead.</li>
+    <li>If the authors typed a theorem’s heading by hand, Saline doesn’t recognize it as a theorem.</li>
+    <li>You always get the closest results, even if none of them answers the question.</li>
+    <li>Printed numbers such as “Lemma 3.2” are unknown, so references show the author’s label instead.</li>
   </ul>
 </div>
 {{end}}

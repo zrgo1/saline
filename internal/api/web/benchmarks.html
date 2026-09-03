@@ -3,10 +3,10 @@
 {{define "content"}}
 <div class="page prose">
   <h1>Benchmarks</h1>
-  <p class="lead">Agents with Saline solved 29 of 30 runs when they had to find the right paper themselves. Without it they solved 17.</p>
+  <p class="lead">When agents had to find the right paper themselves, they solved 29 of 30 runs with Saline and 17 without it.</p>
 
   <h2 id="finding">Finding the method</h2>
-  <p>A coding agent gets a problem in plain words and has to implement the method that a recent paper describes. The paper is not named. Hidden tests check the result. Each of ten tasks was run three times with web search only, and three times with Saline as well.</p>
+  <p>A coding agent gets a problem in plain words and has to implement the method that a recent paper describes, without being told which paper. Hidden tests check the code. Each of the ten tasks was run three times with web search only, and three times with Saline as well.</p>
   <figure>
     <table class="runs">
       <thead><tr><th scope="col">Task</th><th scope="col">Web only</th><th scope="col">With Saline</th></tr></thead>
@@ -20,10 +20,10 @@
     <p class="key"><span><i class="solved"></i>Solved</span><span><i class="failed"></i>Failed after searching</span><span><i class="unsearched"></i>Failed without searching</span></p>
     <figcaption><b>Figure 1.</b> Every run, on Claude Sonnet 5.5 in December 2026. The median run took 34 seconds without Saline and 14 with it.</figcaption>
   </figure>
-  <p>Most of the gap comes from agents that never searched the web. All 10 of those runs failed. With Saline, every agent used it. Telling agents to search the web first would bring them to about 23 of 30.</p>
+  <p>Most of the gap comes from agents that never searched the web, because all 10 of those runs failed. Every agent that had Saline used it. Telling agents to search the web first would bring them to about 23 of 30.</p>
 
   <h2 id="speed">Speed when the paper is known</h2>
-  <p>In another round, the prompt named the paper. Every run was solved, with and without Saline, so Saline did not make agents more accurate here. It made them faster in all ten tasks.</p>
+  <p>In another round, the prompt named the paper. Agents solved every run with or without Saline, so it made no difference to accuracy here, but they were faster with it in all ten tasks.</p>
   <figure>
     <table class="times">
       <thead><tr><th scope="col">Task</th><th scope="col">Median time in seconds</th></tr></thead>
@@ -38,7 +38,7 @@
   </figure>
 
   <h2 id="search">Search quality</h2>
-  <p>50 questions were written from the titles and abstracts of papers, without looking at the text that Saline searches. Two AI judges then read the top five results, and an answer counts if both accept it.</p>
+  <p>The 50 questions here were written from the titles and abstracts of papers, without looking at the text that Saline searches. Two AI judges read the top five results for each one, and an answer only counts if both accepted it.</p>
   <figure>
     <table class="bars">
       <thead><tr><th scope="col">What is searched</th><th scope="col">Questions answered, of 50</th></tr></thead>
@@ -52,7 +52,7 @@
   </figure>
 
   <h2 id="reading">Reading papers correctly</h2>
-  <p>Saline reads LaTeX with its own parser. On 50 papers it had never seen, its output was compared with arXiv’s own web version of the same papers.</p>
+  <p>Saline has its own LaTeX parser. On 50 papers it had never seen, the output was compared with arXiv’s own web version of each.</p>
   <figure>
     <table class="bars">
       <thead><tr><th scope="col">Result</th><th scope="col">Statements, of 691</th></tr></thead>
@@ -62,15 +62,15 @@
         {{- end}}
       </tbody>
     </table>
-    <figcaption><b>Figure 4.</b> Of 691 theorems and similar statements. 34 of the 40 that are missing are numbered proofs, which Saline leaves out on purpose.</figcaption>
+    <figcaption><b>Figure 4.</b> Of 691 theorems and similar statements, 40 are missing. 34 of those are numbered proofs, which Saline leaves out on purpose.</figcaption>
   </figure>
 
-  <h2 id="limits">What these numbers do not show</h2>
+  <h2 id="limits">What these numbers don’t show</h2>
   <ul>
-    <li><b>Every paper was in the index.</b> Saline covered 1,048 papers at the time and the web has all of arXiv, so the first test favors Saline. For a paper that is not indexed, it cannot help.</li>
-    <li><b>Some hidden tests were too strict.</b> They rejected a few good answers from the web. Counting those would also bring the web to 23 of 30.</li>
-    <li><b>AI models wrote the tasks and questions,</b> and judged most of the search results.</li>
-    <li><b>On questions about other topics it finds little.</b> Of 20 questions written without the papers in mind, an earlier version answered 2.</li>
+    <li>Every paper in the agent tests was one of the 1,048 that Saline covered at the time, while the web has all of arXiv. That favors Saline, which can’t help with a paper it hasn’t indexed.</li>
+    <li>Some hidden tests were too strict and rejected a few good answers from the web. Counting those would also bring the web to 23 of 30.</li>
+    <li>AI models wrote the tasks and questions, and judged most of the search results.</li>
+    <li>Saline finds little on topics its papers don’t cover. An earlier version answered 2 of 20 questions that were written without the papers in mind.</li>
   </ul>
 </div>
 {{end}}

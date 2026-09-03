@@ -62,7 +62,7 @@ var webPages = []webPage{
 		{"claude-code", "Claude Code"}, {"codex", "Codex"}, {"others", "Cursor and others"}, {"ask", "What to ask"}, {"tools", "The two tools"}, {"http", "Without an agent"},
 	}},
 	{Path: "/benchmarks", Title: "Benchmarks", file: "benchmarks.html", Sections: []webSection{
-		{"finding", "Finding the method"}, {"speed", "Speed"}, {"search", "Search quality"}, {"reading", "Reading papers"}, {"limits", "What is not shown"},
+		{"finding", "Finding the method"}, {"speed", "Speed"}, {"search", "Search quality"}, {"reading", "Reading papers"}, {"limits", "What they don’t show"},
 	}},
 	{Path: "/how-it-works", Title: "How it works", file: "method.html", Formulas: true, Sections: []webSection{
 		{"read", "Read the source"}, {"extract", "Pick out statements"}, {"match", "Match"}, {"answer", "Give context"}, {"limits", "Limits"},

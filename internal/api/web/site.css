@@ -90,7 +90,7 @@ html:not(.js) #menu { visibility: hidden; }
   /* The menu has the full height, and pushes the header aside with the page. */
   body { padding-left: 17rem; }
   .frame { display: grid; grid-template: 1fr auto / minmax(0, 1fr); min-height: calc(100dvh - var(--top)); }
-  #contents { position: fixed; inset: 0 auto 0 0; width: 17rem; padding-top: var(--top); background: var(--panel); overflow-y: auto; }
+  #contents { position: fixed; inset: 0 auto 0 0; width: 17rem; padding-top: .8125rem; background: var(--panel); overflow-y: auto; }
   .closed body { padding-left: 0; }
   .closed #contents { visibility: hidden; transform: translateX(-100%); }
   .page { padding: 3rem 2.5rem 5rem; }
@@ -98,8 +98,9 @@ html:not(.js) #menu { visibility: hidden; }
   .end img { height: 8rem; }
 }
 @media (min-width: 60rem) and (prefers-reduced-motion: no-preference) {
-  body { transition: padding-left .25s ease-out; }
-  #contents { transition: transform .25s ease-out, visibility .25s; }
+  /* Only after a click, so that nothing slides as a page loads or resizes. */
+  .slides body { transition: padding-left .25s ease-out; }
+  .slides #contents { transition: transform .25s ease-out, visibility .25s; }
 }
 @media (hover: hover) {
   #contents a:hover { background: var(--here); color: var(--strong); }

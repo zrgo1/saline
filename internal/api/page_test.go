@@ -62,8 +62,8 @@ func TestPages(t *testing.T) {
 		{"tree", 200, "<h3>Lemma <span>(Key)</span></h3>"},
 		{"tree", 200, `If <span class="math">a&lt;b</span> by`},
 		{"tree", 200, "A; B"},
-		{"nothing", 200, "Nothing matches"},
-		{"offline", 200, "Only exact words were matched"},
+		{"nothing", 200, "Nothing matched"},
+		{"offline", 200, "only match your exact words"},
 		{strings.Repeat("a", maxQuery+1), 400, "the query is longer than"},
 		{`"><script>x</script>`, 200, `value="&#34;&gt;&lt;script&gt;`},
 	} {

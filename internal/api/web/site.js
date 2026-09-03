@@ -68,10 +68,23 @@ const links = new Map([...document.querySelectorAll("#contents ul ul a")].filter
 if (links.size) {
   const headings = [...links.keys()].map((id) => document.getElementById(id));
   const mark = () => {
-    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-    const current = atEnd ? headings.at(-1) : headings.findLast((h) => h.getBoundingClientRect().top < innerHeight * 0.3);
+    const end = document.documentElement.scrollHeight - innerHeight;
+    const start = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+    const top = (h) => h.getBoundingClientRect().top;
+    // The section in the address stays marked while the page is about where its
+    // link leads. For the last sections that is the end of the page.
+    const linked = headings.find((h) => h.id === location.hash.slice(1));
+    let current = linked;
+    if (!linked || Math.abs(Math.min(top(linked) + scrollY - start, end) - scrollY) > 80) {
+      // Otherwise it is the last one above a line under the header. The line
+      // moves down near the end, so that every section gets its turn.
+      const zone = Math.min(end, innerHeight - start);
+      const line = zone > 0 ? innerHeight - (innerHeight - start) * Math.min((end - scrollY) / zone, 1) : start;
+      current = headings.findLast((h) => top(h) <= line + 1);
+    }
     for (const [id, a] of links) a.classList.toggle("current", id === current?.id);
   };
+  addEventListener("hashchange", mark);
   addEventListener("scroll", mark, { passive: true });
   addEventListener("resize", mark);
   mark();
@@ -96,6 +109,8 @@ const showMenu = (open) => {
 const resetMenu = () => showMenu(wide.matches && !root.classList.contains("closed"));
 menu.addEventListener("click", () => {
   const open = menu.getAttribute("aria-expanded") !== "true";
+  root.classList.add("slides");
+  setTimeout(() => root.classList.remove("slides"), 300);
   showMenu(open);
   if (!wide.matches) return;
   try {

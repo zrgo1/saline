@@ -4,7 +4,7 @@
   <h1>Search inside research papers</h1>
   <p class="lead">Saline is an MCP server that gives coding agents exact theorems, algorithms and definitions from arXiv papers.</p>
   {{template "command" .ClaudeCode}}
-  <p class="note">This connects Claude Code. <a href="/connect">Other agents</a> work too. There is no account or key.</p>
+  <p class="note">This command is for Claude Code, but <a href="/connect">other agents</a> work too. You don’t need an account or a key.</p>
   <h2 id="try">Try a search</h2>
 {{- else}}
   <h1 class="hidden">Search results</h1>
@@ -25,10 +25,10 @@
   <p class="notice" role="alert">{{.Error}}</p>
 {{- else if .Query}}
   {{- if .KeywordsOnly}}
-  <p class="notice">Only exact words were matched, because search by meaning is not running right now.</p>
+  <p class="notice">Search by meaning is down right now, so these results only match your exact words.</p>
   {{- end}}
   {{- range .Statements}}{{template "statement" .}}{{else}}
-  <p class="notice">Nothing matches. Try other words, or search everything.</p>
+  <p class="notice">Nothing matched. Try different words, or search everything.</p>
   {{- end}}
 {{- else}}
   <ul class="examples">
@@ -37,7 +37,7 @@
     {{- end}}
   </ul>
   <h2 id="example">What your agent gets</h2>
-  <p>This is a result for “{{(index .Examples 0).Query}}”. You see it typeset. Your agent gets the LaTeX.</p>
+  <p>Here is one result for “{{(index .Examples 0).Query}}”, typeset so you can read it. Your agent gets the LaTeX source.</p>
   {{template "statement" .Sample}}
 {{- end}}
 </div>
