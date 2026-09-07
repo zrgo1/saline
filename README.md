@@ -31,7 +31,7 @@ uses. (Paper by Lindermayr, Megow and Rapp, CC BY 4.0.)
 | **Coding agents, told the paper**, 10 algorithms, 3 runs each | Every run was solved, with Saline or with the web alone. The median time fell from 31 s to 13 s, and input tokens from 182,000 to 52,000. |
 | **Coding agents, told only the problem**, 10 algorithms, 3 runs each | 29 of 30 solved with Saline, 17 with the web alone. In 10 of the 13 failures the agent never searched the web. Telling it to would bring the web to 23. |
 
-What these numbers do not show:
+What these numbers don't show:
 
 - AI models wrote the search questions and the agent tasks, and judged most of the
   answers. The results compare versions of Saline better than they predict real use.
@@ -134,17 +134,17 @@ machine. For safety, `/mcp` rejects requests from web pages on other sites.
 
 ## How it works
 
-1. **Read.** A LaTeX tokenizer and macro expander, written for this project,
+1. A LaTeX tokenizer and macro expander, written for this project,
    follow a paper's includes and expand its own macros. Bundles are read in
    memory, and nothing in them is executed.
-2. **Extract.** Theorems, definitions, algorithms and similar statements are
+2. Theorems, definitions, algorithms and similar statements are
    found by the environments that the paper declares. Each keeps its file and
    line, the text around it, and the labels it refers to. Ordinary paragraphs are
    kept too, apart from abstracts, proofs, figures and tables.
-3. **Index.** Postgres stores the text, its vectors, and an inverted
+3. Postgres stores the text, its vectors, and an inverted
    index of its words. Formulas are indexed by symbol name, so `lambda` finds
    `$\lambda$`.
-4. **Search.** The score is the similarity of the vectors plus 0.3 times the share
+4. A result's score is the similarity of the vectors plus 0.3 times the share
    of the query that the words match, by BM25. Vectors find statements that are
    worded differently, and words find exact names. Paragraphs are held back a
    little, because text that announces a theorem often matches better than the
