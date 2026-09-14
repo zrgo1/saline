@@ -43,6 +43,9 @@ var (
 	mathAccent = regexp.MustCompile(`\\(vec|hat|tilde|bar|dot|ddot|widehat|widetilde|overline|underline|sqrt|mathbf|boldsymbol|bm)\s*(\\[a-zA-Z]+\s*\{[^{}]*\})`)
 	mathGroups = strings.NewReplacer(`\mathopen{}\mathclose\bgroup`, "", `\aftergroup\egroup`, "", `\/`, "")
 	looseness  = regexp.MustCompile(`^\s*=?\s*-?\d+`)
+	kern       = regexp.MustCompile(`^\s*-?[\d.]+\s*[a-z]{2}`)
+	hidden     = regexp.MustCompile(`\\(if[a-zA-Z]*|else|fi)\b`)
+	boxTitle   = regexp.MustCompile(`(?:^|,)\s*(?:frame)?title\s*=\s*(\{|[^,]*)`)
 	listLabel  = regexp.MustCompile(`\\(roman|Roman|alph|Alph|arabic)|^\W*([iIaA1])\W*$`)
 )
 
@@ -68,7 +71,7 @@ var dropped = map[string]int{
 	`noindent`: 0, `indent`: 0, `centering`: 0, `raggedright`: 0, `small`: 0, `footnotesize`: 0, `scriptsize`: 0, `tiny`: 0, `normalsize`: 0, `large`: 0, `Large`: 0,
 	`normalfont`: 0, `rm`: 0, `sf`: 0, `sffamily`: 0, `rmfamily`: 0, `upshape`: 0, `mdseries`: 0, `boldmath`: 0, `unboldmath`: 0, `leavevmode`: 0, `protect`: 0, `relax`: 0, `ignorespaces`: 0, `unskip`: 0,
 	`hfill`: 0, `hfil`: 0, `vfill`: 0, `clearpage`: 0, `newpage`: 0, `pagebreak`: 0, `linebreak`: 0, `nopagebreak`: 0, `allowbreak`: 0, `sloppy`: 0, `FloatBarrier`: 0, `phantomsection`: 0, `lipicsEnd`: 0,
-	`begingroup`: 0, `endgroup`: 0, `bgroup`: 0, `egroup`: 0, `fi`: 0, `else`: 0, `iffalse`: 0, `iftrue`: 0, `null`: 0, `strut`: 0, `phantom`: 1, `vphantom`: 1, `hphantom`: 1, `pagestyle`: 1, `thispagestyle`: 1,
+	`begingroup`: 0, `endgroup`: 0, `bgroup`: 0, `egroup`: 0, `fi`: 0, `else`: 0, `iftrue`: 0, `null`: 0, `strut`: 0, `phantom`: 1, `vphantom`: 1, `hphantom`: 1, `pagestyle`: 1, `thispagestyle`: 1,
 	`bibliography`: 1, `bibliographystyle`: 1, `addcontentsline`: 3, `index`: 1, `marginpar`: 1, `thanks`: 1, `Needspace`: 1, `rule`: 2, `includegraphics`: 1, `rowcolor`: 1, `cellcolor`: 1, `hypertarget`: 1, `definecolor`: 3, `todo`: 1, `nocite`: 1, `captionsetup`: 1, `hypersetup`: 1, `footnotemark`: 0, `addlinespace`: 0,
 	`DontPrintSemicolon`: 0, `PrintSemicolon`: 0, `LinesNumbered`: 0, `LinesNotNumbered`: 0, `RestyleAlgo`: 1, `nl`: 0, `SetNlSty`: 3, `SetNoFillComment`: 0, `SetKwIF`: 8, `SetKwRepeat`: 3, `IncMargin`: 1, `DecMargin`: 1, `BlankLine`: 0,
 	`algstore`: 1, `algrestore`: 1, `algblock`: 2, `algtext`: 1, `BeginBox`: 0, `EndBox`: 0, `algsetup`: 1, `hrule`: 0, `hline`: 0, `aboverulesep`: 0, `belowrulesep`: 0, `par`: 0, `lineskip`: 0,
@@ -451,6 +454,10 @@ func (r *typesetter) word(src, name string, next int) int {
 		}
 	case name == "looseness":
 		return next + len(looseness.FindString(src[next:]))
+	case name == "kern":
+		return next + len(kern.FindString(src[next:]))
+	case name == "iffalse":
+		return next + skipped(src[next:])
 	case name == "hyperref":
 		args.Optional()
 		r.styled("", required())
@@ -542,7 +549,15 @@ func (r *typesetter) environment(src, name string, args *ArgReader) int {
 		options, _, _ := args.Optional()
 		r.list(base, options.Body, body[args.Offset():])
 	default:
-		args.Optional()
+		options, _, _ := args.Optional()
+		if m := boxTitle.FindStringSubmatchIndex(options.Body); m != nil { // As in tcolorbox.
+			title, _ := NewArgReader(options.Body, m[2]).Required()
+			if options.Body[m[2]:m[3]] != "{" {
+				title.Body = options.Body[m[2]:m[3]]
+			}
+			r.styled("b", title.Body)
+			r.endBlock()
+		}
 		for range environmentArguments[base] {
 			args.Required()
 		}
@@ -550,6 +565,24 @@ func (r *typesetter) environment(src, name string, args *ArgReader) int {
 	}
 	r.endBlock()
 	return after
+}
+
+// skipped returns the length of the text after \iffalse that LaTeX leaves out.
+// It is zero if the condition never ends.
+func skipped(src string) int {
+	depth := 0
+	for _, m := range hidden.FindAllStringSubmatchIndex(src, -1) {
+		switch word := src[m[2]:m[3]]; {
+		case word == "iff": // The symbol.
+		case word != "fi" && word != "else":
+			depth++
+		case depth == 0:
+			return m[1]
+		case word == "fi":
+			depth--
+		}
+	}
+	return 0
 }
 
 func (r *typesetter) list(name, options, body string) {
