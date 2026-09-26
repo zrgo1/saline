@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"compress/gzip"
 	"crypto/sha256"
 	"embed"
 	"encoding/hex"
@@ -10,7 +11,11 @@ import (
 	"io"
 	"io/fs"
 	"net/http"
+	"regexp"
+	"slices"
 	"strings"
+	"sync"
+	"time"
 
 	"saline/internal/latex"
 	"saline/internal/store"
@@ -85,10 +90,10 @@ func init() {
 			}
 			return "License"
 		},
-		"solved": func(runs []string) int {
+		"count": func(end string, runs []string) int {
 			n := 0
 			for _, run := range runs {
-				if run == solved {
+				if run == end {
 					n++
 				}
 			}
@@ -146,21 +151,51 @@ func (s *Server) site(mux *http.ServeMux) {
 		}
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) { s.page(w, r, page) })
 	}
-	files, err := fs.Sub(assets, "web")
-	if err != nil {
-		panic(err) // The files are part of the program.
-	}
 	mux.HandleFunc("GET /static/{version}/{file...}", func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, assetPath+"/") {
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 		}
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		http.ServeFileFS(w, r, files, r.PathValue("file"))
+		serveAsset(w, r, "web/"+r.PathValue("file"))
 	})
 	// Crawlers may read the pages, but not run searches through their links.
 	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, _ *http.Request) {
 		io.WriteString(w, "User-agent: *\nDisallow: /?\nDisallow: /v1/\n")
 	})
+}
+
+// compressed holds the text files in assets, made smaller once.
+var compressed = sync.OnceValue(func() map[string][]byte {
+	files := map[string][]byte{}
+	for _, pattern := range []string{"web/*.*", "web/katex/*.*"} {
+		names, _ := fs.Glob(assets, pattern)
+		for _, name := range names {
+			data, _ := assets.ReadFile(name)
+			var out bytes.Buffer
+			gz := gzip.NewWriter(&out)
+			gz.Write(data) // Writing to memory does not fail.
+			gz.Close()
+			files[name] = out.Bytes()
+		}
+	}
+	return files
+})
+
+func serveAsset(w http.ResponseWriter, r *http.Request, name string) {
+	data, err := assets.ReadFile(name)
+	if err != nil { // Missing, or a directory.
+		w.Header().Del("Cache-Control")
+		http.NotFound(w, r)
+		return
+	}
+	if small, ok := compressed()[name]; ok {
+		w.Header().Set("Vary", "Accept-Encoding")
+		if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+			w.Header().Set("Content-Encoding", "gzip")
+			data = small
+		}
+	}
+	http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(data))
 }
 
 func (s *Server) page(w http.ResponseWriter, r *http.Request, page webPage) {
@@ -172,7 +207,10 @@ func (s *Server) page(w http.ResponseWriter, r *http.Request, page webPage) {
 	status := http.StatusOK
 	if page.Path == "/" {
 		params := r.URL.Query()
-		data.Query, data.Kind = strings.TrimSpace(params.Get("q")), params.Get("kind")
+		data.Query = strings.TrimSpace(strings.ToValidUTF8(params.Get("q"), "\uFFFD"))
+		if slices.ContainsFunc(data.Kinds, func(k kindOption) bool { return k.Value == params.Get("kind") }) {
+			data.Kind = params.Get("kind")
+		}
 	}
 	if data.Query != "" {
 		results, err := s.search(r.Context(), store.Query{Text: data.Query, Kind: data.Kind, Limit: 5})
@@ -184,6 +222,7 @@ func (s *Server) page(w http.ResponseWriter, r *http.Request, page webPage) {
 			status, data.Error = http.StatusInternalServerError, "Search is not working right now. Please try again in a minute."
 		}
 		data.Results = results
+		data.Query = strings.ToValidUTF8(data.Query[:min(len(data.Query), maxQuery)], "") // Shown again.
 	}
 	var out bytes.Buffer
 	if err := page.template.Execute(&out, data); err != nil {
@@ -193,6 +232,7 @@ func (s *Server) page(w http.ResponseWriter, r *http.Request, page webPage) {
 	}
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")
+	h.Set("Cache-Control", "no-cache")
 	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Referrer-Policy", "no-referrer")
@@ -200,12 +240,18 @@ func (s *Server) page(w http.ResponseWriter, r *http.Request, page webPage) {
 	out.WriteTo(w)
 }
 
+var hostName = regexp.MustCompile(`^[A-Za-z0-9._:\[\]-]+$`)
+
 // origin is the address of this server as the visitor reached it. In
-// production, HTTPS ends at a proxy in front.
+// production, HTTPS ends at a proxy in front. The page shows it in commands to
+// paste into a shell, so a host name with other characters is not used.
 func origin(r *http.Request) string {
 	scheme := "http"
 	if r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https" {
 		scheme = "https"
+	}
+	if !hostName.MatchString(r.Host) {
+		return scheme + "://localhost"
 	}
 	return scheme + "://" + r.Host
 }

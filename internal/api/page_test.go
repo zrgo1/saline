@@ -2,7 +2,10 @@ package api
 
 import (
 	"bufio"
+	"bytes"
+	"compress/gzip"
 	"encoding/json"
+	"io"
 	"log/slog"
 	"net/http/httptest"
 	"net/url"
@@ -11,6 +14,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 func TestPages(t *testing.T) {
@@ -48,9 +52,9 @@ func TestPages(t *testing.T) {
 			}
 		}
 	}
-	for _, m := range regexp.MustCompile(`url\(([^)]+)\)`).FindAllStringSubmatch(string(must(assets.ReadFile("web/site.css"))), -1) {
+	for _, m := range regexp.MustCompile(`url\(([^)]+)\)`).FindAllStringSubmatch(string(must(assets.ReadFile("web/site.css")))+strings.ReplaceAll(string(must(assets.ReadFile("web/katex/katex.min.css"))), "url(", "url(katex/"), -1) {
 		if status, _ := get(assetPath + "/" + m[1]); status != 200 {
-			t.Errorf("the stylesheet uses %s, which returns %d", m[1], status)
+			t.Errorf("a stylesheet uses %s, which returns %d", m[1], status)
 		}
 	}
 
@@ -63,7 +67,7 @@ func TestPages(t *testing.T) {
 		{"tree", 200, `If <span class="math">a&lt;b</span> by`},
 		{"tree", 200, "A; B"},
 		{"nothing", 200, "Nothing matched"},
-		{"offline", 200, "only match your exact words"},
+		{"offline", 200, "only match the words you typed"},
 		{strings.Repeat("a", maxQuery+1), 400, "the query is longer than"},
 		{`"><script>x</script>`, 200, `value="&#34;&gt;&lt;script&gt;`},
 	} {
@@ -73,6 +77,27 @@ func TestPages(t *testing.T) {
 	}
 	if _, body := get("/?q=a&kind=algorithm"); db.query.Kind != "algorithm" || !strings.Contains(body, `value="algorithm" checked`) {
 		t.Errorf("the kind was not used or not kept: %q", db.query.Kind)
+	}
+	if _, body := get("/?q=%FF" + strings.Repeat("%26", 20000)); !utf8.ValidString(body) || len(body) > 30000 {
+		t.Errorf("a broken query: got %d bytes", len(body))
+	}
+	if status, _ := get(assetPath + "/fonts/"); status != 404 {
+		t.Errorf("a directory: got %d", status)
+	}
+	r := httptest.NewRequest("GET", assetPath+"/site.css", nil)
+	r.Header.Set("Accept-Encoding", "gzip, br")
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	css, err := io.ReadAll(must(gzip.NewReader(w.Body)))
+	if err != nil || !bytes.Equal(css, must(assets.ReadFile("web/site.css"))) || !strings.Contains(w.Header().Get("Cache-Control"), "immutable") || !strings.HasPrefix(w.Header().Get("Content-Type"), "text/css") {
+		t.Errorf("compressed: got %v, %v", w.Header(), err)
+	}
+	r = httptest.NewRequest("GET", "/connect", nil)
+	r.Host = "a;reboot"
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if strings.Contains(w.Body.String(), "reboot") {
+		t.Error("the commands contain a host name that a shell would run")
 	}
 	db.fail = true
 	if status, body := get("/?q=a"); status != 500 || strings.Contains(body, "hunter2") || !strings.Contains(body, "not working right now") {
@@ -130,6 +155,13 @@ func TestBenchmarks(t *testing.T) {
 		}
 		for _, end := range task.Saline {
 			total["saline "+end]++
+		}
+	}
+	w := httptest.NewRecorder()
+	(&Server{}).Handler().ServeHTTP(w, httptest.NewRequest("GET", "/benchmarks", nil))
+	for _, want := range []string{"<td>17 of 30</td><td>29 of 30</td>", "0 of 3 solved, 2 failed without searching, 1 failed<"} {
+		if !strings.Contains(w.Body.String(), want) {
+			t.Errorf("the page lacks %q", want)
 		}
 	}
 	if total["web solved"] != 17 || total["web unsearched"] != 10 || total["saline solved"] != 29 {

@@ -70,6 +70,6 @@ var recorded = benchmarks{
 	Reading: []measure{
 		{"Found", 651, true},
 		{"With the same words", 628, true},
-		{"With exactly the same math", 577, true},
+		{"With the same math symbols", 577, true},
 	},
 }

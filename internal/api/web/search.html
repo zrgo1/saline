@@ -7,7 +7,7 @@
   <p class="note">This command is for Claude Code, but <a href="/connect">other agents</a> work too. You don’t need an account or a key.</p>
   <h2 id="try">Try a search</h2>
 {{- else}}
-  <h1 class="hidden">Search results</h1>
+  <h1 class="hidden">Search</h1>
 {{- end}}
   <form action="/" role="search">
     <div class="query">
@@ -25,9 +25,13 @@
   <p class="notice" role="alert">{{.Error}}</p>
 {{- else if .Query}}
   {{- if .KeywordsOnly}}
-  <p class="notice">Search by meaning is down right now, so these results only match your exact words.</p>
+  <p class="notice">Search by meaning is down right now, so these results only match the words you typed.</p>
   {{- end}}
-  {{- range .Statements}}{{template "statement" .}}{{else}}
+  {{- if .Statements}}
+  <h2 class="hidden">Results</h2>
+  {{- range .Statements}}{{template "statement" .}}{{end}}
+  <p class="note">These are excerpts from the papers, typeset and with the authors’ shorthand written out.</p>
+  {{- else}}
   <p class="notice">Nothing matched. Try different words, or search everything.</p>
   {{- end}}
 {{- else}}
@@ -37,7 +41,7 @@
     {{- end}}
   </ul>
   <h2 id="example">What your agent gets</h2>
-  <p>Here is one result for “{{(index .Examples 0).Query}}”, typeset so you can read it. Your agent gets the LaTeX source.</p>
+  <p>Here is one result for “{{(index .Examples 0).Query}}”, typeset and with the paper’s own shorthand written out. Your agent gets the LaTeX source.</p>
   {{template "statement" .Sample}}
 {{- end}}
 </div>

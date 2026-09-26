@@ -57,10 +57,14 @@ for (const excerpt of document.querySelectorAll(".result .excerpt")) {
   excerpt.after(button);
 }
 
-// Choosing a kind searches again.
+// Choosing a kind searches again, except with the arrow keys, which pass over
+// the kinds in between. Enter searches then.
 const form = document.querySelector("form[role=search]");
+let arrow = false;
+form?.addEventListener("keydown", (event) => (arrow = event.key.startsWith("Arrow")));
+form?.addEventListener("pointerdown", () => (arrow = false));
 form?.addEventListener("change", (event) => {
-  if (event.target.name === "kind" && form.elements.q.value.trim()) form.requestSubmit();
+  if (event.target.name === "kind" && !arrow && form.elements.q.value.trim()) form.requestSubmit();
 });
 
 // Marks the section being read in the sidebar.
@@ -82,7 +86,11 @@ if (links.size) {
       const line = zone > 0 ? innerHeight - (innerHeight - start) * Math.min((end - scrollY) / zone, 1) : start;
       current = headings.findLast((h) => top(h) <= line + 1);
     }
-    for (const [id, a] of links) a.classList.toggle("current", id === current?.id);
+    for (const [id, a] of links) {
+      a.classList.toggle("current", id === current?.id);
+      if (id === current?.id) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    }
   };
   addEventListener("hashchange", mark);
   addEventListener("scroll", mark, { passive: true });
@@ -119,8 +127,18 @@ menu.addEventListener("click", () => {
     // Storage is blocked. The choice lasts until the next page.
   }
 });
-document.querySelector("#contents").addEventListener("click", (event) => {
-  if (!wide.matches && event.target.closest("a")) showMenu(false);
+document.addEventListener("click", (event) => {
+  if (!wide.matches && event.target.closest("#contents a, .skip")) showMenu(false);
+});
+// Going back can show the page as it was left, with the menu of that time.
+addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+  try {
+    root.classList.toggle("closed", localStorage.getItem("menu") === "closed");
+  } catch {
+    // Storage is blocked.
+  }
+  resetMenu();
 });
 addEventListener("keydown", (event) => {
   if (event.key === "Escape" && root.classList.contains("open")) {

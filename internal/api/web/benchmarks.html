@@ -1,7 +1,7 @@
-{{define "marks"}}<td><span class="marks" aria-hidden="true">{{range .}}<i class="{{.}}"></i>{{end}}</span><span class="hidden">{{solved .}} of 3 solved</span></td>{{end}}
+{{define "marks"}}<td><span class="marks" aria-hidden="true">{{range .}}<i class="{{.}}"></i>{{end}}</span><span class="hidden">{{count "solved" .}} of 3 solved{{with count "unsearched" .}}, {{.}} failed without searching{{end}}{{with count "failed" .}}, {{.}} failed{{end}}</span></td>{{end}}
 
 {{define "content"}}
-<div class="page prose">
+<div class="page">
   <h1>Benchmarks</h1>
   <p class="lead">When agents had to find the right paper themselves, they solved 29 of 30 runs with Saline and 17 without it.</p>
 
@@ -20,7 +20,7 @@
     <p class="key"><span><i class="solved"></i>Solved</span><span><i class="failed"></i>Failed after searching</span><span><i class="unsearched"></i>Failed without searching</span></p>
     <figcaption><b>Figure 1.</b> Every run, on Claude Sonnet 5.5 in December 2026. The median run took 34 seconds without Saline and 14 with it.</figcaption>
   </figure>
-  <p>Most of the gap comes from agents that never searched the web, because all 10 of those runs failed. Every agent that had Saline used it. Telling agents to search the web first would bring them to about 23 of 30.</p>
+  <p>Most of the gap comes from agents that never searched the web, because all 10 of those runs failed. Every agent that had Saline used it. When the four tasks where this happened were run again with an instruction to search first, the web total rose to 23 of 30.</p>
 
   <h2 id="speed">Speed when the paper is known</h2>
   <p>In another round, the prompt named the paper. Agents solved every run with or without Saline, so it made no difference to accuracy here, but they were faster with it in all ten tasks.</p>
@@ -38,7 +38,7 @@
   </figure>
 
   <h2 id="search">Search quality</h2>
-  <p>The 50 questions here were written from the titles and abstracts of papers, without looking at the text that Saline searches. Two AI judges read the top five results for each one, and an answer only counts if both accepted it.</p>
+  <p>The 50 questions here were written from the titles and abstracts of papers, without looking at the text that Saline searches. Two AI judges read the top five results for each one, and an answer counts if both accepted it. A person then marked 25 of the answers without seeing the verdicts, and those marks decide.</p>
   <figure>
     <table class="bars">
       <thead><tr><th scope="col">What is searched</th><th scope="col">Questions answered, of 50</th></tr></thead>

@@ -122,6 +122,12 @@ html:not(.js) #menu { visibility: hidden; }
   html { scrollbar-color: var(--thumb) transparent; }
 }
 
+@media print {
+  .top, .skip, #contents, .query, fieldset, button, .end img { display: none !important; }
+  body { padding: 0 !important; }
+  .excerpt.cut { max-height: none; mask-image: none; }
+}
+
 /* Running text */
 .page > p + p, .page > ul + p, dl + p { margin-top: .875rem; }
 .page > ul { margin-top: .75rem; padding-left: 1.375rem; }
@@ -196,7 +202,6 @@ details pre { margin: .5rem 0 .25rem; padding: .75rem .875rem; max-height: 30rem
 /* Tables are ruled as in a printed paper. In charts, Saline is in color and
    everything else is gray. */
 figure { margin: 1.5rem 0; }
-.page > figure + p { margin-top: 0; }
 figcaption { margin-top: .75rem; color: var(--quiet); font-size: 1rem; line-height: 1.45; }
 table { width: 100%; border-collapse: collapse; border-block: 2px solid var(--strong); font-size: 1.0625rem; line-height: 1.4; }
 th { font-weight: 400; text-align: left; }
