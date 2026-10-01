@@ -23,13 +23,13 @@ uses. (Paper by Lindermayr, Megow and Rapp, CC BY 4.0.)
 
 | | Result |
 |---|---|
-| **Extraction**, against arXiv's own HTML of 50 unseen papers | Found 651 of 691 theorem-like statements. Of those, 628 had the same prose and 577 exactly the same math. 34 of the 40 misses are numbered proofs, which Saline leaves out on purpose. The other six have been fixed since. |
-| **Search**, 50 questions written from abstracts alone | 37 had an answer in the top five, against 23 when only statements are searched. |
+| **Extraction**, against arXiv's own HTML of 50 unseen papers | Found 651 of 691 theorem-like statements. Of those, 628 had the same prose and 577 the same math symbols. 34 of the 40 misses are numbered proofs, which Saline leaves out on purpose. The other six have been fixed since. |
+| **Search**, 50 questions written from titles and abstracts | 37 had an answer in the top five, against 23 when only statements are searched. |
 | **Search**, 34 questions written from statements | The right statement came first for 26 and in the top ten for all 34. Searching statements only, it came first for 27. |
 | **Search**, 20 questions written without the papers | Only 2 had an answer in the top five, before Saline searched paragraphs. Most were about results that these papers do not cover. |
 | **Speed**, on an M5 Max | A search takes about 160 ms, or 40 ms for statements only. Indexing 1,000 papers takes 40 s, plus about 45 minutes to embed them the first time. |
 | **Coding agents, told the paper**, 10 algorithms, 3 runs each | Every run was solved, with Saline or with the web alone. The median time fell from 31 s to 13 s, and input tokens from 182,000 to 52,000. |
-| **Coding agents, told only the problem**, 10 algorithms, 3 runs each | 29 of 30 solved with Saline, 17 with the web alone. In 10 of the 13 failures the agent never searched the web. Telling it to would bring the web to 23. |
+| **Coding agents, told only the problem**, 10 algorithms, 3 runs each | 29 of 30 solved with Saline, 17 with the web alone. In 10 of the 13 failures the agent never searched the web. Running those four tasks again with an instruction to search brings the web to 23. |
 
 What these numbers don't show:
 
@@ -156,7 +156,8 @@ paper (`inspect`, `flatten` and `extract`) and exactly which LaTeX they support.
 
 ## Limits
 
-- Abstracts, proofs, figures and tables are not searched. Neither is anything before
+- Abstracts, proofs, tables and figures are not searched, except for algorithms
+  inside figures. Neither is anything before
   a paper's first section heading.
 - Files included with `\import` are not read.
 - Statements are found only in LaTeX environments. Headings typed by hand, such
@@ -183,8 +184,9 @@ on every push.
 
 The code is under the [MIT license](LICENSE). The site includes KaTeX and fonts,
 whose licenses are next to them in `internal/api/web`. Papers belong to their authors and
-keep their own licenses. They are not part of this repository, and every search
-result carries its paper's license and a link to arXiv.
+keep their own licenses. Apart from a few short credited excerpts, they are not
+part of this repository, and every search result carries its paper's license and a
+link to arXiv.
 
 ## Acknowledgement
 

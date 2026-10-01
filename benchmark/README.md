@@ -206,7 +206,7 @@ before you write any code."
 | `zorro` | 0 of 3 | 3 of 3 | 3 of 3 |
 | `prim` | 1 of 3 | 3 of 3 | 3 of 3 |
 | `gossip` | 0 of 3 | 1 of 3 | 3 of 3 |
-| `secretary` | 0 of 3 | 0 of 3 | 3 of 3 |
+| `secretary` | 0 of 3 | 0 of 3 | 2 of 3 |
 
 With these in place of the first runs, the web solves 23 of 30, at a median of 37 s.
 Only for `secretary` did searching the web never find the paper.

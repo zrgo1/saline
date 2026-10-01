@@ -47,7 +47,7 @@ characters, tabs, line breaks, or form feeds.
 ## Flatten a paper
 
 `flatten` prints the paper as one LaTeX text in reading order, with each `\input`,
-`\include` and `\subfile` replaced by the file it names.
+`\include`, `\subfile` and `\subfileinclude` replaced by the file it names.
 
 ```sh
 go run ./cmd/saline flatten paper.tar.gz > paper.tex
