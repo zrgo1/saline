@@ -62,8 +62,12 @@ main.tex:12:1: \input: "sections/gone" is not in the bundle
 ```
 
 Text after `\end{document}` is dropped. Commands in macro definitions and
-verbatim text are left alone. Conditionals such as `\iffalse`, `\includeonly`,
-local packages, and `\import` are not followed.
+verbatim text are left alone. `\includeonly`, local packages, and `\import` are not
+followed.
+
+Text that the paper turns off is left out: with `\iffalse`, with `\if0`, or with a
+switch made by `\newif`, such as `\ifdraft` after `\draftfalse`. Other conditionals
+stay as written. If a conditional has no matching `\fi`, nothing is left out.
 
 ## Extract statements
 
@@ -118,8 +122,7 @@ through such an environment is listed again.
 `G`, and `\DeclarePairedDelimiter` with its `X` and `XPP` variants. Conditionals
 that only test a macro's arguments are evaluated: `\IfValueTF` and its relatives,
 `\ifthenelse` with `\isempty` or `\equal`, `\ifblank`, and the usual forms of
-`\ifx` and `\if`.
+`\ifx` and `\if`. So are switches made by `\newif`.
 
 Macros with delimited parameters and conditionals that depend on anything else,
-such as `\ifmmode`, are left as written. Text disabled with `\iffalse` is still listed, and
-printed numbers such as "Lemma 3.2" are not included yet.
+such as `\ifmmode`, are left as written. Printed numbers such as "Lemma 3.2" are not included yet.

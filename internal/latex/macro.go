@@ -16,6 +16,9 @@ const (
 // Macros holds a paper's own macro definitions and where each one applies.
 type Macros struct {
 	defs map[string][]*macro
+
+	// The settings of switches such as \ifdraft at the end of the document.
+	switches map[string]outcome
 }
 
 type macro struct {
@@ -47,6 +50,11 @@ func CollectMacros(text string, styles ...string) *Macros {
 		m.collect(style, true)
 	}
 	m.collect(text, false)
+	c := conditions{switches: map[string]outcome{}}
+	for kind, cmd := range walk(text) {
+		c.read(text, kind, cmd)
+	}
+	m.switches = c.switches
 	return m
 }
 
@@ -319,7 +327,7 @@ func (m *Macros) Resolve(name string, at int) (string, bool) {
 
 // Expand replaces the paper's own macros in text, using the definitions that
 // apply at the given offset in the document. It also evaluates conditionals
-// that depend only on a macro's arguments, and removes comments and \xspace. A
+// that depend only on a macro's arguments or on a switch, and removes comments and \xspace. A
 // macro whose arguments are missing stays as written.
 //
 // Unlike TeX, it keeps the space after a macro name, so \OPT is x reads as

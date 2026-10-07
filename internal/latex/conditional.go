@@ -12,6 +12,9 @@ func (m *Macros) choose(name, text string, i, at int) (chosen string, end int, o
 		return m.primitive(name, text, i, at)
 	case `\mathchoice`, `\@ifstar`, `\ifthenelse`, `\ifblank`, `\ifstrempty`, `\notblank`:
 	default:
+		if m.switches[name] != unknown {
+			return m.primitive(name, text, i, at)
+		}
 		if !strings.HasPrefix(name, `\If`) {
 			return "", 0, false
 		}
@@ -107,7 +110,7 @@ func ifThenElse(test string) (holds, known bool) {
 // primitive evaluates a conditional that ends in \fi.
 func (m *Macros) primitive(name, text string, i, at int) (chosen string, end int, ok bool) {
 	r := NewArgReader(text, i)
-	holds := name == `\iftrue`
+	holds := name == `\iftrue` || m.switches[name] == applies
 	switch name {
 	case `\ifx`:
 		a, errA := r.Required()
@@ -172,7 +175,7 @@ func (m *Macros) primitive(name, text string, i, at int) (chosen string, end int
 // more of them with \newif.
 func endsInFi(command string) bool {
 	switch command {
-	case `\iff`, `\ifthenelse`, `\ifblank`, `\ifstrempty`:
+	case `\iff`, `\ifoot`, `\ifthenelse`, `\ifblank`, `\ifstrempty`:
 		return false
 	}
 	return strings.HasPrefix(command, `\if`)

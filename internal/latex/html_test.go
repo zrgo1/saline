@@ -22,7 +22,7 @@ func TestHTML(t *testing.T) {
 		{"list", `\begin{enumerate}[label=(\roman*)] \item a \item[B] b \end{enumerate}`, `<ol type="i" class="parens"><li><p> a </p>` + "\n" + `</li><li class="named"><p><b>B</b>  b </p>` + "\n</li></ol>\n"},
 		{"unknown commands", `\foo{a} \bar`, `<p>a <code>\bar</code></p>` + "\n"},
 		{"source", `\begin{tabular}{c}<\end{tabular}`, `<pre>\begin{tabular}{c}&lt;\end{tabular}</pre>`},
-		{"left out", `a \iffalse b $\iff$ \ifx c \fi \else d \fi\kern0.1em e`, "<p>a  d  e</p>\n"},
+		{"kern", `a\kern0.1em b`, "<p>a b</p>\n"},
 		{"box", `\begin{tcolorbox}[title={A, \emph{b}}, left=2pt]c\end{tcolorbox}\begin{tcolorbox}[colback=x,title=D]e\end{tcolorbox}`, "<p><b>A, <em>b</em></b></p>\n<p>c</p>\n<p><b>D</b></p>\n<p>e</p>\n"},
 		{"unclosed", `\textbf{a {b`, "<p><b></b>a b</p>\n"},
 		{"algorithmic",

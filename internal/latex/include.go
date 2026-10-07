@@ -72,15 +72,26 @@ func positionIn(files map[string]string, name string, offset int) Position {
 // paths from the top of the bundle, where arXiv compiles. Reading stops at
 // \end{document}, and \endinput ends a file after its current line.
 //
-// Commands inside macro definitions and verbatim text are not followed.
-// Conditionals, \includeonly and local packages are not interpreted.
+// Text that the paper turns off, as with \iffalse, is left out. Commands inside
+// macro definitions and verbatim text are not followed. Other conditionals,
+// \includeonly and local packages are not interpreted.
 func Flatten(files map[string]string, root string) (*Document, error) {
 	root = path.Clean(root)
 	if _, ok := files[root]; !ok {
 		return nil, fmt.Errorf("root %q is not in the bundle", root)
 	}
-	f := flattener{doc: &Document{root: root, files: files}, active: map[string]bool{}}
-	if err := f.file(root, false); err != nil {
+	flatten := func(ignore bool) (*flattener, error) {
+		f := &flattener{doc: &Document{root: root, files: files}, active: map[string]bool{}}
+		f.conditions = conditions{switches: map[string]outcome{}, ignore: ignore}
+		return f, f.file(root, false)
+	}
+	f, err := flatten(false)
+	if err == nil && f.conditions.skipping() {
+		// A paper that compiles has every \fi, so something was misread. Too much
+		// text is better than too little.
+		f, err = flatten(true)
+	}
+	if err != nil {
 		return nil, err
 	}
 	f.doc.Text = string(f.text)
@@ -93,6 +104,8 @@ type flattener struct {
 	active   map[string]bool // Files being read, to detect cycles.
 	includes int
 	done     bool // Set at \end{document}.
+
+	conditions conditions
 }
 
 // file adds a file to the document. A subfile may be a document of its own, of
@@ -106,11 +119,24 @@ func (f *flattener) file(name string, subfile bool) error {
 	if subfile {
 		start, limit = documentBody(src)
 	}
-	for cmd := range Commands(src) {
+	for kind, cmd := range walk(src) {
 		if cmd.Offset >= limit {
 			break
 		}
 		if cmd.Offset < start {
+			continue
+		}
+		off := f.conditions.skipping()
+		if end, remove := f.conditions.read(src, kind, cmd); remove {
+			if !off {
+				if err := f.copy(name, start, cmd.Offset); err != nil {
+					return err
+				}
+			}
+			start = f.resume(src, end)
+			continue
+		}
+		if off || kind != ControlWord {
 			continue
 		}
 		switch cmd.Name {
@@ -159,7 +185,28 @@ func (f *flattener) file(name string, subfile bool) error {
 			start = end
 		}
 	}
+	if f.conditions.skipping() {
+		return nil
+	}
 	return f.copy(name, start, max(start, limit))
+}
+
+// resume returns where to go on after a part of a conditional that ends at end.
+// Leaving that out must not create a blank line or join two words.
+func (f *flattener) resume(src string, end int) int {
+	next := end + len(src[end:]) - len(strings.TrimLeft(src[end:], " \t"))
+	line := strings.TrimRight(string(f.text[max(0, len(f.text)-200):]), " \t")
+	if line == "" || line[len(line)-1] == '\n' {
+		if strings.HasPrefix(src[next:], "\r") {
+			next++
+		}
+		if strings.HasPrefix(src[next:], "\n") {
+			next++
+		}
+	} else if !f.conditions.skipping() && next < len(src) && needsSpace(f.text, src[next:]) {
+		f.text = append(f.text, ' ')
+	}
+	return next
 }
 
 // documentBody returns the range between \begin{document} and \end{document}, or
