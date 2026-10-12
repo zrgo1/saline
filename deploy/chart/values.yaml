@@ -21,6 +21,18 @@ database:
     requests: {cpu: 500m, memory: 1500Mi}
     limits: {memory: 3Gi}
 
+web:
+  # Needs Traefik, which comes with k3s.
+  enabled: true
+  # With a domain, the site uses HTTPS and gets its certificate from Let's
+  # Encrypt. Without one, it answers at any address over plain HTTP.
+  domain: ""
+  # For each visitor.
+  searchesPerSecond: 2
+  burst: 30
+  # For all visitors together. One of them can have half of these.
+  searchesAtOnce: 16
+
 # A secret made outside the chart, with the keys admin-password and
 # reader-password. Both must be safe in a URL.
 databaseSecret: saline-database

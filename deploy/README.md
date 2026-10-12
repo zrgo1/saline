@@ -18,7 +18,7 @@ docker build -f deploy/embeddings.Dockerfile -t saline-embeddings:dev .   # down
 kind create cluster --name saline
 kind load docker-image saline:dev saline-embeddings:dev --name saline
 kubectl apply -f deploy/local/secret.yaml
-helm install saline deploy/chart --wait
+helm install saline deploy/chart --wait --set web.enabled=false   # kind has no Traefik
 ```
 
 Copy the papers from the database in `compose.yaml`, which has to be on the same
@@ -49,6 +49,7 @@ cloud server has slower cores.
 | Failed requests while the embedding server was gone | 0 of 42, by keywords only |
 | Failed requests while the database restarted | 1 of 67 |
 | Failed requests while new papers were swapped in | 2 of 269 |
+| A normal visitor while another sends 300 requests a second | 12 of 12 answered, median 178 ms |
 | Failed requests during a broken release and its revert | 0 of 449 |
 
 ## AWS
@@ -86,6 +87,24 @@ terraform apply -var budget_email=you@example.com        # afterwards, to cap th
 ```
 
 `terraform test` checks the files without an AWS account.
+
+## Domain and limits
+
+Without a domain, the site answers at the server's address over plain HTTP. To use
+HTTPS:
+
+1. Point the domain's A record at `terraform output address`, and wait until
+   `dig +short DOMAIN` shows it.
+2. Set `web.domain` in `chart/values.yaml` and push. Traefik then gets a certificate
+   from Let's Encrypt, and renews it.
+
+A first certificate that fails is not tried again until Traefik restarts:
+`kubectl rollout restart -n kube-system deployment/traefik`.
+
+Traefik also limits searches, API calls and MCP calls. The numbers are in
+`chart/values.yaml`: 2 a second for each address with bursts of 30, and 16 at once for
+everyone, of which one address gets at most half. Anything more is refused with status
+429. Files such as styles and fonts are not limited.
 
 ## Releases
 

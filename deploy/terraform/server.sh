@@ -35,6 +35,22 @@ cat > /etc/rancher/k3s/config.yaml <<'YAML'
 write-kubeconfig-mode: "0600"
 secrets-encryption: true
 YAML
+# Settings for the web server that comes with k3s.
+mkdir -p /var/lib/rancher/k3s/server/manifests
+cat > /var/lib/rancher/k3s/server/manifests/traefik-config.yaml <<'YAML'
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata: {name: traefik, namespace: kube-system}
+spec:
+  valuesContent: |
+    # Without this, all visitors seem to have one address, and share its limit.
+    service: {spec: {externalTrafficPolicy: Local}}
+    # The delay lets a restarted Traefik take over port 443 before Let's Encrypt
+    # checks it. A first certificate that fails is not tried again.
+    certificatesResolvers:
+      letsencrypt: {acme: {tlsChallenge: {delay: 30}, storage: /data/acme.json}}
+    persistence: {enabled: true}
+YAML
 download "https://raw.githubusercontent.com/k3s-io/k3s/$K3S_VERSION/install.sh" "$K3S_INSTALLER_SHA256" /root/install-k3s.sh
 # Amazon Linux does not enforce SELinux by default, and k3s has no package for it.
 INSTALL_K3S_VERSION=$K3S_VERSION INSTALL_K3S_SKIP_SELINUX_RPM=true sh /root/install-k3s.sh
