@@ -63,7 +63,6 @@ pre { color: var(--strong); font-size: .9375rem; line-height: 1.5; white-space: 
 .js .top:not(.scrolled) { border-color: transparent; }
 .top { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: var(--top); padding: 0 .625rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); background: var(--ground); transition: border-color .2s; }
 .top > :not(.brand) { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; background: none; color: var(--quiet); }
-.top .github { grid-column: 3; justify-self: end; }
 .brand { grid-column: 2; display: inline-flex; align-items: center; gap: .625rem; color: var(--strong); font: 700 1.5rem var(--sans); text-decoration: none; }
 html:not(.js) #menu { visibility: hidden; }
 
