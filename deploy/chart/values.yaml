@@ -26,7 +26,7 @@ web:
   enabled: true
   # With a domain, the site uses HTTPS and gets its certificate from Let's
   # Encrypt. Without one, it answers at any address over plain HTTP.
-  domain: ""
+  domain: saline.zrgo1.dev
   # For each visitor.
   searchesPerSecond: 2
   burst: 30
