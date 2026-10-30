@@ -47,8 +47,9 @@ spec:
     service: {spec: {externalTrafficPolicy: Local}}
     # The delay lets a restarted Traefik take over port 443 before Let's Encrypt
     # checks it. A first certificate that fails is not tried again.
+    # With the default key, RSA4096, 55 new connections a second fill both CPUs.
     certificatesResolvers:
-      letsencrypt: {acme: {tlsChallenge: {delay: 30}, storage: /data/acme.json}}
+      letsencrypt: {acme: {tlsChallenge: {delay: 30}, keyType: EC256, storage: /data/acme.json}}
     persistence: {enabled: true}
 YAML
 download "https://raw.githubusercontent.com/k3s-io/k3s/$K3S_VERSION/install.sh" "$K3S_INSTALLER_SHA256" /root/install-k3s.sh
@@ -126,6 +127,10 @@ if ! version=$(aws s3api head-object --region $region --bucket $bucket --key $ob
   echo "There is no copy of the database in S3 yet, or it cannot be read."
   exit
 fi
+# On a new server, the database may still be on its way.
+for condition in create condition=Ready; do
+  /usr/local/bin/kubectl wait -n saline --for=$condition pod/saline-database-0 --timeout=15m
+done
 # The copy that was loaded last is noted on the database itself.
 loaded=$(psql -d postgres -Atc "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = 'saline'")
 if [ "$loaded" = "$version" ]; then exit; fi
