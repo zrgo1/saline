@@ -129,7 +129,7 @@ A result's `id` is its paper, version, file and line. Errors are JSON with an
 `error` message. A version in `paper` is ignored, since only one version of each
 paper is stored.
 
-The server itself has no authentication or rate limit, so keep it on your own
+A public copy runs at <https://saline.zrgo1.dev>. The server itself has no authentication or rate limit, so keep it on your own
 machine, or behind a proxy that limits requests as in [`deploy`](deploy/README.md). For safety, `/mcp` rejects requests from web pages on other sites.
 
 ## How it works

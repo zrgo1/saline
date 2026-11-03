@@ -6,7 +6,7 @@ it brings the tables up to date.
 
 `terraform/` describes the AWS side: one server with 2 CPUs and 8 GB of memory that
 runs [k3s](https://k3s.io), its network, a place for images and database copies, and
-a budget alert. Nothing is deployed yet.
+a budget alert. It runs at <https://saline.zrgo1.dev>.
 
 ## Try it locally
 
@@ -36,8 +36,18 @@ Then open <http://localhost:8080/v1/search?q=word+attractors>. To remove everyth
 
 ## Measured
 
-With 1,048 papers, Argo CD, and the cluster held to 2 cores of an M5 Max. A small
-cloud server has slower cores.
+On the AWS server, with 1,048 papers:
+
+| | |
+|---|---|
+| Search, one at a time, from outside | 0.8 s (0.5 s for statements only) |
+| The same after long use, with no CPU credits left | 1.8 s |
+| Most searches per second | 1.9, or 0.6 with no CPU credits left |
+| A normal visitor while another floods the site | 3 s for the first 20 seconds, then 1 s |
+| Memory | 2.4 GB of 7.8, and the rest caches files |
+| A new server, from nothing to loaded papers | about 5 minutes |
+
+On a local cluster, held to 2 cores of an M5 Max:
 
 | | |
 |---|---|
@@ -49,7 +59,6 @@ cloud server has slower cores.
 | Failed requests while the embedding server was gone | 0 of 42, by keywords only |
 | Failed requests while the database restarted | 1 of 67 |
 | Failed requests while new papers were swapped in | 2 of 269 |
-| A normal visitor while another sends 300 requests a second | 12 of 12 answered, median 178 ms |
 | Failed requests during a broken release and its revert | 0 of 449 |
 
 ## AWS
@@ -78,7 +87,7 @@ aws s3api put-bucket-versioning --bucket "$bucket" --versioning-configuration St
 terraform init -backend-config="bucket=$bucket" -backend-config="region=$AWS_REGION"
 ```
 
-A new server has no CPU credits saved up, so let it use extra ones while it is set up.
+A new server, also one that replaces another, has no CPU credits saved up, so let it use extra ones while it is set up.
 **This starts costing money:**
 
 ```sh
@@ -102,7 +111,7 @@ A first certificate that fails is not tried again until Traefik restarts:
 `kubectl rollout restart -n kube-system deployment/traefik`.
 
 Traefik also limits searches, API calls and MCP calls. The numbers are in
-`chart/values.yaml`: 2 a second for each address with bursts of 30, and 16 at once for
+`chart/values.yaml`: 30 a minute for each address with bursts of 20, and 8 at once for
 everyone, of which one address gets at most half. Anything more is refused with status
 429. Files such as styles and fonts are not limited.
 
