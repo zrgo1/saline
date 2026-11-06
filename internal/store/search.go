@@ -41,72 +41,77 @@ type Ranking struct {
 // how the last three were chosen.
 var DefaultRanking = Ranking{K1: 1.2, B: 0.75, Title: 2, Body: 1, PaperTitle: 0.5, Name: 0.5, Match: 0.3, ParagraphLoss: 0.05, ParagraphShare: 0.75}
 
-// keywordScores defines the relation keywords (paper_id, ordinal, score,
-// share).
+// searchSQL finds the best matches by keywords, or by vectors as well.
 //
-// MATERIALIZED makes sure the corpus is counted once per query and not once per
-// match. Reading all lengths at once is faster than finding one for each match. The
-// sums have a fixed order because floating-point rounding depends on
-// it, and could otherwise reorder equal results.
+// The sums have a fixed order because floating-point rounding depends on it, and
+// could otherwise reorder equal results.
 //
-// $11 is true to include paragraphs. Without them, all counts are over statements
-// alone, so paragraphs have no effect on how statements rank.
-const keywordScores = `
+// @paragraphs is true to include paragraphs. Without them, all counts are over
+// statements alone, so paragraphs have no effect on how statements rank. The filter
+// is a condition on id, which only leaves results out.
+func searchSQL(hybrid bool, filter string) string {
+	ranking := keywordRanking
+	if hybrid {
+		ranking = hybridRanking
+	}
+	return `
 	WITH words AS (
-		SELECT lexeme AS term FROM unnest(to_tsvector('english', $1))
-	), lengths AS MATERIALIZED (
-		SELECT paper_id, ordinal, length FROM statements WHERE $11 OR ordinal > 0
+		SELECT lexeme AS term FROM unnest(to_tsvector('english', @text))
+	), totals AS (
+		SELECT coalesce(sum(statements + CASE WHEN @paragraphs THEN paragraphs ELSE 0 END), 0)::numeric AS size,
+			sum(statements_length + CASE WHEN @paragraphs THEN paragraphs_length ELSE 0 END) AS length
+		FROM papers
 	), corpus AS MATERIALIZED (
-		SELECT count(*)::float8 AS size, greatest(avg(length), 1)::float8 AS average_length FROM lengths
+		SELECT size::float8 AS size, greatest(length / nullif(size, 0), 1)::float8 AS average_length FROM totals
 	), matches AS MATERIALIZED (
-		SELECT term, paper_id, ordinal,
-			$3::float8 * title + $4::float8 * body + $5::float8 * paper_title + $6::float8 * name AS frequency,
-			count(*) OVER (PARTITION BY term) AS containing
-		FROM postings JOIN words USING (term)
-		WHERE $11 OR ordinal > 0
+		SELECT term, statement_id AS id, length,
+			@title::float8 * title + @body::float8 * body + @paper_title::float8 * paper_title + @name::float8 * name AS frequency
+		FROM occurrences JOIN words USING (term)
+		WHERE @paragraphs OR statement_id > 0
 	), rarity AS MATERIALIZED (
-		SELECT term, ln(1 + (size - containing + 0.5) / (containing + 0.5)) * ($7::float8 + 1) AS highest
-		FROM (SELECT DISTINCT term, containing FROM matches) AS counts CROSS JOIN corpus
+		SELECT term, ln(1 + (size - containing + 0.5) / (containing + 0.5)) * (@k1::float8 + 1) AS highest
+		FROM (SELECT term, count(*) AS containing FROM matches GROUP BY term) AS counts CROSS JOIN corpus
 	), keywords AS MATERIALIZED (
-		SELECT paper_id, ordinal, score, score / (SELECT sum(highest ORDER BY term COLLATE "C") FROM rarity) AS share
+		SELECT id, score, score / (SELECT sum(highest ORDER BY term COLLATE "C") FROM rarity) AS share
 		FROM (
-			SELECT paper_id, ordinal, sum(
+			SELECT id, sum(
 				highest * frequency /
-				(frequency + $7::float8 * (1 - $8::float8 + $8::float8 * length / average_length))
+				(frequency + @k1::float8 * (1 - @b::float8 + @b::float8 * length / average_length))
 				ORDER BY term COLLATE "C"
 			) AS score
-			FROM matches JOIN rarity USING (term) JOIN lengths USING (paper_id, ordinal) CROSS JOIN corpus
-			WHERE frequency > 0 AND ($9 = '' OR paper_id = $9)
-			GROUP BY paper_id, ordinal
+			FROM matches JOIN rarity USING (term) CROSS JOIN corpus
+			WHERE frequency > 0 AND ` + filter + `
+			GROUP BY id
 		) AS scores
-	)`
+	), ` + strings.Replace(ranking, "@filter", filter, 1) + `
+	SELECT ` + resultColumns + `, r.score
+	FROM ranked r
+	JOIN statements s ON s.id = r.id
+	JOIN papers p ON p.id = s.paper_id
+	ORDER BY r.score DESC, r.id`
+}
 
-// ofKind keeps statements with a printed name. An empty name keeps them all.
-const ofKind = `($10 = '' OR (paper_id, ordinal) IN (SELECT paper_id, ordinal FROM statements WHERE lower(name) = lower($10)))`
-
-const keywordRanking = keywordScores + `, ranked AS (
-		SELECT paper_id, ordinal, CASE WHEN ordinal > 0 THEN score ELSE $12::float8 * score END AS score
-		FROM keywords WHERE ` + ofKind + `
-		ORDER BY score DESC, paper_id, ordinal LIMIT $2
+const keywordRanking = `ranked AS (
+		SELECT id, CASE WHEN id > 0 THEN score ELSE @paragraph_share::float8 * score END AS score
+		FROM keywords
+		ORDER BY score DESC, id LIMIT @limit
 	)`
 
 // shortcut: this compares the query with every vector, which is exact. Add an
 // HNSW index when that is too slow.
 //
-// It adds up a list of partial scores because Postgres cannot tell how many
-// keyword matches there are, and joined them to the vectors one by one. The
-// inner SELECT makes it read the query vector once, not once per row.
-const hybridRanking = keywordScores + `, ranked AS (
-		SELECT paper_id, ordinal, sum(part) - CASE WHEN ordinal > 0 THEN 0 ELSE $14::float8 END AS score
-		FROM (
-			SELECT paper_id, ordinal, 1 - (vector <=> (SELECT $12::text::halfvec)) AS part FROM embeddings
-			WHERE ($9 = '' OR paper_id = $9) AND ($11 OR ordinal > 0)
-			UNION ALL
-			SELECT paper_id, ordinal, $13::float8 * share FROM keywords
-		) AS parts
-		WHERE ` + ofKind + `
-		GROUP BY paper_id, ordinal
-		ORDER BY score DESC, paper_id, ordinal LIMIT $2
+// The full join also finds statements that have no vector. Postgres cannot tell how
+// many keyword matches there are, and other joins let it look them up one by one.
+// The inner SELECT makes it read the query vector once, not once per row.
+const hybridRanking = `near AS (
+		SELECT id, 1 - (vector <=> (SELECT @vector::text::halfvec)) AS similarity
+		FROM (SELECT statement_id AS id, vector FROM vectors) AS vectors
+		WHERE (@paragraphs OR id > 0) AND @filter
+	), ranked AS (
+		SELECT id, coalesce(similarity, 0) + coalesce(@match::float8 * share, 0)
+			- CASE WHEN id > 0 THEN 0 ELSE @paragraph_loss::float8 END AS score
+		FROM near FULL JOIN keywords USING (id)
+		ORDER BY score DESC, id LIMIT @limit
 	)`
 
 // Query is a search request. Only Text and Limit are required.
@@ -134,25 +139,24 @@ type Query struct {
 // the others stay the same.
 func (s *Store) Search(ctx context.Context, q Query) ([]Result, error) {
 	kind := strings.ToLower(clean(q.Kind))
-	paragraphs := kind == "" || kind == "paragraph"
-	if kind == "statement" {
-		kind = ""
+	filter := "true"
+	switch kind {
+	case "", "statement":
+	case "paragraph":
+		filter = "id < 0"
+	default:
+		filter = "id IN (SELECT id FROM statements WHERE lower(name) = lower(@kind))"
 	}
-	ranking := keywordRanking
-	args := []any{searchText(q.Text), q.Limit, s.Ranking.Title, s.Ranking.Body, s.Ranking.PaperTitle, s.Ranking.Name,
-		s.Ranking.K1, s.Ranking.B, clean(q.Paper), kind, paragraphs}
-	if q.Vector != nil {
-		ranking = hybridRanking
-		args = append(args, vectorText(q.Vector), s.Ranking.Match, s.Ranking.ParagraphLoss)
-	} else {
-		args = append(args, s.Ranking.ParagraphShare)
+	if q.Paper != "" {
+		filter += " AND id IN (SELECT id FROM statements WHERE paper_id = @paper)"
 	}
-	rows, err := s.pool.Query(ctx, ranking+`
-		SELECT `+resultColumns+`, r.score
-		FROM ranked r
-		JOIN statements s USING (paper_id, ordinal)
-		JOIN papers p ON p.id = r.paper_id
-		ORDER BY r.score DESC, r.paper_id, r.ordinal`, args...)
+	rows, err := s.pool.Query(ctx, searchSQL(q.Vector != nil, filter), pgx.NamedArgs{
+		"text": searchText(q.Text), "vector": vectorText(q.Vector), "limit": q.Limit,
+		"kind": kind, "paper": clean(q.Paper), "paragraphs": kind == "" || kind == "paragraph",
+		"title": s.Ranking.Title, "body": s.Ranking.Body, "paper_title": s.Ranking.PaperTitle, "name": s.Ranking.Name,
+		"k1": s.Ranking.K1, "b": s.Ranking.B, "match": s.Ranking.Match,
+		"paragraph_loss": s.Ranking.ParagraphLoss, "paragraph_share": s.Ranking.ParagraphShare,
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -165,7 +169,7 @@ func (s *Store) Unembedded(ctx context.Context, limit int) ([]Result, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT `+resultColumns+`, 0::float8 AS score
 		FROM statements s JOIN papers p ON p.id = s.paper_id
-		WHERE NOT EXISTS (SELECT FROM embeddings e WHERE e.paper_id = s.paper_id AND e.ordinal = s.ordinal)
+		WHERE NOT EXISTS (SELECT FROM vectors v WHERE v.statement_id = s.id)
 		ORDER BY length(s.expanded), s.paper_id, s.ordinal LIMIT $1`, limit)
 	if err != nil {
 		return nil, err
@@ -179,12 +183,12 @@ func (s *Store) PutEmbeddings(ctx context.Context, statements []Result, vectors 
 	batch := &pgx.Batch{}
 	for i, st := range statements {
 		batch.Queue(`
-			INSERT INTO embeddings (paper_id, ordinal, vector)
-			SELECT s.paper_id, s.ordinal, $3::text::halfvec
+			INSERT INTO vectors (statement_id, vector)
+			SELECT s.id, $3::text::halfvec
 			FROM statements s JOIN papers p ON p.id = s.paper_id
 			WHERE s.paper_id = $1 AND s.ordinal = $2
 				AND p.title = $4 AND s.name = $5 AND s.title = $6 AND s.expanded = $7
-			ON CONFLICT (paper_id, ordinal) DO UPDATE SET vector = excluded.vector`,
+			ON CONFLICT (statement_id) DO UPDATE SET vector = excluded.vector`,
 			st.PaperID, st.Ordinal, vectorText(vectors[i]), st.PaperTitle, st.Name, st.Title, st.Expanded)
 	}
 	return s.pool.SendBatch(ctx, batch).Close()

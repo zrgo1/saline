@@ -6,6 +6,9 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5"
+
+	"saline/internal/corpus"
+	"saline/internal/statement"
 )
 
 func TestOpenNeedsMigration(t *testing.T) {
@@ -52,7 +55,13 @@ func TestMigrateKeepsOldDatabase(t *testing.T) {
 	if _, err := conn.Exec(ctx, steps[0]); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := conn.Exec(ctx, "INSERT INTO papers VALUES ('1', 1, 'T', '{}', 'cc', 'url')"); err != nil {
+	_, err = conn.Exec(ctx, `
+		INSERT INTO papers VALUES ('1', 1, 'T', '{}', 'cc', 'url');
+		INSERT INTO statements (paper_id, ordinal, name, title, labels, expanded, path, line, search, length)
+		VALUES ('1', 1, 'Lemma', '', '{}', 'matching', 'a.tex', 1, '', 2), ('1', -1, 'Paragraph', '', '{}', 'matching', 'a.tex', 2, '', 4);
+		INSERT INTO postings VALUES ('match', '1', 1, 0, 2, 0, 0), ('match', '1', -1, 0, 4, 0, 0);
+		INSERT INTO embeddings SELECT '1', 1, array_fill(0.5, ARRAY[1024])::halfvec(1024)`)
+	if err != nil {
 		t.Fatal(err)
 	}
 	if from, to, err := Migrate(ctx, url); err != nil || from != 0 || to != latest(t) {
@@ -61,6 +70,26 @@ func TestMigrateKeepsOldDatabase(t *testing.T) {
 	var papers int
 	if err := conn.QueryRow(ctx, "SELECT count(*) FROM papers").Scan(&papers); err != nil || papers != 1 {
 		t.Fatalf("%d papers left, %v", papers, err)
+	}
+	s, err := Open(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	vector := make([]float32, 1024)
+	vector[0] = 1
+	for _, v := range [][]float32{nil, vector} {
+		found, err := s.Search(ctx, Query{Text: "matching", Vector: v, Limit: 5})
+		if err != nil || len(found) != 2 || found[0].Ordinal != 1 || found[1].Ordinal != -1 {
+			t.Errorf("found %+v, %v", found, err)
+		}
+	}
+	// New numbers must not clash with those that the migration gave out.
+	if err := s.PutPaper(ctx, corpus.Paper{ID: "2", Title: "U"}, statement.Extracted{Statements: []statement.Statement{{Name: "Lemma", Text: "matching"}}}); err != nil {
+		t.Fatal(err)
+	}
+	if found, err := s.Search(ctx, Query{Text: "matching", Limit: 5}); err != nil || len(found) != 3 {
+		t.Errorf("found %+v, %v", found, err)
 	}
 }
 

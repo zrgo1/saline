@@ -36,6 +36,10 @@ func Open(ctx context.Context, url string) (*Store, error) {
 	// The best plan for a search depends on how common its words are, so
 	// Postgres should not reuse one plan for all.
 	config.ConnConfig.RuntimeParams["plan_cache_mode"] = "force_custom_plan"
+	// Compiling a search takes longer than it saves.
+	config.ConnConfig.RuntimeParams["jit"] = "off"
+	// Enough to join all vectors with the matches without writing to disk.
+	config.ConnConfig.RuntimeParams["work_mem"] = "32MB"
 	pool, err := pgxpool.NewWithConfig(ctx, config)
 	if err != nil {
 		return nil, err
@@ -65,8 +69,8 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, extracted statemen
 		// These fields are what embed.Document reads.
 		_, err = tx.Exec(ctx, `
 			INSERT INTO kept
-			SELECT DISTINCT ON (s.name, s.title, s.expanded) s.name, s.title, s.expanded, e.vector
-			FROM embeddings e JOIN statements s USING (paper_id, ordinal) JOIN papers p ON p.id = s.paper_id
+			SELECT DISTINCT ON (s.name, s.title, s.expanded) s.name, s.title, s.expanded, v.vector
+			FROM vectors v JOIN statements s ON s.id = v.statement_id JOIN papers p ON p.id = s.paper_id
 			WHERE p.id = $1 AND p.title = $2`, p.ID, clean(p.Title))
 		if err != nil {
 			return err
@@ -94,8 +98,8 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, extracted statemen
 		put := func(ordinal int, st statement.Statement) {
 			// The letters only record which field a word came from.
 			batch.Queue(`
-				INSERT INTO statements (paper_id, ordinal, name, title, labels, expanded, path, line, before, after, search)
-				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+				INSERT INTO statements (id, paper_id, ordinal, name, title, labels, expanded, path, line, before, after, search)
+				VALUES (sign($2::integer) * nextval('statement_ids'), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
 					setweight(to_tsvector('english', $11), 'A') || setweight(to_tsvector('english', $12), 'B') ||
 					setweight(to_tsvector('english', $13), 'C') || setweight(to_tsvector('english', $14), 'D'))`,
 				p.ID, ordinal, clean(st.Name), clean(st.Title), cleanAll(st.Labels),
@@ -109,20 +113,26 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, extracted statemen
 			put(-i-1, st)
 		}
 		batch.Queue(`
-			INSERT INTO postings (term, paper_id, ordinal, title, body, paper_title, name)
-			SELECT word.lexeme, s.paper_id, s.ordinal,
+			UPDATE statements
+			SET length = (SELECT coalesce(sum(cardinality(array_positions(weights, 'A')) + cardinality(array_positions(weights, 'B'))), 0)
+				FROM unnest(search))
+			WHERE paper_id = $1`, p.ID)
+		batch.Queue(`
+			INSERT INTO occurrences (term, statement_id, length, title, body, paper_title, name)
+			SELECT word.lexeme, s.id, s.length,
 				cardinality(array_positions(word.weights, 'A')), cardinality(array_positions(word.weights, 'B')),
 				cardinality(array_positions(word.weights, 'C')), cardinality(array_positions(word.weights, 'D'))
 			FROM statements s, unnest(s.search) AS word
 			WHERE s.paper_id = $1`, p.ID)
 		batch.Queue(`
-			UPDATE statements s
-			SET length = (SELECT coalesce(sum(title + body), 0) FROM postings p
-				WHERE p.paper_id = s.paper_id AND p.ordinal = s.ordinal)
-			WHERE s.paper_id = $1`, p.ID)
+			UPDATE papers SET (statements, statements_length, paragraphs, paragraphs_length) = (
+				SELECT count(*) FILTER (WHERE ordinal > 0), coalesce(sum(length) FILTER (WHERE ordinal > 0), 0),
+					count(*) FILTER (WHERE ordinal < 0), coalesce(sum(length) FILTER (WHERE ordinal < 0), 0)
+				FROM statements WHERE paper_id = $1)
+			WHERE id = $1`, p.ID)
 		batch.Queue(`
-			INSERT INTO embeddings (paper_id, ordinal, vector)
-			SELECT s.paper_id, s.ordinal, k.vector FROM statements s JOIN kept k USING (name, title, expanded)
+			INSERT INTO vectors (statement_id, vector)
+			SELECT s.id, k.vector FROM statements s JOIN kept k USING (name, title, expanded)
 			WHERE s.paper_id = $1`, p.ID)
 		return tx.SendBatch(ctx, batch).Close()
 	})
@@ -147,10 +157,10 @@ type Result struct {
 	Score       float64
 }
 
-// Vacuum tidies the tables after many changes. Until then, searches cannot get
-// the statement lengths from the index alone.
+// Vacuum tidies the tables after many changes. Until then, searches cannot read
+// occurrences from the index alone.
 func (s *Store) Vacuum(ctx context.Context) error {
-	_, err := s.pool.Exec(ctx, `VACUUM (ANALYZE) papers, statements, postings, equations, embeddings`)
+	_, err := s.pool.Exec(ctx, `VACUUM (ANALYZE) papers, statements, occurrences, equations, vectors`)
 	return err
 }
 
