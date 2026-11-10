@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -34,7 +35,13 @@ const DefaultURL = "http://127.0.0.1:8091"
 type Client struct {
 	URL  string
 	HTTP *http.Client
+
+	mu     sync.Mutex
+	recent map[string][]float32 // The vectors of recent queries.
 }
+
+// maxRecent queries take about 4 MB.
+const maxRecent = 1000
 
 // Default uses the server at SALINE_EMBED_URL or DefaultURL.
 func Default() *Client {
@@ -46,14 +53,26 @@ func Default() *Client {
 }
 
 // Query returns the vector to search with. It gives up quickly, because
-// someone is waiting.
+// someone is waiting. The vector is shared, so callers must not change it.
 func (c *Client) Query(ctx context.Context, query string) ([]float32, error) {
+	c.mu.Lock()
+	vector := c.recent[query]
+	c.mu.Unlock()
+	if vector != nil {
+		return vector, nil
+	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	vectors, err := c.embed(ctx, []string{instruction + query})
 	if err != nil {
 		return nil, err
 	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.recent == nil || len(c.recent) >= maxRecent {
+		c.recent = make(map[string][]float32)
+	}
+	c.recent[query] = vectors[0]
 	return vectors[0], nil
 }
 

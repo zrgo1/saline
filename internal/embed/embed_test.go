@@ -42,6 +42,10 @@ func TestClient(t *testing.T) {
 	if q, err := c.Query(ctx, "trees"); err != nil || q[0] != 3 || !strings.HasSuffix(inputs[0], "Query: trees") {
 		t.Errorf("query: got %v, inputs %q", err, inputs)
 	}
+	inputs = nil
+	if q, err := c.Query(ctx, "trees"); err != nil || q[0] != 3 || inputs != nil {
+		t.Errorf("the same query again: got %v, inputs %q", err, inputs)
+	}
 
 	for _, tc := range []struct{ reply, want string }{
 		{reply, "missing"}, // One vector for two texts.
