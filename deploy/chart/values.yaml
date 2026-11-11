@@ -10,7 +10,8 @@ embeddings:
   replicas: 1
   threads: 2
   resources:
-    requests: {cpu: "1", memory: 1200Mi}
+    # Two of these have to fit on the server during an update.
+    requests: {cpu: 400m, memory: 1200Mi}
     limits: {memory: 2Gi}
 
 database:
