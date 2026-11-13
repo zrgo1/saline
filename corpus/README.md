@@ -340,7 +340,7 @@ better than the theorem does. With a query vector, paragraphs lose 0.05 from the
 score, and without one they lose a quarter of it. These are the largest steps tried
 that did not move down any of the outside questions' prose answers that came
 first. On `dev`, the first raised MRR from 0.547 to 0.733 and the second from 0.249
-to 0.492. Searching everything takes about 160 ms, against 40 ms for statements.
+to 0.492. Searching everything takes about 130 ms, against 30 ms for statements.
 
 # Pilot corpus
 

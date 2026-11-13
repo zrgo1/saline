@@ -40,9 +40,10 @@ On the AWS server, with 1,048 papers:
 
 | | |
 |---|---|
-| Search, one at a time, from outside | 0.8 s (0.5 s for statements only) |
-| The same after long use, with no CPU credits left | 1.8 s |
-| Most searches per second | 1.9, or 0.6 with no CPU credits left |
+| Search with a few words, from outside | 0.4 s |
+| Search with a full question, from outside | 0.8 s (0.5 s for statements only) |
+| Most searches per second, with a few words | 3.5 |
+| After long use, with no CPU credits left | two to three times slower |
 | A normal visitor while another floods the site | 3 s for the first 20 seconds, then 1 s |
 | Memory | 2.4 GB of 7.8, and the rest caches files |
 | A new server, from nothing to loaded papers | about 5 minutes |
@@ -51,10 +52,9 @@ On a local cluster, held to 2 cores of an M5 Max:
 
 | | |
 |---|---|
-| Search, one at a time | 353 ms (161 ms for statements only) |
 | Most searches per second | 4.0 (6.8 for statements only) |
 | Memory | 3.4 GB, with Kubernetes and Argo CD |
-| Database on disk | 1.8 GB, or 0.5 GB as a copy in S3 |
+| Database on disk | 1.2 GB, or 0.5 GB as a copy in S3 |
 | Failed requests during an update of the API | 0 of 89 |
 | Failed requests while the embedding server was gone | 0 of 42, by keywords only |
 | Failed requests while the database restarted | 1 of 67 |

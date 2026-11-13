@@ -27,7 +27,7 @@ uses. (Paper by Lindermayr, Megow and Rapp, CC BY 4.0.)
 | **Search**, 50 questions written from titles and abstracts | 37 had an answer in the top five, against 23 when only statements are searched. |
 | **Search**, 34 questions written from statements | The right statement came first for 26 and in the top ten for all 34. Searching statements only, it came first for 27. |
 | **Search**, 20 questions written without the papers | Only 2 had an answer in the top five, before Saline searched paragraphs. Most were about results that these papers do not cover. |
-| **Speed**, on an M5 Max | A search takes about 160 ms, or 40 ms for statements only. Indexing 1,000 papers takes 40 s, plus about 45 minutes to embed them the first time. |
+| **Speed**, on an M5 Max | A search takes about 130 ms, or 30 ms for statements only. Indexing 1,000 papers takes 40 s, plus about 45 minutes to embed them the first time. |
 | **Coding agents, told the paper**, 10 algorithms, 3 runs each | Every run was solved, with Saline or with the web alone. The median time fell from 31 s to 13 s, and input tokens from 182,000 to 52,000. |
 | **Coding agents, told only the problem**, 10 algorithms, 3 runs each | 29 of 30 solved with Saline, 17 with the web alone. In 10 of the 13 failures the agent never searched the web. Running those four tasks again with an instruction to search brings the web to 23. |
 
