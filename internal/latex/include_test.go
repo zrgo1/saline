@@ -101,6 +101,42 @@ func TestFlattenFollowsAfterMalformedSyntax(t *testing.T) {
 	}
 }
 
+func TestFlattenImport(t *testing.T) {
+	files := map[string]string{
+		"a/one.tex":     "one \\input{two} \\subimport{b/}{three}",
+		"a/two.tex":     "two",
+		"a/b/three.tex": "three \\input{two}",
+		"a/b/two.tex":   "inner",
+		"two.tex":       "top",
+		"drawing.tex":   "\\documentclass{standalone}\\begin{document}drawing\\end{document}",
+	}
+	for src, want := range map[string]string{
+		`\import{a/}{one} \input{two}`:                                    "one two three inner top",
+		`\import{./a}{one.tex}`:                                           "one two three inner",
+		`\import{a/}{gone} \input{two}`:                                   `\import{a/}{gone} top`,
+		`\newcommand{\dir}{a/}\input{\dir two}`:                           `\newcommand{\dir}{a/}two`,
+		`\def\dir{b}\renewcommand\dir{a}\input{\dir/two}`:                 `\def\dir{b}\renewcommand\dir{a}two`,
+		`\newcommand{\dir}{}\If{\renewcommand{\dir}{x/}}\input{\dir two}`: `\newcommand{\dir}{}\If{\renewcommand{\dir}{x/}}top`,
+		`\documentclass{a}\input{drawing} \input{two}`:                    `\documentclass{a}drawing top`,
+		`\newcommand{\dir}{a}\import{\dir}{two}`:                          `\newcommand{\dir}{a}two`,
+	} {
+		files["main.tex"] = src
+		doc, err := Flatten(files, "main.tex")
+		if err != nil || strings.Join(strings.Fields(doc.Text), " ") != want {
+			t.Errorf("%q: got %q, %v", src, doc.Text, err)
+		}
+	}
+}
+
+// A main file may only include the real one, whose preamble is needed.
+func TestFlattenWrapper(t *testing.T) {
+	real := "\\documentclass{article}\\newtheorem{t}{T}\\begin{document}a\\end{document}"
+	doc, err := Flatten(map[string]string{"main.tex": `\input{real}`, "real.tex": real}, "main.tex")
+	if err != nil || doc.Text != real {
+		t.Errorf("got %q, %v", doc.Text, err)
+	}
+}
+
 func TestFlattenProblems(t *testing.T) {
 	for _, tc := range []struct{ src, want string }{
 		{"a\n \\input{gone}", `main.tex:2:2: \input: "gone" is not in the bundle`},
@@ -112,7 +148,9 @@ func TestFlattenProblems(t *testing.T) {
 		{`\input{x`, `main.tex:1:1: \input: missing file name`},
 		{`\input{main}`, `main.tex:1:1: \input: "main.tex" includes itself`},
 		{`\input{loop}`, `loop.tex:1:3: \input: "main.tex" includes itself`},
-		{`\import{a/}{b}`, `main.tex:1:1: \import is not supported`},
+		{`\import{a/}{b}`, `main.tex:1:1: \import: "b" is not in the bundle`},
+		{`\import{\dir}{b}`, `main.tex:1:1: \import: directory "\\dir" is not literal`},
+		{`\import`, `main.tex:1:1: \import: missing directory`},
 	} {
 		doc, err := Flatten(map[string]string{"main.tex": tc.src, "loop.tex": `x \input{main}`}, "main.tex")
 		if err != nil || problems(doc) != tc.want {

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"path"
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -68,7 +69,7 @@ func positionIn(files map[string]string, name string, offset int) Position {
 	return Position{Path: name, Offset: offset, Line: line, Column: column}
 }
 
-// Flatten follows \input, \include and \subfile from root. Keys in files are slash
+// Flatten follows \input, \include, \subfile and \import from root. Keys in files are slash
 // paths from the top of the bundle, where arXiv compiles. Reading stops at
 // \end{document}, and \endinput ends a file after its current line.
 //
@@ -102,21 +103,22 @@ type flattener struct {
 	doc      *Document
 	text     []byte
 	active   map[string]bool // Files being read, to detect cycles.
+	dir      string          // Set by \import. Files are looked for here first.
 	includes int
 	done     bool // Set at \end{document}.
 
 	conditions conditions
 }
 
-// file adds a file to the document. A subfile may be a document of its own, of
-// which only the body is used.
-func (f *flattener) file(name string, subfile bool) error {
+// file adds a file to the document. If a document includes another one, only the body
+// of that is used, as the subfiles and standalone packages do.
+func (f *flattener) file(name string, bodyOnly bool) error {
 	src := f.doc.files[name]
 	f.active[name] = true
 	defer delete(f.active, name)
 
 	start, limit := 0, len(src)
-	if subfile {
+	if bodyOnly {
 		start, limit = documentBody(src)
 	}
 	for kind, cmd := range walk(src) {
@@ -150,18 +152,28 @@ func (f *flattener) file(name string, subfile bool) error {
 			if end := strings.IndexAny(src[cmd.End:limit], "\r\n"); end >= 0 {
 				limit = cmd.End + end
 			}
-		case `\import`, `\subimport`, `\InputIfFileExists`:
+		case `\InputIfFileExists`:
 			f.problem(name, cmd.Offset, cmd.Name+" is not supported")
-		case `\input`, `\include`, `\subfile`, `\subfileinclude`:
+		case `\input`, `\include`, `\subfile`, `\subfileinclude`, `\import`, `\subimport`:
 			if strings.HasPrefix(src[cmd.End:], "@") {
 				continue // An internal name such as \input@path.
 			}
-			target, end, err := f.target(src, cmd.End)
+			outer, nameAt, err := f.dir, cmd.End, error(nil)
+			if strings.HasSuffix(cmd.Name, `import`) {
+				nameAt, err = f.enter(src, cmd, start)
+			}
+			var target string
+			var end int
+			if err == nil {
+				target, end, err = f.target(src, nameAt, start)
+			}
 			if err != nil {
+				f.dir = outer
 				f.problem(name, cmd.Offset, cmd.Name+": "+err.Error())
 				continue
 			}
 			if f.doc.files[target] == "" {
+				f.dir = outer
 				continue // Removing the command could leave a blank line.
 			}
 			if f.includes++; f.includes > maxIncludes {
@@ -174,9 +186,11 @@ func (f *flattener) file(name string, subfile bool) error {
 			if newPage {
 				f.text = append(f.text, "\n\n"...)
 			}
-			if err := f.file(target, strings.HasPrefix(cmd.Name, `\subfile`)); err != nil || f.done {
+			own := strings.HasPrefix(cmd.Name, `\subfile`) || isDocument(f.doc.files[target]) && isDocument(f.doc.files[f.doc.root])
+			if err := f.file(target, own); err != nil || f.done {
 				return err
 			}
+			f.dir = outer
 			if newPage {
 				f.text = append(f.text, "\n\n"...)
 			} else {
@@ -207,6 +221,15 @@ func (f *flattener) resume(src string, end int) int {
 		f.text = append(f.text, ' ')
 	}
 	return next
+}
+
+func isDocument(src string) bool {
+	for cmd := range Commands(src) {
+		if cmd.Name == `\documentclass` || cmd.Name == `\documentstyle` {
+			return true
+		}
+	}
+	return false
 }
 
 // documentBody returns the range between \begin{document} and \end{document}, or
@@ -269,9 +292,56 @@ func (f *flattener) problem(name string, offset int, msg string) {
 	f.doc.Problems = append(f.doc.Problems, Problem{Position: positionIn(f.doc.files, name, offset), Msg: msg})
 }
 
+// enter reads the directory after \import or \subimport and looks for files there.
+// It returns the offset of the file name.
+func (f *flattener) enter(src string, cmd Command, start int) (int, error) {
+	r := NewArgReader(src, cmd.End)
+	arg, err := r.Required()
+	if err != nil {
+		return 0, errors.New("missing directory")
+	}
+	dir := f.literal(strings.TrimSpace(arg.Body), src[start:cmd.Offset])
+	if strings.ContainsAny(dir, `\#`) {
+		return 0, fmt.Errorf("directory %q is not literal", dir)
+	}
+	if cmd.Name == `\subimport` {
+		dir = path.Join(f.dir, dir)
+	}
+	f.dir = path.Clean(dir)
+	return r.Offset(), nil
+}
+
+var plainMacro = regexp.MustCompile(`\\(?:(?:re)?newcommand\*?|def)\s*\{?\s*(\\[a-zA-Z]+)\s*\}?\s*\{([^{}\\#%]*)\}`)
+
+// literal replaces macros in a file name that stand for plain text. It uses the last
+// definition before the name, in what was read so far or in unread. A definition just
+// after a brace is left out, since it may depend on a condition.
+func (f *flattener) literal(name, unread string) string {
+	if !strings.Contains(name, `\`) {
+		return name
+	}
+	plain := map[string]string{}
+	for _, text := range []string{string(f.text), unread} {
+		for _, m := range plainMacro.FindAllStringSubmatchIndex(text, -1) {
+			if m[0] == 0 || text[m[0]-1] != '{' {
+				plain[text[m[2]:m[3]]] = text[m[4]:m[5]]
+			}
+		}
+	}
+	return controlWord.ReplaceAllStringFunc(name, func(s string) string {
+		if text, ok := plain[strings.TrimSpace(s)]; ok {
+			return text
+		}
+		return s
+	})
+}
+
+var controlWord = regexp.MustCompile(`\\[a-zA-Z]+\s*`)
+
 // target reads the file name after an include command at offset i and finds
-// the file. It also returns the offset just after the name.
-func (f *flattener) target(src string, i int) (string, int, error) {
+// the file. It also returns the offset just after the name. The text from
+// copied on is not in the document yet.
+func (f *flattener) target(src string, i, copied int) (string, int, error) {
 	r := NewArgReader(src, i)
 	var name string
 	if start := r.skipSpace(); start < len(src) && src[start] != '{' {
@@ -289,7 +359,7 @@ func (f *flattener) target(src string, i int) (string, int, error) {
 		if err != nil {
 			return "", 0, errors.New("missing file name")
 		}
-		name = arg.Body
+		name = f.literal(arg.Body, src[copied:i])
 	}
 
 	name = strings.TrimSpace(strings.ReplaceAll(name, `"`, ""))
@@ -304,7 +374,11 @@ func (f *flattener) target(src string, i int) (string, int, error) {
 		return "", 0, fmt.Errorf("%q is outside the bundle", name)
 	}
 	// Like TeX, prefer the name with .tex added.
-	for _, candidate := range []string{clean + ".tex", clean} {
+	candidates := []string{clean + ".tex", clean}
+	if f.dir != "" {
+		candidates = append([]string{path.Join(f.dir, clean+".tex"), path.Join(f.dir, clean)}, candidates...)
+	}
+	for _, candidate := range candidates {
 		if _, ok := f.doc.files[candidate]; ok {
 			if f.active[candidate] {
 				return "", 0, fmt.Errorf("%q includes itself", candidate)

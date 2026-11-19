@@ -62,7 +62,7 @@ main.tex:12:1: \input: "sections/gone" is not in the bundle
 ```
 
 Text after `\end{document}` is dropped. Commands in macro definitions and
-verbatim text are left alone. `\includeonly`, local packages, and `\import` are not
+verbatim text are left alone. `\includeonly` and local packages are not
 followed.
 
 Text that the paper turns off is left out: with `\iffalse`, with `\if0`, or with a
