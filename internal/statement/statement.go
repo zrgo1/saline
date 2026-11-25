@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"maps"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -133,7 +134,7 @@ func Extract(doc *latex.Document, files map[string]string) Extracted {
 			if ok {
 				theorem, title, printed, declared = wrapper.theorem, wrapper.title, wrapper.name, true
 			} else {
-				theorem, title, ok = header(r, env)
+				theorem, title, ok = header(src, r, env)
 				printed, declared = names[theorem]
 			}
 			box := !declared && isAlgorithm(env)
@@ -286,10 +287,12 @@ func contents(files map[string]string, extensions ...string) []string {
 	return out
 }
 
+var restateMark = regexp.MustCompile(`^\s*\\restateref[a-z]*\s*\{[^{}]*\}`)
+
 // header reads what follows \begin{env}, up to the statement itself. It
 // returns the theorem environment, which for thm-restate is an argument:
 // \begin{restatable}[title]{theorem}{macro}.
-func header(r *latex.ArgReader, env string) (theorem, title string, ok bool) {
+func header(src string, r *latex.ArgReader, env string) (theorem, title string, ok bool) {
 	note, _, err := r.Optional()
 	title = strings.TrimSpace(note.Body)
 	if env != "restatable" && env != "restatable*" {
@@ -298,6 +301,11 @@ func header(r *latex.ArgReader, env string) (theorem, title string, ok bool) {
 	}
 	if err != nil {
 		return "", "", false
+	}
+	// Some templates first add a mark that leads to the proof, as in
+	// \begin{restatable}\restateref{label}{theorem}{macro}.
+	if mark := restateMark.FindString(src[r.Offset():]); mark != "" {
+		*r = *latex.NewArgReader(src, r.Offset()+len(mark))
 	}
 	inner, err := r.Required()
 	if err != nil {

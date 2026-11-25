@@ -88,9 +88,10 @@ func TestExtractRestatable(t *testing.T) {
 	got, problems := extract(t, map[string]string{"main.tex": `
 \begin{restatable}[T]{lemma}{mylemma}\label{l}a\end{restatable}
 \begin{restatable*}{lemma}{other}b\end{restatable*}
+\begin{restatable}\restateref{l}{lemma}{third}c\end{restatable}
 \begin{restatable}{lemma}`})
-	if len(got) != 2 || got[0].Name != "Lemma" || got[0].Title != "T" || got[0].Labels[0] != "l" ||
-		got[0].Environment != "lemma" || got[1].Body != "b" || len(problems) != 0 {
+	if len(got) != 3 || got[0].Name != "Lemma" || got[0].Title != "T" || got[0].Labels[0] != "l" ||
+		got[0].Environment != "lemma" || got[1].Body != "b" || got[2].Body != "c" || len(problems) != 0 {
 		t.Fatalf("got %+v, %v", got, problems)
 	}
 }
