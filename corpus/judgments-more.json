@@ -1,0 +1,506 @@
+[
+ {
+  "id": "u01",
+  "top5": {
+   "1,048 papers": [
+    "2510.20608v3/main.tex:161",
+    "2510.20608v3/main.tex:821",
+    "2611.05191v1/bruno_ver2.tex:56",
+    "2510.20608v3/main.tex:882",
+    "2510.20608v3/main.tex:1259"
+   ],
+   "1,998 papers": [
+    "2611.24151v1/body.tex:761",
+    "2611.24151v1/body.tex:225",
+    "2609.38741v1/main.tex:1263",
+    "2609.06633v1/main.tex:1660",
+    "2510.20608v3/main.tex:161"
+   ]
+  },
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u02",
+  "top5": {
+   "1,048 papers": [
+    "2610.18740v1/selection-7-of-16.tex:68",
+    "2610.32731v1/intro.tex:2",
+    "2610.18740v1/selection-7-of-16.tex:659",
+    "2610.18740v1/selection-7-of-16.tex:208",
+    "2610.18740v1/selection-7-of-16.tex:644"
+   ],
+   "1,998 papers": [
+    "2610.18740v1/selection-7-of-16.tex:68",
+    "2610.32731v1/intro.tex:2",
+    "2610.18740v1/selection-7-of-16.tex:659",
+    "2610.18740v1/selection-7-of-16.tex:208",
+    "2610.18740v1/selection-7-of-16.tex:644"
+   ]
+  },
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u03",
+  "top5": {
+   "1,048 papers": [
+    "2611.13913v1/appendices/G_lower.tex:141",
+    "2611.13913v1/appendices/G_lower.tex:90",
+    "2611.13913v1/appendices/G_lower.tex:170",
+    "2611.00797v1/intro.tex:54",
+    "2611.13913v1/appendices/G_lower.tex:69"
+   ],
+   "1,998 papers": [
+    "2611.13210v1/Main/RelatedWork.tex:2",
+    "2611.13210v1/Main/InfiniteDiameter.tex:8",
+    "2611.13210v1/Main/Upper.tex:193",
+    "2611.13210v1/Main/InfiniteDiameter.tex:77",
+    "2611.13210v1/Main/Upper.tex:295"
+   ]
+  },
+  "accepted": {
+   "opus": [
+    "2611.13210v1/Main/RelatedWork.tex:2"
+   ],
+   "sonnet": [
+    "2611.13210v1/Main/RelatedWork.tex:2"
+   ]
+  }
+ },
+ {
+  "id": "u04",
+  "top5": {
+   "1,048 papers": [
+    "2611.14342v1/main.tex:1643",
+    "2609.08177v1/tournaments.tex:817",
+    "2608.28094v3/sections/introduction.tex:72",
+    "2611.14342v1/main.tex:733",
+    "2609.08177v1/probabilistic-estimates.tex:2"
+   ],
+   "1,998 papers": [
+    "2610.41318v1/SDSNT202610_v5.tex:139",
+    "2611.14342v1/main.tex:1643",
+    "2611.12867v1/main-5.tex:2098",
+    "2610.11741v1/preliminaries.tex:203",
+    "2611.12867v1/main-5.tex:1318"
+   ]
+  },
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u05",
+  "top5": {
+   "1,048 papers": [
+    "2611.04699v1/main.tex:183",
+    "2611.04699v1/main.tex:200",
+    "2607.29016v2/final_version/journal_version.tex:2270",
+    "2611.04699v1/main.tex:175",
+    "2611.04699v1/main.tex:187"
+   ],
+   "1,998 papers": [
+    "2611.04699v1/main.tex:183",
+    "2611.04699v1/main.tex:200",
+    "2607.29016v2/final_version/journal_version.tex:2270",
+    "2611.04699v1/main.tex:175",
+    "2611.04699v1/main.tex:187"
+   ]
+  },
+  "accepted": {
+   "opus": [
+    "2611.04699v1/main.tex:200"
+   ],
+   "sonnet": [
+    "2611.04699v1/main.tex:200"
+   ]
+  }
+ },
+ {
+  "id": "u06",
+  "top5": {
+   "1,048 papers": [
+    "2505.11621v2/park-bloebaum-kasiviswanathan.tex:757",
+    "2505.11621v2/park-bloebaum-kasiviswanathan.tex:137",
+    "2505.11621v2/park-bloebaum-kasiviswanathan.tex:147",
+    "2505.11621v2/park-bloebaum-kasiviswanathan.tex:154",
+    "2505.11621v2/park-bloebaum-kasiviswanathan.tex:230"
+   ],
+   "1,998 papers": [
+    "2611.18095v1/main.tex:262",
+    "2611.18095v1/main.tex:233",
+    "2611.18095v1/main.tex:178",
+    "2611.18095v1/main.tex:97",
+    "2505.11621v2/park-bloebaum-kasiviswanathan.tex:757"
+   ]
+  },
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u07",
+  "top5": {
+   "1,048 papers": [
+    "2607.17607v4/main_with_lower_bound_3.tex:130",
+    "2607.17607v4/main_with_lower_bound_3.tex:243",
+    "2607.17607v4/main_with_lower_bound_3.tex:713",
+    "2607.17607v4/main_with_lower_bound_3.tex:218",
+    "2607.17607v4/main_with_lower_bound_3.tex:532"
+   ],
+   "1,998 papers": [
+    "2609.34099v1/main_arXiv.tex:591",
+    "2609.34099v1/main_arXiv.tex:458",
+    "2609.34099v1/main_arXiv.tex:398",
+    "2611.07691v1/analysis/finite_time_complexity.tex:250",
+    "2607.17607v4/main_with_lower_bound_3.tex:130"
+   ]
+  },
+  "accepted": {
+   "opus": [
+    "2609.34099v1/main_arXiv.tex:398"
+   ],
+   "sonnet": [
+    "2609.34099v1/main_arXiv.tex:398"
+   ]
+  }
+ },
+ {
+  "id": "u08",
+  "top5": {
+   "1,048 papers": [
+    "2611.28701v1/sections/appendix_proofs.tex:35",
+    "2503.09781v3/ccn_main.tex:160",
+    "2611.32762v1/sections/related_work.tex:199",
+    "2503.09781v3/ccn_main.tex:401",
+    "2503.09781v3/ccn_main.tex:390"
+   ],
+   "1,998 papers": [
+    "2611.28701v1/sections/appendix_proofs.tex:35",
+    "2503.09781v3/ccn_main.tex:160",
+    "2611.32762v1/sections/related_work.tex:199",
+    "2503.09781v3/ccn_main.tex:401",
+    "2503.09781v3/ccn_main.tex:390"
+   ]
+  },
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u09",
+  "top5": {
+   "1,048 papers": [
+    "2610.16705v1/intro.tex:16",
+    "2610.16705v1/intro.tex:113",
+    "2610.27168v1/arxiv-submission.tex:743",
+    "2610.27168v1/arxiv-submission.tex:209",
+    "2604.05615v2/main.tex:1219"
+   ],
+   "1,998 papers": [
+    "2610.16705v1/intro.tex:16",
+    "2610.16705v1/intro.tex:113",
+    "2611.05137v1/sample.tex:104",
+    "2610.00837v2/deg--size.tex:798",
+    "2609.23015v2/sections/07-main-proof-framework.tex:153"
+   ]
+  },
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u10",
+  "top5": {
+   "1,048 papers": [
+    "2610.10593v1/main.tex:48",
+    "2609.27797v2/faster_deterministic_min_k_cut.tex:3559",
+    "2610.10593v1/main.tex:676",
+    "2609.27781v1/faster_k_cut.tex:2567",
+    "2610.10593v1/main.tex:96"
+   ],
+   "1,998 papers": [
+    "2611.09716v1/main.tex:155",
+    "2610.10593v1/main.tex:48",
+    "2610.30054v1/main.tex:271",
+    "2610.18914v1/paaaaaaper.tex:355",
+    "2610.30054v1/main.tex:586"
+   ]
+  },
+  "accepted": {
+   "opus": [
+    "2610.30054v1/main.tex:586"
+   ],
+   "sonnet": [
+    "2610.30054v1/main.tex:586"
+   ]
+  }
+ },
+ {
+  "id": "u11",
+  "top5": {
+   "1,048 papers": [
+    "2609.14873v1/submission.tex:174",
+    "2609.14873v1/submission.tex:219",
+    "2609.14873v1/submission.tex:660",
+    "2609.14873v1/submission.tex:222",
+    "2609.14873v1/submission.tex:803"
+   ],
+   "1,998 papers": [
+    "2609.14873v1/submission.tex:174",
+    "2609.14873v1/submission.tex:219",
+    "2609.14873v1/submission.tex:660",
+    "2609.14873v1/submission.tex:222",
+    "2609.14873v1/submission.tex:803"
+   ]
+  },
+  "accepted": {
+   "opus": [
+    "2609.14873v1/submission.tex:174"
+   ],
+   "sonnet": [
+    "2609.14873v1/submission.tex:174"
+   ]
+  }
+ },
+ {
+  "id": "u12",
+  "top5": {
+   "1,048 papers": [
+    "2608.13487v2/log_affine_appendix.tex:57",
+    "2608.13487v2/main.tex:520",
+    "2609.15884v1/main.tex:319",
+    "2609.15884v1/main.tex:115",
+    "2609.15884v1/main.tex:129"
+   ],
+   "1,998 papers": [
+    "2608.13487v2/log_affine_appendix.tex:57",
+    "2611.05813v1/introduction.tex:1325",
+    "2608.13487v2/main.tex:520",
+    "2609.15884v1/main.tex:319",
+    "2611.05813v1/warm_start.tex:13"
+   ]
+  },
+  "accepted": {
+   "opus": [
+    "2609.15884v1/main.tex:115"
+   ],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u13",
+  "top5": {
+   "1,048 papers": [
+    "2609.27781v1/faster_k_cut.tex:381",
+    "2609.27781v1/faster_k_cut.tex:371",
+    "2609.27797v2/faster_deterministic_min_k_cut.tex:3455",
+    "2610.10518v1/main.tex:1159",
+    "2609.27781v1/faster_k_cut.tex:119"
+   ],
+   "1,998 papers": [
+    "2609.27781v1/faster_k_cut.tex:381",
+    "2609.27781v1/faster_k_cut.tex:371",
+    "2610.10518v1/main.tex:1159",
+    "2609.27797v2/faster_deterministic_min_k_cut.tex:3455",
+    "2609.27781v1/faster_k_cut.tex:119"
+   ]
+  },
+  "accepted": {
+   "opus": [
+    "2609.27781v1/faster_k_cut.tex:381"
+   ],
+   "sonnet": [
+    "2609.27781v1/faster_k_cut.tex:381"
+   ]
+  }
+ },
+ {
+  "id": "u14",
+  "top5": {
+   "1,048 papers": [
+    "2608.13487v2/main.tex:624",
+    "2608.13487v2/main.tex:86",
+    "2608.13487v2/main.tex:410",
+    "2608.13487v2/main.tex:116",
+    "2611.04336v1/sections/03-preliminaries.tex:218"
+   ],
+   "1,998 papers": [
+    "2608.13487v2/main.tex:624",
+    "2608.13487v2/main.tex:86",
+    "2608.13487v2/main.tex:410",
+    "2608.13487v2/main.tex:116",
+    "2611.04336v1/sections/03-preliminaries.tex:218"
+   ]
+  },
+  "accepted": {
+   "opus": [
+    "2608.13487v2/main.tex:86",
+    "2608.13487v2/main.tex:624",
+    "2608.13487v2/main.tex:116"
+   ],
+   "sonnet": [
+    "2608.13487v2/main.tex:624",
+    "2608.13487v2/main.tex:116"
+   ]
+  }
+ },
+ {
+  "id": "u15",
+  "top5": {
+   "1,048 papers": [
+    "2611.32762v1/sections/new_proof_for_two_layer.tex:60",
+    "2611.28975v1/introduction.tex:1",
+    "2611.09682v1/neurips_for_arxiv.tex:3940",
+    "2611.28975v1/main_result.tex:94",
+    "2611.09682v1/neurips_for_arxiv.tex:11047"
+   ],
+   "1,998 papers": [
+    "2611.32762v1/sections/new_proof_for_two_layer.tex:60",
+    "2611.09682v1/neurips_for_arxiv.tex:3940",
+    "2611.28975v1/main_result.tex:94",
+    "2611.28975v1/introduction.tex:1",
+    "2611.09682v1/neurips_for_arxiv.tex:11047"
+   ]
+  },
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u16",
+  "top5": {
+   "1,048 papers": [
+    "2611.09682v1/neurips_for_arxiv.tex:293",
+    "2611.09682v1/neurips_for_arxiv.tex:207",
+    "2611.09682v1/neurips_for_arxiv.tex:189",
+    "2611.09682v1/neurips_for_arxiv.tex:3392",
+    "2611.09682v1/neurips_for_arxiv.tex:624"
+   ],
+   "1,998 papers": [
+    "2611.09682v1/neurips_for_arxiv.tex:293",
+    "2611.09682v1/neurips_for_arxiv.tex:207",
+    "2610.10761v1/preprint.tex:222",
+    "2611.09682v1/neurips_for_arxiv.tex:189",
+    "2610.10021v1/main/03_spread_mutual_information.tex:109"
+   ]
+  },
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u17",
+  "top5": {
+   "1,048 papers": [
+    "2605.22964v2/03_preliminaries.tex:6",
+    "2605.22964v2/04_3_transformers.tex:2",
+    "2605.22964v2/02_review.tex:12",
+    "2605.22964v2/01_intro.tex:21",
+    "2605.22964v2/04_3_transformers.tex:22"
+   ],
+   "1,998 papers": [
+    "2605.22964v2/03_preliminaries.tex:6",
+    "2609.20335v1/arxiv.tex:134",
+    "2605.22964v2/04_3_transformers.tex:2",
+    "2609.20335v1/arxiv.tex:438",
+    "2609.20335v1/arxiv.tex:411"
+   ]
+  },
+  "accepted": {
+   "opus": [
+    "2605.22964v2/04_3_transformers.tex:2",
+    "2609.20335v1/arxiv.tex:134",
+    "2605.22964v2/02_review.tex:12"
+   ],
+   "sonnet": [
+    "2605.22964v2/04_3_transformers.tex:2",
+    "2605.22964v2/02_review.tex:12"
+   ]
+  }
+ },
+ {
+  "id": "u18",
+  "top5": {
+   "1,048 papers": [
+    "2610.09166v2/near_isotropic_LB.tex:436",
+    "2610.09166v2/introduction.tex:52",
+    "2610.09166v2/introduction.tex:3",
+    "2610.09166v2/appendix_simplified.tex:1000",
+    "2610.09166v2/appendix_simplified.tex:1370"
+   ],
+   "1,998 papers": [
+    "2610.21061v1/resultsgeral.tex:70",
+    "2610.17579v1/theory.tex:103",
+    "2610.17579v1/theory.tex:3",
+    "2610.21061v1/resultsgeral.tex:5",
+    "2610.21061v1/resultsgeral.tex:13"
+   ]
+  },
+  "accepted": {
+   "opus": [
+    "2610.09166v2/introduction.tex:3"
+   ],
+   "sonnet": [
+    "2610.09166v2/introduction.tex:3"
+   ]
+  }
+ },
+ {
+  "id": "u19",
+  "top5": {
+   "1,048 papers": [
+    "2609.23852v1/main.tex:79",
+    "2609.23852v1/main.tex:180",
+    "2609.23852v1/main.tex:825",
+    "2609.23852v1/main.tex:93",
+    "2609.23852v1/main.tex:68"
+   ],
+   "1,998 papers": [
+    "2609.23852v1/main.tex:79",
+    "2609.23852v1/main.tex:180",
+    "2609.23852v1/main.tex:825",
+    "2610.26073v1/main.tex:560",
+    "2609.23852v1/main.tex:93"
+   ]
+  },
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u20",
+  "top5": {
+   "1,048 papers": [
+    "2611.22941v1/paper/introduction_v4.tex:3",
+    "2611.22941v1/paper/tools_rev4.tex:2",
+    "2611.22941v1/paper/related_v4.tex:3",
+    "2611.22941v1/paper/emergence2.tex:5",
+    "2611.22941v1/paper/tools_rev4.tex:8"
+   ],
+   "1,998 papers": [
+    "2611.22941v1/paper/introduction_v4.tex:3",
+    "2611.27666v1/Full-Paper_ASI.tex:623",
+    "2611.22941v1/paper/tools_rev4.tex:2",
+    "2611.22941v1/paper/related_v4.tex:3",
+    "2611.22941v1/paper/emergence2.tex:5"
+   ]
+  },
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ }
+]

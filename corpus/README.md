@@ -151,6 +151,41 @@ above. 19 draws had no LaTeX source, mostly PDF submissions, and were replaced.
 - About 80 statements have LaTeX in their printed name, such as `\bf Lemma` or
   `\protect\lemmaname`.
 
+## Neighbouring fields
+
+`more.json` pins 951 more CC BY 4.0 papers, by primary category: 325 in optimization
+(math.OC), 270 in statistical learning (stat.ML), 200 in complexity (cs.CC) and 156
+in cs.DS. The fields were chosen because the questions from outside, described
+below, asked about topics that the first papers did not cover.
+
+They were drawn with a fixed seed from papers of 2026 that arXiv's OAI-PMH interface
+listed as added or updated from September to 27 December. The files come from
+[arXiv's bulk data on Amazon S3](https://info.arxiv.org/help/bulk_data_s3.html), which
+bills whoever reads it. Each paper lists its bundle and offset, so it can be
+fetched alone. `eval fetch` does not do this:
+
+```sh
+aws s3api get-object --request-payer requester --bucket arxiv \
+  --key src/arXiv_src_2611_100.tar --range bytes=OFFSET-LAST data/IDvVERSION.src
+```
+
+LAST is the offset plus the size minus one. All 951 cost about $0.16. Papers were left
+out if the bundle held an older version than arXiv listed (486 papers), had no LaTeX
+source (7) or were withdrawn (3).
+
+To see how well Saline reads these fields, 10 papers from each were drawn at random and
+compared with arXiv's HTML, as above:
+
+| | LaTeXML | Saline | Matched | Same prose | Same math |
+|---|---:|---:|---:|---:|---:|
+| Statements | 1,033 | 1,012 | 1,005 | 977 | 872 |
+| Algorithms | 22 | 23 | 22 | 21 | |
+
+28 of the 1,033 were missed, all in two papers. `results/more.md` has the table for each
+paper. Before this run, Saline learned to follow `\import` and file names made with a
+macro, after a look at the new papers without statements. Afterwards it learned to read
+a mark that some templates put into `restatable`, which one of the two papers uses.
+
 ## Search queries
 
 `queries.json` has 68 questions with the statements that answer them, for the
@@ -346,6 +381,24 @@ to 0.492. Searching everything takes about 130 ms, against 30 ms for statements.
 
 `pilot.json` pins five CC BY 4.0 papers from arXiv, three from cs.DS and two
 from cs.LG. They were used during development.
+
+### More papers
+
+The 20 questions from outside were asked again before and after adding the papers in
+`more.json`. The top five of both, 142 passages in all, were pooled and shuffled.
+Claude Opus 5.6 and Claude Sonnet 5.5 each judged every passage without knowing where
+it came from.
+
+| Answer in the top five of 20 | Both judges accept | Either accepts |
+|---|---:|---:|
+| 1,048 papers | 6 | 7 |
+| 1,998 papers | 8 | 8 |
+
+Three questions gained an answer (u03, u07 and u10) and one lost its answer (u18),
+which newer but worse matches pushed out. This is too few to be sure of a gain. It also
+favors the new papers a little, since their fields were chosen with these questions in
+mind. No person checked these verdicts, and both judges are from one company.
+`judgments-more.json` has them.
 
 ## First look
 
