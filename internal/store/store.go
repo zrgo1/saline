@@ -84,6 +84,15 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, extracted statemen
 		if err != nil {
 			return err
 		}
+		// How the number of statements with each word changes.
+		_, err = tx.Exec(ctx, `
+			CREATE TEMP TABLE IF NOT EXISTS changes (term text, statements integer, paragraphs integer) ON COMMIT DELETE ROWS`)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO changes `+countTerms("-1"), p.ID); err != nil {
+			return err
+		}
 		if _, err := tx.Exec(ctx, `DELETE FROM statements WHERE paper_id = $1`, p.ID); err != nil {
 			return err
 		}
@@ -134,8 +143,29 @@ func (s *Store) PutPaper(ctx context.Context, p corpus.Paper, extracted statemen
 			INSERT INTO vectors (statement_id, vector)
 			SELECT s.id, k.vector FROM statements s JOIN kept k USING (name, title, expanded)
 			WHERE s.paper_id = $1`, p.ID)
+		batch.Queue(`
+			INSERT INTO codes
+			SELECT v.statement_id, binary_quantize(v.vector) FROM vectors v JOIN statements s ON s.id = v.statement_id
+			WHERE s.paper_id = $1`, p.ID)
+		batch.Queue(`INSERT INTO changes `+countTerms("1"), p.ID)
+		// In a fixed order, so that two papers stored at once cannot block each other
+		// for good.
+		batch.Queue(`
+			INSERT INTO terms
+			SELECT term, sum(statements), sum(paragraphs) FROM changes
+			GROUP BY term HAVING sum(statements) <> 0 OR sum(paragraphs) <> 0 ORDER BY term
+			ON CONFLICT (term) DO UPDATE SET statements = terms.statements + excluded.statements,
+				paragraphs = terms.paragraphs + excluded.paragraphs`)
 		return tx.SendBatch(ctx, batch).Close()
 	})
+}
+
+// countTerms selects how many of a paper's statements and paragraphs contain each
+// word, times the sign.
+func countTerms(sign string) string {
+	return `SELECT term, ` + sign + ` * count(*) FILTER (WHERE s.id > 0), ` + sign + ` * count(*) FILTER (WHERE s.id < 0)
+		FROM occurrences o JOIN statements s ON s.id = o.statement_id
+		WHERE s.paper_id = $1 GROUP BY term`
 }
 
 // Result is a stored statement or paragraph with its paper's attribution. Score is zero
@@ -160,7 +190,7 @@ type Result struct {
 // Vacuum tidies the tables after many changes. Until then, searches cannot read
 // occurrences from the index alone.
 func (s *Store) Vacuum(ctx context.Context) error {
-	_, err := s.pool.Exec(ctx, `VACUUM (ANALYZE) papers, statements, occurrences, equations, vectors`)
+	_, err := s.pool.Exec(ctx, `VACUUM (ANALYZE) papers, statements, occurrences, terms, equations, vectors, codes`)
 	return err
 }
 

@@ -382,6 +382,26 @@ to 0.492. Searching everything takes about 130 ms, against 30 ms for statements.
 `pilot.json` pins five CC BY 4.0 papers from arXiv, three from cs.DS and two
 from cs.LG. They were used during development.
 
+### Skipping work
+
+A search used to compare the question with every vector and to add up the scores of
+every statement that shares a word with it. It now skips what cannot reach the top;
+`internal/store/search.go` explains how. Both ways were compared on the 1,998 papers
+with 153 queries: those of `queries.json`, `questions-user.json` and
+`questions-blind.json`, and 15 short ones such as "graph spanner".
+
+| Search | Results kept | Median before | Median now |
+|---|---:|---:|---:|
+| Everything | 1,530 of 1,530 | 145 ms | 25 ms |
+| Statements | 1,530 of 1,530 | 34 ms | 10 ms |
+| Algorithms | 1,530 of 1,530 | 25 ms | 12 ms |
+| Paragraphs | 1,529 of 1,530 | 137 ms | 23 ms |
+| One paper | 1,510 of 1,510 | 23 ms | 5 ms |
+| Everything, 50 results | 7,633 of 7,650 | 157 ms | 38 ms |
+
+The times are for an M5 Max with two processors for the database. They leave out the
+model, which reads each new question first.
+
 ### More papers
 
 The 20 questions from outside were asked again before and after adding the papers in

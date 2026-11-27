@@ -41,6 +41,13 @@ type Ranking struct {
 // how the last three were chosen.
 var DefaultRanking = Ranking{K1: 1.2, B: 0.75, Title: 2, Body: 1, PaperTitle: 0.5, Name: 0.5, Match: 0.3, ParagraphLoss: 0.05, ParagraphShare: 0.75}
 
+// How often a word occurs in a statement, and what that adds to the BM25 score.
+const (
+	frequencySQL = `@title::float8 * title + @body::float8 * body + @paper_title::float8 * paper_title + @name::float8 * name`
+	wordScoreSQL = `highest * frequency / (frequency + @k1::float8 * (1 - @b::float8 + @b::float8 * length / average_length))`
+	lossSQL      = `CASE WHEN id > 0 THEN 0 ELSE @paragraph_loss::float8 END`
+)
+
 // searchSQL finds the best matches by keywords, or by vectors as well.
 //
 // The sums have a fixed order because floating-point rounding depends on it, and
@@ -55,35 +62,22 @@ func searchSQL(hybrid bool, filter string) string {
 		ranking = hybridRanking
 	}
 	return `
-	WITH words AS (
-		SELECT lexeme AS term FROM unnest(to_tsvector('english', @text))
-	), totals AS (
+	WITH totals AS (
 		SELECT coalesce(sum(statements + CASE WHEN @paragraphs THEN paragraphs ELSE 0 END), 0)::numeric AS size,
 			sum(statements_length + CASE WHEN @paragraphs THEN paragraphs_length ELSE 0 END) AS length
 		FROM papers
 	), corpus AS MATERIALIZED (
 		SELECT size::float8 AS size, greatest(length / nullif(size, 0), 1)::float8 AS average_length FROM totals
-	), matches AS MATERIALIZED (
-		SELECT term, statement_id AS id, length,
-			@title::float8 * title + @body::float8 * body + @paper_title::float8 * paper_title + @name::float8 * name AS frequency
-		FROM occurrences JOIN words USING (term)
-		WHERE @paragraphs OR statement_id > 0
-	), rarity AS MATERIALIZED (
-		SELECT term, ln(1 + (size - containing + 0.5) / (containing + 0.5)) * (@k1::float8 + 1) AS highest
-		FROM (SELECT term, count(*) AS containing FROM matches GROUP BY term) AS counts CROSS JOIN corpus
-	), keywords AS MATERIALIZED (
-		SELECT id, score, score / (SELECT sum(highest ORDER BY term COLLATE "C") FROM rarity) AS share
+	), words AS MATERIALIZED (
+		SELECT term, containing, ln(1 + (size - containing + 0.5) / (containing + 0.5)) * (@k1::float8 + 1) AS highest
 		FROM (
-			SELECT id, sum(
-				highest * frequency /
-				(frequency + @k1::float8 * (1 - @b::float8 + @b::float8 * length / average_length))
-				ORDER BY term COLLATE "C"
-			) AS score
-			FROM matches JOIN rarity USING (term) CROSS JOIN corpus
-			WHERE frequency > 0 AND ` + filter + `
-			GROUP BY id
-		) AS scores
-	), ` + strings.Replace(ranking, "@filter", filter, 1) + `
+			SELECT term, statements + CASE WHEN @paragraphs THEN paragraphs ELSE 0 END AS containing
+			FROM unnest(to_tsvector('english', @text)) JOIN terms ON term = lexeme
+		) AS counts CROSS JOIN corpus
+		WHERE containing > 0
+	), total AS MATERIALIZED (
+		SELECT sum(highest ORDER BY term COLLATE "C") AS highest FROM words
+	), ` + strings.ReplaceAll(ranking, "@filter", filter) + `
 	SELECT ` + resultColumns + `, r.score
 	FROM ranked r
 	JOIN statements s ON s.id = r.id
@@ -93,26 +87,96 @@ func searchSQL(hybrid bool, filter string) string {
 
 const keywordRanking = `ranked AS (
 		SELECT id, CASE WHEN id > 0 THEN score ELSE @paragraph_share::float8 * score END AS score
-		FROM keywords
+		FROM (
+			SELECT id, sum(` + wordScoreSQL + ` ORDER BY term COLLATE "C") AS score
+			FROM words CROSS JOIN corpus CROSS JOIN LATERAL (
+				SELECT statement_id AS id, length, ` + frequencySQL + ` AS frequency
+				FROM occurrences WHERE occurrences.term = words.term
+			) AS o
+			WHERE frequency > 0 AND (@paragraphs OR id > 0) AND @filter
+			GROUP BY id
+		) AS scores
 		ORDER BY score DESC, id LIMIT @limit
 	)`
 
-// shortcut: this compares the query with every vector, which is exact. Add an
-// HNSW index when that is too slow.
+// hybridRanking ranks as if it scored everything, but skips what cannot matter:
 //
-// The full join also finds statements that have no vector. Postgres cannot tell how
-// many keyword matches there are, and other joins let it look them up one by one.
-// The inner SELECT makes it read the query vector once, not once per row.
-const hybridRanking = `near AS (
-		SELECT id, 1 - (vector <=> (SELECT @vector::text::halfvec)) AS similarity
-		FROM (SELECT statement_id AS id, vector FROM vectors) AS vectors
-		WHERE (@paragraphs OR id > 0) AND @filter
+//  1. The codes give the 1,000 vectors nearest to the query, roughly, and the
+//     vectors themselves the nearest 200 of those. All 200 are scored. The last
+//     place among the best of them is the bar that anything else has to clear.
+//  2. The others are less similar than those 200, so they need a large share of
+//     the keywords. Common words add too little to that, so only statements with
+//     one of the rare words are looked at.
+//  3. Few of these can clear the bar even if they had every common word too. Only
+//     they are scored in full.
+//
+// The first step is the only one that can lose a result. corpus/README.md has
+// the comparison. A statement without a vector has a similarity of 0.
+const hybridRanking = `question AS MATERIALIZED (
+		SELECT vector, binary_quantize(vector)::bit(1024) AS code FROM (SELECT @vector::text::halfvec AS vector) AS q
+	), near AS MATERIALIZED (
+		SELECT id, 1 - (vector <=> (SELECT vector FROM question)) AS similarity
+		FROM (
+			SELECT id FROM (SELECT statement_id AS id, code FROM codes) AS codes
+			WHERE (@paragraphs OR id > 0) AND @filter
+			ORDER BY code <~> (SELECT code FROM question) LIMIT 1000
+		) AS c JOIN vectors ON statement_id = id
+		ORDER BY similarity DESC, id LIMIT 200
+	), first AS MATERIALIZED (
+		SELECT id, similarity + @match::float8 * coalesce(share, 0) - ` + lossSQL + ` AS score
+		FROM near LEFT JOIN ` + sharesNear + ` USING (id)
+	), bar AS MATERIALIZED (
+		-- A little lower, since sums in another order round differently.
+		SELECT (SELECT score FROM first ORDER BY score DESC OFFSET @limit - 1 LIMIT 1) - 1e-9 AS score,
+			CASE WHEN count(*) < 200 THEN 0 ELSE greatest(min(similarity), 0) END AS similarity
+		FROM near
+	), split AS MATERIALIZED (
+		SELECT term, w.highest, up_to_here,
+			bar.similarity + @match::float8 * up_to_here / total.highest < bar.score IS TRUE AS common
+		FROM (SELECT *, sum(highest) OVER (ORDER BY containing DESC, term ROWS UNBOUNDED PRECEDING) AS up_to_here FROM words) AS w, total, bar
+	), rare AS MATERIALIZED (
+		SELECT id, (score + (SELECT coalesce(max(up_to_here), 0) FROM split WHERE common)) / total.highest AS highest_share
+		FROM (
+			SELECT id, sum(` + wordScoreSQL + `) AS score
+			FROM split CROSS JOIN corpus CROSS JOIN LATERAL (
+				SELECT statement_id AS id, length, ` + frequencySQL + ` AS frequency
+				FROM occurrences WHERE occurrences.term = split.term
+			) AS o
+			WHERE NOT common AND frequency > 0 AND (@paragraphs OR id > 0)
+			GROUP BY id
+		) AS scores, total
+	), possible AS MATERIALIZED (
+		SELECT id, highest_share, coalesce(1 - (vector <=> (SELECT vector FROM question)), 0) AS similarity
+		FROM (
+			SELECT id, highest_share FROM rare, bar
+			WHERE (bar.similarity + @match::float8 * highest_share - ` + lossSQL + ` < bar.score) IS NOT TRUE
+				AND id NOT IN (SELECT id FROM near) AND @filter
+		) AS p LEFT JOIN vectors ON statement_id = id
+	), others AS MATERIALIZED (
+		SELECT id, possible.similarity FROM possible, bar
+		WHERE (possible.similarity + @match::float8 * highest_share - ` + lossSQL + ` < bar.score) IS NOT TRUE
 	), ranked AS (
-		SELECT id, coalesce(similarity, 0) + coalesce(@match::float8 * share, 0)
-			- CASE WHEN id > 0 THEN 0 ELSE @paragraph_loss::float8 END AS score
-		FROM near FULL JOIN keywords USING (id)
+		SELECT id, score FROM first
+		UNION ALL
+		SELECT id, similarity + @match::float8 * share - ` + lossSQL + ` FROM others JOIN ` + sharesOthers + ` USING (id)
 		ORDER BY score DESC, id LIMIT @limit
 	)`
+
+// The share of the query that the keywords of some statements match.
+const (
+	sharesNear   = sharesStart + `near` + sharesEnd
+	sharesOthers = sharesStart + `others` + sharesEnd
+	sharesStart  = `(
+			SELECT id, sum(` + wordScoreSQL + ` ORDER BY term COLLATE "C") / (SELECT highest FROM total) AS share
+			FROM words CROSS JOIN corpus CROSS JOIN LATERAL (
+				SELECT statement_id AS id, length, ` + frequencySQL + ` AS frequency
+				FROM occurrences WHERE occurrences.term = words.term AND statement_id = ANY ((SELECT array_agg(id) FROM `
+	sharesEnd = `)::integer[])
+			) AS o
+			WHERE frequency > 0
+			GROUP BY id
+		) AS shares`
+)
 
 // Query is a search request. Only Text and Limit are required.
 type Query struct {
@@ -183,12 +247,17 @@ func (s *Store) PutEmbeddings(ctx context.Context, statements []Result, vectors 
 	batch := &pgx.Batch{}
 	for i, st := range statements {
 		batch.Queue(`
-			INSERT INTO vectors (statement_id, vector)
-			SELECT s.id, $3::text::halfvec
-			FROM statements s JOIN papers p ON p.id = s.paper_id
-			WHERE s.paper_id = $1 AND s.ordinal = $2
-				AND p.title = $4 AND s.name = $5 AND s.title = $6 AND s.expanded = $7
-			ON CONFLICT (statement_id) DO UPDATE SET vector = excluded.vector`,
+			WITH new AS (
+				INSERT INTO vectors (statement_id, vector)
+				SELECT s.id, $3::text::halfvec
+				FROM statements s JOIN papers p ON p.id = s.paper_id
+				WHERE s.paper_id = $1 AND s.ordinal = $2
+					AND p.title = $4 AND s.name = $5 AND s.title = $6 AND s.expanded = $7
+				ON CONFLICT (statement_id) DO UPDATE SET vector = excluded.vector
+				RETURNING statement_id, vector
+			)
+			INSERT INTO codes SELECT statement_id, binary_quantize(vector) FROM new
+			ON CONFLICT (statement_id) DO UPDATE SET code = excluded.code`,
 			st.PaperID, st.Ordinal, vectorText(vectors[i]), st.PaperTitle, st.Name, st.Title, st.Expanded)
 	}
 	return s.pool.SendBatch(ctx, batch).Close()
