@@ -28,7 +28,7 @@ web:
   # With a domain, the site uses HTTPS and gets its certificate from Let's
   # Encrypt. Without one, it answers at any address over plain HTTP.
   domain: saline.zrgo1.dev
-  # For each visitor. The server manages 2 to 3 searches a second in total.
+  # For each visitor. The server manages about 6 searches a second in total.
   searchesPerMinute: 30
   burst: 20
   # For all visitors together. One of them can have half of these.
