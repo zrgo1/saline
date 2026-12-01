@@ -420,6 +420,11 @@ favors the new papers a little, since their fields were chosen with these questi
 mind. No person checked these verdicts, and both judges are from one company.
 `judgments-more.json` has them.
 
+The blind questions were asked again too, among all 1,998 papers. The same judges, with
+the same rules, read the 27 passages in the top five that they had not seen, and
+agreed on all of them. 36 of the 50 questions now get an answer instead of 37: one
+was gained and two were lost. `judgments-blind-more.json` has the results.
+
 ## First look
 
 An exploratory run applied the argument reader to common commands in every

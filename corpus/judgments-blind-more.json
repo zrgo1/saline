@@ -1,0 +1,1864 @@
+[
+ {
+  "id": "b01",
+  "top5": [
+   "2611.04889v1/main.tex:71",
+   "2611.04889v1/main.tex:730",
+   "2611.34089v1/intervals.tex:714",
+   "2611.04889v1/main.tex:544",
+   "2611.34089v1/intervals.tex:248"
+  ],
+  "judgments": [
+   {
+    "key": "2611.04889v1/main.tex:71",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.04889v1/main.tex:730",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.34089v1/intervals.tex:714",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.04889v1/main.tex:544",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.34089v1/intervals.tex:248",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b02",
+  "top5": [
+   "2610.10593v1/main.tex:66",
+   "2611.09716v1/main.tex:845",
+   "2611.13938v2/DCTW.tex:825",
+   "2610.02385v1/simd-hashtables.tex:1272",
+   "2611.05137v1/sample.tex:356"
+  ],
+  "judgments": [
+   {
+    "key": "2610.10593v1/main.tex:66",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.09716v1/main.tex:845",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.13938v2/DCTW.tex:825",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.02385v1/simd-hashtables.tex:1272",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.05137v1/sample.tex:356",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b03",
+  "top5": [
+   "2610.10135v2/sections/intro.tex:141",
+   "2610.10135v2/sections/experiments.tex:121",
+   "2610.10135v2/sections/lower-bound.tex:29",
+   "2610.10135v2/sections/intro.tex:126",
+   "2610.10135v2/sections/intro.tex:148"
+  ],
+  "judgments": [
+   {
+    "key": "2610.10135v2/sections/intro.tex:141",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2610.10135v2/sections/experiments.tex:121",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.10135v2/sections/lower-bound.tex:29",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.10135v2/sections/intro.tex:126",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2610.10135v2/sections/intro.tex:148",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b04",
+  "top5": [
+   "2611.27934v1/sections/intro.tex:46",
+   "2609.01283v1/main.tex:1698",
+   "2611.27934v1/sections/intro.tex:239",
+   "2611.27934v1/sections/graphic.tex:12",
+   "2609.01283v1/main.tex:1696"
+  ],
+  "judgments": [
+   {
+    "key": "2611.27934v1/sections/intro.tex:46",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2609.01283v1/main.tex:1698",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.27934v1/sections/intro.tex:239",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.27934v1/sections/graphic.tex:12",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2609.01283v1/main.tex:1696",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b05",
+  "top5": [
+   "2606.05380v2/main.tex:817",
+   "2606.05380v2/main.tex:904",
+   "2606.05380v2/main.tex:192",
+   "2606.05380v2/main.tex:781",
+   "2606.05380v2/main.tex:358"
+  ],
+  "judgments": [
+   {
+    "key": "2606.05380v2/main.tex:817",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2606.05380v2/main.tex:904",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2606.05380v2/main.tex:192",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2606.05380v2/main.tex:781",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2606.05380v2/main.tex:358",
+    "claude": true,
+    "gpt": true
+   }
+  ]
+ },
+ {
+  "id": "b06",
+  "top5": [
+   "2611.05932v1/intro.tex:99",
+   "2611.05932v1/alg.tex:1152",
+   "2611.05932v1/intro.tex:52",
+   "2611.05932v1/alg.tex:792",
+   "2611.05932v1/intro.tex:90"
+  ],
+  "judgments": [
+   {
+    "key": "2611.05932v1/intro.tex:99",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.05932v1/alg.tex:1152",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.05932v1/intro.tex:52",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.05932v1/alg.tex:792",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.05932v1/intro.tex:90",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b07",
+  "top5": [
+   "2606.01187v2/Arxiv3.tex:891",
+   "2504.04619v3/dynamic-cdt.tex:590",
+   "2611.06387v1/incremental.tex:9",
+   "2611.04635v1/content/preliminaries.tex:53",
+   "2504.04619v3/dynamic-cdt.tex:417"
+  ],
+  "judgments": [
+   {
+    "key": "2606.01187v2/Arxiv3.tex:891",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2504.04619v3/dynamic-cdt.tex:590",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.06387v1/incremental.tex:9",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.04635v1/content/preliminaries.tex:53",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2504.04619v3/dynamic-cdt.tex:417",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b08",
+  "top5": [
+   "2611.04094v1/penalty.tex:18",
+   "2611.04094v1/penalty.tex:98",
+   "2611.04094v1/framework.tex:6",
+   "2611.04094v1/introduction.tex:45",
+   "2611.04094v1/introduction.tex:9"
+  ],
+  "judgments": [
+   {
+    "key": "2611.04094v1/penalty.tex:18",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.04094v1/penalty.tex:98",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.04094v1/framework.tex:6",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.04094v1/introduction.tex:45",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.04094v1/introduction.tex:9",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b09",
+  "top5": [
+   "2611.15074v1/sections/binary-bicriteria-reorganized.tex:171",
+   "2611.15074v1/sections/introduction.tex:5",
+   "2611.15074v1/sections/binary-bicriteria-reorganized.tex:139",
+   "2611.15074v1/sections/index.tex:39",
+   "2611.15074v1/sections/binary-bicriteria-reorganized.tex:194"
+  ],
+  "judgments": [
+   {
+    "key": "2611.15074v1/sections/binary-bicriteria-reorganized.tex:171",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.15074v1/sections/introduction.tex:5",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.15074v1/sections/binary-bicriteria-reorganized.tex:139",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.15074v1/sections/index.tex:39",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.15074v1/sections/binary-bicriteria-reorganized.tex:194",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b10",
+  "top5": [
+   "2610.16715v1/sections/01_introduction.tex:135",
+   "2610.20995v1/main.tex:82",
+   "2609.30044v1/main.tex:74",
+   "2609.30044v1/main.tex:1249",
+   "2610.11145v1/main.tex:1051"
+  ],
+  "judgments": [
+   {
+    "key": "2610.16715v1/sections/01_introduction.tex:135",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.20995v1/main.tex:82",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2609.30044v1/main.tex:74",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2609.30044v1/main.tex:1249",
+    "claude": false,
+    "gpt": true
+   },
+   {
+    "key": "2610.11145v1/main.tex:1051",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b11",
+  "top5": [
+   "2610.15682v1/Introduction.tex:7",
+   "2610.15682v1/Introduction.tex:66",
+   "2610.15682v1/Introduction.tex:27",
+   "2610.15682v1/Introduction.tex:30",
+   "2610.15682v1/ETHHardness.tex:1"
+  ],
+  "judgments": [
+   {
+    "key": "2610.15682v1/Introduction.tex:7",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.15682v1/Introduction.tex:66",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.15682v1/Introduction.tex:27",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2610.15682v1/Introduction.tex:30",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.15682v1/ETHHardness.tex:1",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b12",
+  "top5": [
+   "2611.06657v1/arxiv.tex:517",
+   "2611.06657v1/arxiv.tex:1667",
+   "2609.09255v1/Preprint.tex:1220",
+   "2611.06657v1/arxiv.tex:297",
+   "2510.17714v3/main.tex:352"
+  ],
+  "judgments": [
+   {
+    "key": "2611.06657v1/arxiv.tex:517",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.06657v1/arxiv.tex:1667",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2609.09255v1/Preprint.tex:1220",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.06657v1/arxiv.tex:297",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2510.17714v3/main.tex:352",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b13",
+  "top5": [
+   "2611.05137v1/sample.tex:353",
+   "2610.16705v1/intro.tex:2",
+   "2610.16705v1/intro.tex:119",
+   "2610.16705v1/intro.tex:92",
+   "2610.16705v1/intro.tex:63"
+  ],
+  "judgments": [
+   {
+    "key": "2611.05137v1/sample.tex:353",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.16705v1/intro.tex:2",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.16705v1/intro.tex:119",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2610.16705v1/intro.tex:92",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2610.16705v1/intro.tex:63",
+    "claude": true,
+    "gpt": true
+   }
+  ]
+ },
+ {
+  "id": "b14",
+  "top5": [
+   "2509.08503v2/attractors.tex:1125",
+   "2509.08503v2/attractors.tex:559",
+   "2509.08503v2/attractors.tex:767",
+   "2509.08503v2/attractors.tex:248",
+   "2604.04377v5/main.tex:113"
+  ],
+  "judgments": [
+   {
+    "key": "2509.08503v2/attractors.tex:1125",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2509.08503v2/attractors.tex:559",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2509.08503v2/attractors.tex:767",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2509.08503v2/attractors.tex:248",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2604.04377v5/main.tex:113",
+    "claude": true,
+    "gpt": true
+   }
+  ]
+ },
+ {
+  "id": "b15",
+  "top5": [
+   "2609.08177v1/introduction.tex:116",
+   "2609.08177v1/simple-eulerian-digraphs.tex:95",
+   "2609.08177v1/introduction.tex:134",
+   "2609.08177v1/introduction.tex:107",
+   "2611.14342v1/main.tex:125"
+  ],
+  "judgments": [
+   {
+    "key": "2609.08177v1/introduction.tex:116",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2609.08177v1/simple-eulerian-digraphs.tex:95",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2609.08177v1/introduction.tex:134",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2609.08177v1/introduction.tex:107",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.14342v1/main.tex:125",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b16",
+  "top5": [
+   "2609.15884v1/main.tex:628",
+   "2609.15884v1/main.tex:1080",
+   "2609.15884v1/main.tex:346",
+   "2609.15884v1/main.tex:1171",
+   "2609.15884v1/main.tex:143"
+  ],
+  "judgments": [
+   {
+    "key": "2609.15884v1/main.tex:628",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2609.15884v1/main.tex:1080",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2609.15884v1/main.tex:346",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2609.15884v1/main.tex:1171",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2609.15884v1/main.tex:143",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b17",
+  "top5": [
+   "2611.29952v1/paper.tex:143",
+   "2611.29952v1/paper.tex:584",
+   "2611.29952v1/paper.tex:345",
+   "2611.29952v1/paper.tex:324",
+   "2611.29952v1/paper.tex:148"
+  ],
+  "judgments": [
+   {
+    "key": "2611.29952v1/paper.tex:143",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.29952v1/paper.tex:584",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.29952v1/paper.tex:345",
+    "claude": false,
+    "gpt": true
+   },
+   {
+    "key": "2611.29952v1/paper.tex:324",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.29952v1/paper.tex:148",
+    "claude": true,
+    "gpt": true
+   }
+  ]
+ },
+ {
+  "id": "b18",
+  "top5": [
+   "2601.03573v2/main.tex:486",
+   "2611.04900v1/Strong-bidegeneracy.tex:177",
+   "2611.04900v1/Strong-bidegeneracy.tex:168",
+   "2601.03573v2/main.tex:518",
+   "2609.16303v1/text/intro.tex:10"
+  ],
+  "judgments": [
+   {
+    "key": "2601.03573v2/main.tex:486",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.04900v1/Strong-bidegeneracy.tex:177",
+    "claude": true,
+    "gpt": true,
+    "user": true
+   },
+   {
+    "key": "2611.04900v1/Strong-bidegeneracy.tex:168",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2601.03573v2/main.tex:518",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2609.16303v1/text/intro.tex:10",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b19",
+  "top5": [
+   "2611.20641v1/arxiv_LHv1.tex:222",
+   "2611.20641v1/arxiv_LHv1.tex:292",
+   "2611.09600v1/introduction.tex:88",
+   "2610.38920v1/arxiv.tex:4182",
+   "2611.20641v1/arxiv_LHv1.tex:201"
+  ],
+  "judgments": [
+   {
+    "key": "2611.20641v1/arxiv_LHv1.tex:222",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.20641v1/arxiv_LHv1.tex:292",
+    "claude": false,
+    "gpt": true,
+    "user": false
+   },
+   {
+    "key": "2611.09600v1/introduction.tex:88",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.38920v1/arxiv.tex:4182",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.20641v1/arxiv_LHv1.tex:201",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b20",
+  "top5": [
+   "2611.29320v1/main.tex:148",
+   "2607.17607v4/main_with_lower_bound_3.tex:3210",
+   "2610.31638v1/noisy-separation.tex:387",
+   "2609.32981v1/main_5.tex:607",
+   "2611.06857v1/intro.tex:147"
+  ],
+  "judgments": [
+   {
+    "key": "2611.29320v1/main.tex:148",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2607.17607v4/main_with_lower_bound_3.tex:3210",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.31638v1/noisy-separation.tex:387",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2609.32981v1/main_5.tex:607",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.06857v1/intro.tex:147",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b21",
+  "top5": [
+   "2611.06478v1/main.tex:340",
+   "2609.31290v1/main_ArXiv.tex:1700",
+   "2611.06478v1/main.tex:302",
+   "2611.06478v1/main.tex:360",
+   "2609.31290v1/main_ArXiv.tex:279"
+  ],
+  "judgments": [
+   {
+    "key": "2611.06478v1/main.tex:340",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2609.31290v1/main_ArXiv.tex:1700",
+    "claude": false,
+    "gpt": true
+   },
+   {
+    "key": "2611.06478v1/main.tex:302",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.06478v1/main.tex:360",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2609.31290v1/main_ArXiv.tex:279",
+    "claude": true,
+    "gpt": true
+   }
+  ]
+ },
+ {
+  "id": "b22",
+  "top5": [
+   "2611.11552v1/body.tex:128",
+   "2410.00209v2/closed.tex:207",
+   "2410.00209v2/closed.tex:604",
+   "2410.00209v2/closed.tex:193",
+   "2611.11552v1/appendix.tex:37"
+  ],
+  "judgments": [
+   {
+    "key": "2611.11552v1/body.tex:128",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2410.00209v2/closed.tex:207",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2410.00209v2/closed.tex:604",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2410.00209v2/closed.tex:193",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.11552v1/appendix.tex:37",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b23",
+  "top5": [
+   "2610.15663v1/main6.tex:130",
+   "2610.10354v1/sections/3sum-low-rank.tex:35",
+   "2611.40031v1/range_lis.tex:433",
+   "2611.15792v1/bounded_knapsack.tex:5232",
+   "2610.10354v1/sections/3sum-low-rank.tex:4"
+  ],
+  "judgments": [
+   {
+    "key": "2610.15663v1/main6.tex:130",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2610.10354v1/sections/3sum-low-rank.tex:35",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.40031v1/range_lis.tex:433",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.15792v1/bounded_knapsack.tex:5232",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.10354v1/sections/3sum-low-rank.tex:4",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b24",
+  "top5": [
+   "2610.16715v1/sections/01_introduction.tex:135",
+   "2610.20995v1/main.tex:82",
+   "2610.34373v2/arXiv_current.tex:715",
+   "2610.16715v1/sections/05_lower_bounds.tex:169",
+   "2609.19714v1/main.tex:70"
+  ],
+  "judgments": [
+   {
+    "key": "2610.16715v1/sections/01_introduction.tex:135",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.20995v1/main.tex:82",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.34373v2/arXiv_current.tex:715",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.16715v1/sections/05_lower_bounds.tex:169",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2609.19714v1/main.tex:70",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b25",
+  "top5": [
+   "2611.13065v1/main.tex:92",
+   "2611.13065v1/main.tex:69",
+   "2611.13065v1/main.tex:666",
+   "2611.37748v1/arXiv.tex:818",
+   "2610.04027v1/sections/13_hardness_instantiations.tex:6"
+  ],
+  "judgments": [
+   {
+    "key": "2611.13065v1/main.tex:92",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.13065v1/main.tex:69",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.13065v1/main.tex:666",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.37748v1/arXiv.tex:818",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.04027v1/sections/13_hardness_instantiations.tex:6",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b26",
+  "top5": [
+   "2611.04835v1/main.tex:497",
+   "2611.04835v1/main.tex:195",
+   "2611.04835v1/main.tex:103",
+   "2611.04835v1/main.tex:113",
+   "2611.04835v1/main.tex:110"
+  ],
+  "judgments": [
+   {
+    "key": "2611.04835v1/main.tex:497",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.04835v1/main.tex:195",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.04835v1/main.tex:103",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.04835v1/main.tex:113",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.04835v1/main.tex:110",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b27",
+  "top5": [
+   "2611.34887v1/main.tex:533",
+   "2611.34887v1/main.tex:297",
+   "2611.34887v1/main.tex:280",
+   "2611.34887v1/main.tex:229",
+   "2611.34887v1/main.tex:326"
+  ],
+  "judgments": [
+   {
+    "key": "2611.34887v1/main.tex:533",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.34887v1/main.tex:297",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.34887v1/main.tex:280",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.34887v1/main.tex:229",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.34887v1/main.tex:326",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b28",
+  "top5": [
+   "2605.16351v2/iclr2027_conference.tex:79",
+   "2611.08113v1/sections/03-methods_theory.tex:22",
+   "2609.32026v1/templateArxiv.tex:2347",
+   "2610.12094v3/neurips_2026.tex:284",
+   "2611.08113v1/sections/03-methods_issm.tex:4"
+  ],
+  "judgments": [
+   {
+    "key": "2605.16351v2/iclr2027_conference.tex:79",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.08113v1/sections/03-methods_theory.tex:22",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2609.32026v1/templateArxiv.tex:2347",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.12094v3/neurips_2026.tex:284",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.08113v1/sections/03-methods_issm.tex:4",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b29",
+  "top5": [
+   "2611.37104v1/sec/2_relatedWorks.tex:2",
+   "2610.10854v2/main.tex:650",
+   "2610.10854v2/main.tex:648",
+   "2611.37104v1/sec/1_intro.tex:2",
+   "2610.10854v2/main.tex:739"
+  ],
+  "judgments": [
+   {
+    "key": "2611.37104v1/sec/2_relatedWorks.tex:2",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.10854v2/main.tex:650",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.10854v2/main.tex:648",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.37104v1/sec/1_intro.tex:2",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.10854v2/main.tex:739",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b30",
+  "top5": [
+   "2611.13431v1/sections/intro.tex:107",
+   "2611.13431v1/apps/correspondence.tex:12",
+   "2611.13431v1/sections/eigenstructure.tex:21",
+   "2611.13431v1/apps/correspondence.tex:6",
+   "2611.13431v1/sections/prelims.tex:2"
+  ],
+  "judgments": [
+   {
+    "key": "2611.13431v1/sections/intro.tex:107",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.13431v1/apps/correspondence.tex:12",
+    "claude": true,
+    "gpt": true,
+    "user": true
+   },
+   {
+    "key": "2611.13431v1/sections/eigenstructure.tex:21",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.13431v1/apps/correspondence.tex:6",
+    "claude": false,
+    "gpt": true
+   },
+   {
+    "key": "2611.13431v1/sections/prelims.tex:2",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b31",
+  "top5": [
+   "2505.20535v3/neurips_2024.tex:216",
+   "2505.20535v3/neurips_2024.tex:272",
+   "2611.20981v1/neurips_2026.tex:206",
+   "2505.20535v3/neurips_2024.tex:192",
+   "2505.20535v3/neurips_2024.tex:205"
+  ],
+  "judgments": [
+   {
+    "key": "2505.20535v3/neurips_2024.tex:216",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2505.20535v3/neurips_2024.tex:272",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.20981v1/neurips_2026.tex:206",
+    "claude": false,
+    "gpt": true
+   },
+   {
+    "key": "2505.20535v3/neurips_2024.tex:192",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2505.20535v3/neurips_2024.tex:205",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b32",
+  "top5": [
+   "2611.05506v1/main.tex:130",
+   "2611.05506v1/main.tex:627",
+   "2611.05506v1/main.tex:358",
+   "2611.05506v1/main.tex:111",
+   "2611.05506v1/main.tex:106"
+  ],
+  "judgments": [
+   {
+    "key": "2611.05506v1/main.tex:130",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.05506v1/main.tex:627",
+    "claude": false,
+    "gpt": true
+   },
+   {
+    "key": "2611.05506v1/main.tex:358",
+    "claude": false,
+    "gpt": true,
+    "user": false
+   },
+   {
+    "key": "2611.05506v1/main.tex:111",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.05506v1/main.tex:106",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b33",
+  "top5": [
+   "2611.35190v1/backdoor.tex:602",
+   "2611.35190v1/backdoor.tex:331",
+   "2611.35190v1/backdoor.tex:270",
+   "2611.35190v1/backdoor.tex:155",
+   "2611.35190v1/backdoor.tex:171"
+  ],
+  "judgments": [
+   {
+    "key": "2611.35190v1/backdoor.tex:602",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.35190v1/backdoor.tex:331",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.35190v1/backdoor.tex:270",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.35190v1/backdoor.tex:155",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.35190v1/backdoor.tex:171",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b34",
+  "top5": [
+   "2601.18751v3/main.tex:131",
+   "2601.18751v3/main.tex:351",
+   "2601.18751v3/main.tex:772",
+   "2601.18751v3/main.tex:90",
+   "2601.18751v3/main.tex:135"
+  ],
+  "judgments": [
+   {
+    "key": "2601.18751v3/main.tex:131",
+    "claude": true,
+    "gpt": true,
+    "user": true
+   },
+   {
+    "key": "2601.18751v3/main.tex:351",
+    "claude": false,
+    "gpt": true
+   },
+   {
+    "key": "2601.18751v3/main.tex:772",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2601.18751v3/main.tex:90",
+    "claude": false,
+    "gpt": true,
+    "user": true
+   },
+   {
+    "key": "2601.18751v3/main.tex:135",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b35",
+  "top5": [
+   "2611.04756v1/neurips_2026.tex:371",
+   "2611.04756v1/neurips_2026.tex:352",
+   "2611.08924v1/iclr2027_conference.tex:243",
+   "2611.04756v1/neurips_2026.tex:382",
+   "2611.08924v1/iclr2027_conference.tex:673"
+  ],
+  "judgments": [
+   {
+    "key": "2611.04756v1/neurips_2026.tex:371",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.04756v1/neurips_2026.tex:352",
+    "claude": false,
+    "gpt": true,
+    "user": false
+   },
+   {
+    "key": "2611.08924v1/iclr2027_conference.tex:243",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.04756v1/neurips_2026.tex:382",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.08924v1/iclr2027_conference.tex:673",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b36",
+  "top5": [
+   "2604.21761v1/Main.tex:86",
+   "2604.21761v1/Main.tex:48",
+   "2604.21761v1/Main.tex:156",
+   "2611.18409v1/arxiv_version.tex:769",
+   "2610.04624v2/related_work.tex:26"
+  ],
+  "judgments": [
+   {
+    "key": "2604.21761v1/Main.tex:86",
+    "claude": true,
+    "gpt": true,
+    "user": true
+   },
+   {
+    "key": "2604.21761v1/Main.tex:48",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2604.21761v1/Main.tex:156",
+    "claude": false,
+    "gpt": true
+   },
+   {
+    "key": "2611.18409v1/arxiv_version.tex:769",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.04624v2/related_work.tex:26",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b37",
+  "top5": [
+   "2505.20535v3/neurips_2024.tex:131",
+   "2605.07483v3/sections/tools.tex:19",
+   "2505.20535v3/neurips_2024.tex:284",
+   "2606.11860v2/main_new.tex:160",
+   "2505.20535v3/appendix.tex:142"
+  ],
+  "judgments": [
+   {
+    "key": "2505.20535v3/neurips_2024.tex:131",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2605.07483v3/sections/tools.tex:19",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2505.20535v3/neurips_2024.tex:284",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2606.11860v2/main_new.tex:160",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2505.20535v3/appendix.tex:142",
+    "claude": true,
+    "gpt": true
+   }
+  ]
+ },
+ {
+  "id": "b38",
+  "top5": [
+   "2506.06784v3/main.tex:849",
+   "2506.06784v3/main.tex:855",
+   "2506.06784v3/appendix.tex:1093",
+   "2506.06784v3/main.tex:116",
+   "2506.06784v3/appendix.tex:905"
+  ],
+  "judgments": [
+   {
+    "key": "2506.06784v3/main.tex:849",
+    "claude": false,
+    "gpt": true
+   },
+   {
+    "key": "2506.06784v3/main.tex:855",
+    "claude": false,
+    "gpt": true,
+    "user": false
+   },
+   {
+    "key": "2506.06784v3/appendix.tex:1093",
+    "claude": false,
+    "gpt": true
+   },
+   {
+    "key": "2506.06784v3/main.tex:116",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2506.06784v3/appendix.tex:905",
+    "claude": false,
+    "gpt": true
+   }
+  ]
+ },
+ {
+  "id": "b39",
+  "top5": [
+   "2611.08522v1/main.tex:84",
+   "2611.08522v1/main.tex:106",
+   "2611.08522v1/main.tex:519",
+   "2611.08522v1/main.tex:606",
+   "2611.08522v1/main.tex:1022"
+  ],
+  "judgments": [
+   {
+    "key": "2611.08522v1/main.tex:84",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.08522v1/main.tex:106",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.08522v1/main.tex:519",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.08522v1/main.tex:606",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.08522v1/main.tex:1022",
+    "claude": true,
+    "gpt": true
+   }
+  ]
+ },
+ {
+  "id": "b40",
+  "top5": [
+   "2611.18645v1/main.tex:272",
+   "2611.18645v1/main.tex:306",
+   "2611.18645v1/main.tex:313",
+   "2605.25820v3/sec/03_method.tex:6",
+   "2605.25820v3/sec/01_intro.tex:23"
+  ],
+  "judgments": [
+   {
+    "key": "2611.18645v1/main.tex:272",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.18645v1/main.tex:306",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.18645v1/main.tex:313",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2605.25820v3/sec/03_method.tex:6",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2605.25820v3/sec/01_intro.tex:23",
+    "claude": false,
+    "gpt": true
+   }
+  ]
+ },
+ {
+  "id": "b41",
+  "top5": [
+   "2502.16617v2/DR4GPv2_arXiv.tex:667",
+   "2502.16617v2/DR4GPv2_arXiv.tex:648",
+   "2502.16617v2/DR4GPv2_arXiv.tex:567",
+   "2502.16617v2/DR4GPv2_arXiv.tex:713",
+   "2502.16617v2/DR4GPv2_arXiv.tex:585"
+  ],
+  "judgments": [
+   {
+    "key": "2502.16617v2/DR4GPv2_arXiv.tex:667",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2502.16617v2/DR4GPv2_arXiv.tex:648",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2502.16617v2/DR4GPv2_arXiv.tex:567",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2502.16617v2/DR4GPv2_arXiv.tex:713",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2502.16617v2/DR4GPv2_arXiv.tex:585",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b42",
+  "top5": [
+   "2611.36603v1/intro.tex:5",
+   "2611.36603v1/intro.tex:8",
+   "2611.36603v1/main.tex:197",
+   "2611.36603v1/experiments.tex:134",
+   "2611.36603v1/method.tex:3"
+  ],
+  "judgments": [
+   {
+    "key": "2611.36603v1/intro.tex:5",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.36603v1/intro.tex:8",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.36603v1/main.tex:197",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.36603v1/experiments.tex:134",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.36603v1/method.tex:3",
+    "claude": true,
+    "gpt": true
+   }
+  ]
+ },
+ {
+  "id": "b43",
+  "top5": [
+   "2611.23880v1/main.tex:42",
+   "2611.23880v1/main.tex:46",
+   "2611.23880v1/main.tex:172",
+   "2610.40162v1/main.tex:1834",
+   "2611.23880v1/main.tex:75"
+  ],
+  "judgments": [
+   {
+    "key": "2611.23880v1/main.tex:42",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.23880v1/main.tex:46",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.23880v1/main.tex:172",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.40162v1/main.tex:1834",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.23880v1/main.tex:75",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b44",
+  "top5": [
+   "2611.08551v1/main.tex:171",
+   "2607.17117v3/iclr2027_conference.tex:359",
+   "2611.08551v1/main.tex:76",
+   "2607.17117v3/iclr2027_conference.tex:186",
+   "2611.08551v1/main.tex:653"
+  ],
+  "judgments": [
+   {
+    "key": "2611.08551v1/main.tex:171",
+    "claude": false,
+    "gpt": true
+   },
+   {
+    "key": "2607.17117v3/iclr2027_conference.tex:359",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.08551v1/main.tex:76",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2607.17117v3/iclr2027_conference.tex:186",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.08551v1/main.tex:653",
+    "claude": true,
+    "gpt": true
+   }
+  ]
+ },
+ {
+  "id": "b45",
+  "top5": [
+   "2601.21471v2/main.tex:578",
+   "2610.03727v2/01_sections/02_introduction.tex:1",
+   "2601.21471v2/main.tex:200",
+   "2609.28522v1/main.tex:337",
+   "2601.21471v2/appendix.tex:1675"
+  ],
+  "judgments": [
+   {
+    "key": "2601.21471v2/main.tex:578",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2610.03727v2/01_sections/02_introduction.tex:1",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2601.21471v2/main.tex:200",
+    "claude": true,
+    "gpt": true,
+    "user": true
+   },
+   {
+    "key": "2609.28522v1/main.tex:337",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2601.21471v2/appendix.tex:1675",
+    "claude": false,
+    "gpt": true
+   }
+  ]
+ },
+ {
+  "id": "b46",
+  "top5": [
+   "2611.16072v1/body.tex:21",
+   "2611.16072v1/body.tex:807",
+   "2611.16072v1/body.tex:34",
+   "2611.16072v1/body.tex:131",
+   "2611.16072v1/body.tex:850"
+  ],
+  "judgments": [
+   {
+    "key": "2611.16072v1/body.tex:21",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.16072v1/body.tex:807",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.16072v1/body.tex:34",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.16072v1/body.tex:131",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.16072v1/body.tex:850",
+    "claude": true,
+    "gpt": true
+   }
+  ]
+ },
+ {
+  "id": "b47",
+  "top5": [
+   "2610.21375v3/main.tex:167",
+   "2602.04417v3/main_paper.tex:572",
+   "2610.21375v3/main.tex:1175",
+   "2610.21375v3/main.tex:257",
+   "2610.21375v3/main.tex:848"
+  ],
+  "judgments": [
+   {
+    "key": "2610.21375v3/main.tex:167",
+    "claude": false,
+    "gpt": true
+   },
+   {
+    "key": "2602.04417v3/main_paper.tex:572",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.21375v3/main.tex:1175",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.21375v3/main.tex:257",
+    "claude": false,
+    "gpt": true,
+    "user": false
+   },
+   {
+    "key": "2610.21375v3/main.tex:848",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b48",
+  "top5": [
+   "2610.09186v3/26_amrut_step_by_step.tex:858",
+   "2601.17094v2/manuscript.tex:101",
+   "2607.02512v2/appendix.tex:744",
+   "2510.01137v4/neurips_2026.tex:1123",
+   "2610.21375v3/main.tex:1565"
+  ],
+  "judgments": [
+   {
+    "key": "2610.09186v3/26_amrut_step_by_step.tex:858",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2601.17094v2/manuscript.tex:101",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2607.02512v2/appendix.tex:744",
+    "claude": false,
+    "gpt": true
+   },
+   {
+    "key": "2510.01137v4/neurips_2026.tex:1123",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2610.21375v3/main.tex:1565",
+    "claude": false,
+    "gpt": false,
+    "user": false
+   }
+  ]
+ },
+ {
+  "id": "b49",
+  "top5": [
+   "2606.08993v2/LearningMoreauEnvelop.tex:2",
+   "2606.08993v2/LearningMoreauEnvelop.tex:20",
+   "2606.08993v2/ProblemStatement.tex:152",
+   "2606.08993v2/ProblemStatement.tex:34",
+   "2606.08993v2/Introduction.tex:2"
+  ],
+  "judgments": [
+   {
+    "key": "2606.08993v2/LearningMoreauEnvelop.tex:2",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2606.08993v2/LearningMoreauEnvelop.tex:20",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2606.08993v2/ProblemStatement.tex:152",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2606.08993v2/ProblemStatement.tex:34",
+    "claude": false,
+    "gpt": true
+   },
+   {
+    "key": "2606.08993v2/Introduction.tex:2",
+    "claude": false,
+    "gpt": false
+   }
+  ]
+ },
+ {
+  "id": "b50",
+  "top5": [
+   "2611.07291v1/root_july2026.tex:885",
+   "2611.07291v1/root_july2026.tex:156",
+   "2611.07291v1/root_july2026.tex:881",
+   "2611.07291v1/root_july2026.tex:716",
+   "2611.07291v1/root_july2026.tex:746"
+  ],
+  "judgments": [
+   {
+    "key": "2611.07291v1/root_july2026.tex:885",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.07291v1/root_july2026.tex:156",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.07291v1/root_july2026.tex:881",
+    "claude": false,
+    "gpt": false
+   },
+   {
+    "key": "2611.07291v1/root_july2026.tex:716",
+    "claude": true,
+    "gpt": true
+   },
+   {
+    "key": "2611.07291v1/root_july2026.tex:746",
+    "claude": true,
+    "gpt": true
+   }
+  ]
+ }
+]

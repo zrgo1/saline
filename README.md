@@ -6,7 +6,7 @@ exact text, the text around it, and a link to the paper. It reads the LaTeX
 source that authors upload to arXiv, and serves people over HTTP and coding
 agents over [MCP](https://modelcontextprotocol.io).
 
-For example, among 20,000 statements and 86,000 paragraphs from 1,048 papers:
+For example, among 43,000 statements and 159,000 paragraphs from 1,998 papers:
 
 ```
 $ saline search "assign jobs to machines without knowing how fast the machines are" algorithm
@@ -24,10 +24,10 @@ uses. (Paper by Lindermayr, Megow and Rapp, CC BY 4.0.)
 | | Result |
 |---|---|
 | **Extraction**, against arXiv's own HTML of 50 unseen papers | Found 651 of 691 theorem-like statements. Of those, 628 had the same prose and 577 the same math symbols. 34 of the 40 misses are numbered proofs, which Saline leaves out on purpose. The other six have been fixed since. |
-| **Search**, 50 questions written from titles and abstracts | 37 had an answer in the top five, against 23 when only statements are searched. |
-| **Search**, 34 questions written from statements | The right statement came first for 26 and in the top ten for all 34. Searching statements only, it came first for 27. |
-| **Search**, 20 questions written without the papers | Only 2 had an answer in the top five, before Saline searched paragraphs. Most were about results that these papers do not cover. |
-| **Speed**, on an M5 Max | A search takes about 130 ms, or 30 ms for statements only. Indexing 1,000 papers takes 40 s, plus about 45 minutes to embed them the first time. |
+| **Search**, 50 questions written from titles and abstracts | 37 had an answer in the top five, against 23 when only statements are searched. That was with 1,048 papers. With 1,998 it is 36. |
+| **Search**, 34 questions written from statements | With 1,048 papers, the right statement came first for 26 and in the top ten for all 34. Searching statements only, it came first for 27. |
+| **Search**, 20 questions written without the papers | 8 had an answer in the top five, by the verdict of two AI models. Most of the others are about results that these papers do not cover. |
+| **Speed**, on an M5 Max | Among 1,998 papers, a search takes about 40 ms, or 25 ms for statements only. Indexing 1,000 papers takes 40 s, plus about 45 minutes to embed them the first time. |
 | **Coding agents, told the paper**, 10 algorithms, 3 runs each | Every run was solved, with Saline or with the web alone. The median time fell from 31 s to 13 s, and input tokens from 182,000 to 52,000. |
 | **Coding agents, told only the problem**, 10 algorithms, 3 runs each | 29 of 30 solved with Saline, 17 with the web alone. In 10 of the 13 failures the agent never searched the web. Running those four tasks again with an instruction to search brings the web to 23. |
 
@@ -79,7 +79,8 @@ bin/saline search "compress data with many computers in few rounds"
 ```
 
 `corpus/eval.json` lists 50 more papers and `corpus/large.json` another 1,000,
-which take over two hours to download. `embed` can be stopped and started again.
+which take over two hours to download. [`corpus/README.md`](corpus/README.md) says how
+to get the 951 in `corpus/more.json`. `embed` can be stopped and started again.
 Indexing a paper again replaces its text, and keeps the vectors of what did not
 change.
 
@@ -165,8 +166,8 @@ paper (`inspect`, `flatten` and `extract`) and exactly which LaTeX they support.
   those that unpack to more than 64 MiB.
 - Some macros, such as those with delimited parameters, are not expanded.
 - Printed numbers such as "Lemma 3.2" are not known. Use the label or the line.
-- The papers indexed so far are about algorithms (cs.DS) and machine learning
-  (cs.LG).
+- The papers indexed so far are about algorithms (cs.DS), machine learning (cs.LG
+  and stat.ML), optimization (math.OC) and complexity (cs.CC).
 
 ## Development
 
