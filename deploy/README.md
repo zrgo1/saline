@@ -36,19 +36,26 @@ Then open <http://localhost:8080/v1/search?q=word+attractors>. To remove everyth
 
 ## Measured
 
-On the AWS server, with 1,048 papers:
+On the AWS server, with 1,998 papers:
 
 | | |
 |---|---|
-| Search with a few words, from outside | 0.4 s |
-| Search with a full question, from outside | 0.8 s (0.5 s for statements only) |
-| Most searches per second, with a few words | 3.5 |
+| Search with a few words, from outside | 0.15 s |
+| Search with a full question, from outside | 0.5 s (0.4 s for statements only) |
+| Searches per second, with a few words | 8 one after another, 6 with three at once |
+| Failed requests while new papers and a new version went live | 1 of 341 |
+| Database on disk | 2.3 GB, or 1.1 GB as a copy in S3 |
+| Memory | 2.7 GB of 7.8, and the rest caches files |
+
+Earlier, with 1,048 papers and a slower search:
+
+| | |
+|---|---|
 | After long use, with no CPU credits left | two to three times slower |
 | A normal visitor while another floods the site | 3 s for the first 20 seconds, then 1 s |
-| Memory | 2.4 GB of 7.8, and the rest caches files |
 | A new server, from nothing to loaded papers | about 5 minutes |
 
-On a local cluster, held to 2 cores of an M5 Max:
+On a local cluster, held to 2 cores of an M5 Max, also with 1,048 papers:
 
 | | |
 |---|---|
