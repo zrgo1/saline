@@ -76,6 +76,8 @@ EKS with RDS and a load balancer would be about five times that.
 - **No open ports** except 80 and 443. A shell goes through Session Manager.
 - **No stored keys.** The server and GitHub Actions each take a role with only what
   they need. GitHub can push images from the main branch, and nothing else.
+- **No root user** for daily work. `saline-release` can upload papers and run commands on
+  the server. Elsewhere in AWS it can change nothing, and it needs MFA.
 - **No passwords in Git or in Terraform's state.** Terraform makes them and puts them
   in Parameter Store, where the server reads them.
 - **The server can be replaced.** `server.sh` sets it up from nothing, and the papers
@@ -156,11 +158,14 @@ rm deploy-key deploy-key.pub
 ## Papers
 
 The server never downloads from arXiv. Index papers on your own machine, then upload
-the finished database:
+the finished database as `saline-release`, whose password and MFA device you set once
+in the IAM console:
 
 ```sh
+export AWS_PROFILE=saline-release
+aws login
 docker compose exec -T postgres pg_dump -U saline -Fc saline |
-  aws s3 cp - "s3://$(terraform -chdir=deploy/terraform output -raw database_bucket)/saline.dump"
+  aws s3 cp - "s3://saline-database-$(aws sts get-caller-identity --query Account --output text)/saline.dump"
 ```
 
 The server looks for a new copy every five minutes, loads it next to the old one, and

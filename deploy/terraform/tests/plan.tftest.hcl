@@ -47,6 +47,14 @@ run "defaults" {
     condition     = strcontains(aws_instance.server.user_data, "matchImages: [\"123456789012.dkr.ecr.us-east-1.amazonaws.com\"]")
     error_message = "The server must be able to pull from the registry."
   }
+  assert {
+    condition = toset(flatten([for s in data.aws_iam_policy_document.release.statement : s.actions if s.effect != "Deny" && s.actions != null])) == toset([
+      "s3:PutObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts", "s3:GetObject", "s3:GetObjectVersion",
+      "s3:ListBucket", "s3:ListBucketVersions", "ssm:SendCommand", "ssm:GetCommandInvocation", "ec2:DescribeInstances",
+      "cloudwatch:GetMetricStatistics",
+    ])
+    error_message = "The release user may do nothing else. It must never delete copies or change users."
+  }
 }
 
 run "rejects_other_credit_modes" {
