@@ -224,7 +224,7 @@ func (s *Store) Get(ctx context.Context, key string) (Detail, error) {
 	}
 	version, _ := strconv.Atoi(m[2])
 	line, _ := strconv.Atoi(m[4])
-	rows, err := s.pool.Query(ctx, `
+	found, err := read(ctx, s, pgx.RowToStructByName[Detail], `
 		SELECT `+resultColumns+`, 0::float8 AS score, s.before, s.after
 		FROM statements s JOIN papers p ON p.id = s.paper_id
 		WHERE p.id = $1 AND p.version = $2 AND s.path = $3 AND s.line = $4
@@ -232,38 +232,29 @@ func (s *Store) Get(ctx context.Context, key string) (Detail, error) {
 	if err != nil {
 		return Detail{}, err
 	}
-	r, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[Detail])
-	if errors.Is(err, pgx.ErrNoRows) {
+	if len(found) == 0 {
 		return Detail{}, ErrNotFound
 	}
-	return r, err
+	return found[0], nil
 }
 
 // WithLabels returns a paper's statements that carry any of the labels, in
 // reading order.
 func (s *Store) WithLabels(ctx context.Context, paperID string, labels []string) ([]Result, error) {
-	rows, err := s.pool.Query(ctx, `
+	return read(ctx, s, pgx.RowToStructByName[Result], `
 		SELECT `+resultColumns+`, 0::float8 AS score
 		FROM statements s JOIN papers p ON p.id = s.paper_id
 		WHERE p.id = $1 AND s.labels && $2
 		ORDER BY s.ordinal`, paperID, cleanAll(labels))
-	if err != nil {
-		return nil, err
-	}
-	return pgx.CollectRows(rows, pgx.RowToStructByName[Result])
 }
 
 // Equations returns a paper's equations that carry any of the labels, in
 // reading order.
 func (s *Store) Equations(ctx context.Context, paperID string, labels []string) ([]statement.Equation, error) {
-	rows, err := s.pool.Query(ctx, `
+	return read(ctx, s, pgx.RowToStructByName[statement.Equation], `
 		SELECT labels, text, path, line FROM equations
 		WHERE paper_id = $1 AND labels && $2
 		ORDER BY ordinal`, paperID, cleanAll(labels))
-	if err != nil {
-		return nil, err
-	}
-	return pgx.CollectRows(rows, pgx.RowToStructByName[statement.Equation])
 }
 
 // Keys returns the keys of all stored statements.

@@ -214,17 +214,13 @@ func (s *Store) Search(ctx context.Context, q Query) ([]Result, error) {
 	if q.Paper != "" {
 		filter += " AND id IN (SELECT id FROM statements WHERE paper_id = @paper)"
 	}
-	rows, err := s.pool.Query(ctx, searchSQL(q.Vector != nil, filter), pgx.NamedArgs{
+	return read(ctx, s, pgx.RowToStructByName[Result], searchSQL(q.Vector != nil, filter), pgx.NamedArgs{
 		"text": searchText(q.Text), "vector": vectorText(q.Vector), "limit": q.Limit,
 		"kind": kind, "paper": clean(q.Paper), "paragraphs": kind == "" || kind == "paragraph",
 		"title": s.Ranking.Title, "body": s.Ranking.Body, "paper_title": s.Ranking.PaperTitle, "name": s.Ranking.Name,
 		"k1": s.Ranking.K1, "b": s.Ranking.B, "match": s.Ranking.Match,
 		"paragraph_loss": s.Ranking.ParagraphLoss, "paragraph_share": s.Ranking.ParagraphShare,
 	})
-	if err != nil {
-		return nil, err
-	}
-	return pgx.CollectRows(rows, pgx.RowToStructByName[Result])
 }
 
 // Unembedded returns statements that have no vector yet, shortest first so that
