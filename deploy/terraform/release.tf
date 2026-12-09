@@ -1,4 +1,4 @@
-# A person signs in as this user to upload papers and look after the server, so that
+# A person signs in as this user to get and upload papers and look after the server, so that
 # nobody needs the root user for it. Its password and MFA device are set by hand in the
 # console. It has no access keys: `aws login` gives out short-lived ones.
 resource "aws_iam_user" "release" {
@@ -47,6 +47,12 @@ data "aws_iam_policy_document" "release" {
     sid       = "ReadStatus"
     actions   = ["ssm:GetCommandInvocation", "ec2:DescribeInstances", "cloudwatch:GetMetricStatistics"]
     resources = ["*"] # They cannot be limited.
+  }
+  # arXiv's bulk data, a public bucket that bills whoever reads it.
+  statement {
+    sid       = "ReadPapers"
+    actions   = ["s3:GetObject"]
+    resources = ["arn:aws:s3:::arxiv/src/*"]
   }
   statement {
     sid         = "RequireMFA"
