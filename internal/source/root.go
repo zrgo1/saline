@@ -3,6 +3,7 @@ package source
 import (
 	"fmt"
 	"regexp"
+	"strings"
 
 	"saline/internal/latex"
 )
@@ -38,12 +39,22 @@ func isRootCandidate(prefix []byte) bool {
 	return beginDocument.Match(text[class[1]:])
 }
 
-// Root returns the only root document, preferring declared roots. It returns
-// an error if there is none or more than one.
+// Root returns the root document. Without declared roots, a single candidate at the
+// top level wins, since folders tend to hold old versions and templates. It returns an
+// error if that leaves none or more than one.
 func (r Result) Root() (string, error) {
 	roots := r.DeclaredRoots
 	if len(roots) == 0 {
 		roots = r.RootCandidates
+		var top []string
+		for _, root := range roots {
+			if !strings.Contains(root, "/") {
+				top = append(top, root)
+			}
+		}
+		if len(top) == 1 {
+			roots = top
+		}
 	}
 	switch len(roots) {
 	case 0:

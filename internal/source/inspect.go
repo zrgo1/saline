@@ -9,8 +9,6 @@ import (
 	"io"
 	"path"
 	"sort"
-	"unicode"
-	"unicode/utf8"
 )
 
 const maxDecompressedSize = 64 << 20
@@ -66,17 +64,18 @@ func loadGzip(r *bufio.Reader) (Bundle, error) {
 
 	var text []byte
 	for {
-		ch, n, err := r.ReadRune()
+		b, err := r.ReadByte()
 		if err == io.EOF {
 			break
 		}
 		if err != nil {
 			return Bundle{}, fmt.Errorf("read gzip: %w", err)
 		}
-		if ch == utf8.RuneError && n == 1 || !(unicode.IsPrint(ch) || ch == '\t' || ch == '\r' || ch == '\n' || ch == '\f') {
-			return Bundle{}, fmt.Errorf("source is not a tar archive or UTF-8 text")
+		// Old papers may use another encoding, but no text has these.
+		if b < ' ' && b != '\t' && b != '\r' && b != '\n' && b != '\f' {
+			return Bundle{}, fmt.Errorf("source is not a tar archive or text")
 		}
-		text = utf8.AppendRune(text, ch)
+		text = append(text, b)
 	}
 	if len(text) == 0 {
 		return Bundle{}, fmt.Errorf("empty gzip source")

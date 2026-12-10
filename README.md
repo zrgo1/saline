@@ -162,7 +162,7 @@ paper (`inspect`, `flatten` and `extract`) and exactly which LaTeX they support.
   a paper's first section heading.
 - Statements are found only in LaTeX environments. Headings typed by hand, such
   as `\textbf{Theorem 1.}`, and pseudocode outside an algorithm box are missed.
-- Papers with two root documents and no arXiv metadata are skipped, as are
+- Papers with two root documents side by side and no arXiv metadata are skipped, as are
   those that unpack to more than 64 MiB.
 - Some macros, such as those with delimited parameters, are not expanded.
 - Printed numbers such as "Lemma 3.2" are not known. Use the label or the line.

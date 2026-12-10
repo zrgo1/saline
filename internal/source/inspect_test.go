@@ -121,10 +121,13 @@ func TestLoadContents(t *testing.T) {
 		t.Fatalf("contents = %v, %v; want %v", got.Contents, err, want)
 	}
 
-	got, err = Load(bytes.NewReader(gzipBytes(t, []byte("café"))))
-	want = map[string]string{"main.tex": "café"}
-	if err != nil || !reflect.DeepEqual(got.Contents, want) {
-		t.Fatalf("contents = %v, %v; want %v", got.Contents, err, want)
+	// The others are a zero-width space and Latin-1.
+	for _, text := range []string{"café", "a\u200bb", "caf\xe9"} {
+		got, err = Load(bytes.NewReader(gzipBytes(t, []byte(text))))
+		want = map[string]string{"main.tex": text}
+		if err != nil || !reflect.DeepEqual(got.Contents, want) {
+			t.Errorf("contents = %q, %v; want %q", got.Contents, err, want)
+		}
 	}
 }
 
@@ -140,7 +143,7 @@ func TestLoadRejectsInvalidSources(t *testing.T) {
 		{"empty gzip", nil},
 		{"unknown binary", []byte{0xff, 0, 0x1f}},
 		{"late binary", lateBinary},
-		{"invalid UTF-8", []byte{'a', 0xff}},
+		{"control character", []byte("a\x01")},
 		{"invalid tar header", invalidHeader},
 		{"truncated tar entry", archive[:513]},
 		{"missing tar end", archive[:len(archive)-1024]},

@@ -41,6 +41,10 @@ func TestResultRoot(t *testing.T) {
 		{[]string{"a.tex"}, []string{"b.tex", "c.tex"}, "a.tex"},
 		{nil, []string{"b.tex"}, "b.tex"},
 		{nil, []string{"b.tex", "c.tex"}, ""},
+		{nil, []string{"b.tex", "old/b.tex", "x/y.tex"}, "b.tex"},
+		{nil, []string{"b.tex", "c.tex", "old/b.tex"}, ""},
+		{nil, []string{"new/b.tex", "old/b.tex"}, ""},
+		{[]string{"a.tex", "old/b.tex"}, nil, ""},
 		{[]string{"a.tex", "b.tex"}, []string{"a.tex"}, ""},
 		{nil, nil, ""},
 	} {
