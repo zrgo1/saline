@@ -186,6 +186,39 @@ paper. Before this run, Saline learned to follow `\import` and file names made w
 macro, after a look at the new papers without statements. Afterwards it learned to read
 a mark that some templates put into `restatable`, which one of the two papers uses.
 
+## Earlier papers
+
+`earlier.json` pins 2,000 more CC BY 4.0 papers from 2023 to 2025, and adds two fields:
+statistics theory (math.ST) and information theory (cs.IT).
+
+| cs.DS | cs.LG | stat.ML | math.OC | math.ST | cs.CC | cs.IT |
+|---:|---:|---:|---:|---:|---:|---:|
+| 500 | 350 | 350 | 300 | 200 | 150 | 150 |
+
+They were drawn with a fixed seed from papers that arXiv listed as added or updated in
+2025, and for cs.DS and cs.CC also in 2024. For cs.LG, only May and October 2025 were
+listed, because the field is so large, so those months are overrepresented. The files
+come from S3 like those above, and cost $0.48. Left out were 262 papers with an older
+version in the bundle, 44 without LaTeX source and 11 that were withdrawn or empty.
+
+- **Papers read:** 1,968. Of the 32 others, 29 have several root documents side by side
+  and no note from arXiv saying which one counts, two unpack to more than 64 MiB, and
+  one has no root document. At first 60 were skipped. Saline now picks the root document
+  at the top level if the others are in folders, and reads text that is not UTF-8.
+- **Papers with no statements:** 247, of which 113 are in cs.LG. 12 of them do have some
+  that Saline misses: ten type their headings by hand and two use rare LaTeX.
+
+Seven papers from each field were drawn at random and compared with arXiv's HTML, after
+those fixes:
+
+| | LaTeXML | Saline | Matched | Same prose | Same math |
+|---|---:|---:|---:|---:|---:|
+| Statements | 1,053 | 1,025 | 997 | 997 | 846 |
+| Algorithms | 63 | 60 | 60 | 60 | 60 |
+
+54 of the 56 missing statements are in one paper that is skipped because it has three
+root documents. `results/earlier.md` has the table for each paper.
+
 ## Search queries
 
 `queries.json` has 68 questions with the statements that answer them, for the
