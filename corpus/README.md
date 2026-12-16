@@ -432,6 +432,10 @@ with 153 queries: those of `queries.json`, `questions-user.json` and
 | One paper | 1,510 of 1,510 | 23 ms | 5 ms |
 | Everything, 50 results | 7,633 of 7,650 | 157 ms | 38 ms |
 
+Among 3,966 papers, with every third query, the new way takes 28 ms for everything
+(421 ms before). All 51 result lists stayed the same, also for statements, algorithms
+and one paper. For paragraphs 50 did, and with 50 results 48 did.
+
 The times are for an M5 Max with two processors for the database. They leave out the
 model, which reads each new question first.
 
@@ -457,6 +461,22 @@ The blind questions were asked again too, among all 1,998 papers. The same judge
 the same rules, read the 27 passages in the top five that they had not seen, and
 agreed on all of them. 36 of the 50 questions now get an answer instead of 37: one
 was gained and two were lost. `judgments-blind-more.json` has the results.
+
+With the 2,000 papers in `earlier.json` as well, both sets were asked once more, of
+3,966 papers. The same judges read only the passages they had not seen: 36 for the
+questions from outside and 37 for the blind ones.
+
+| Answer in the top five | 1,998 papers | 3,966 papers |
+|---|---:|---:|
+| 20 questions from outside, both judges accept | 8 | 9 |
+| 20 questions from outside, either accepts | 8 | 10 |
+| 50 blind questions | 36 | 36 |
+
+No question lost its answer. The verdicts are in `judgments-earlier.json` and
+`judgments-blind-earlier.json`. Older papers bring a new risk: what one of them calls the
+best known result may have been improved since. For the KLS constant (u14), a
+paper from 2024 with a weaker bound now ranks above one from 2026 with the newer bound.
+The judges count both as answers, so the table does not show this.
 
 ## First look
 

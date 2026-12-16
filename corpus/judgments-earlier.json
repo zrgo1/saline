@@ -1,0 +1,331 @@
+[
+ {
+  "id": "u01",
+  "top5": [
+   "2505.11670v1/main_body/4_convergence_analysis.tex:484",
+   "2403.03331v2/perf_verify_qp.tex:547",
+   "2512.23317v1/arxiv.tex:1107",
+   "2611.24151v1/body.tex:761",
+   "2611.24151v1/body.tex:225"
+  ],
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u02",
+  "top5": [
+   "2610.18740v1/selection-7-of-16.tex:68",
+   "2511.02954v1/ArXiV.tex:612",
+   "2610.32731v1/intro.tex:2",
+   "2610.18740v1/selection-7-of-16.tex:659",
+   "2610.18740v1/selection-7-of-16.tex:208"
+  ],
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u03",
+  "top5": [
+   "2611.13210v1/Main/RelatedWork.tex:2",
+   "2611.13210v1/Main/InfiniteDiameter.tex:8",
+   "2611.13210v1/Main/Upper.tex:193",
+   "2611.13210v1/Main/InfiniteDiameter.tex:77",
+   "2611.13210v1/Main/Upper.tex:295"
+  ],
+  "accepted": {
+   "opus": [
+    "2611.13210v1/Main/RelatedWork.tex:2"
+   ],
+   "sonnet": [
+    "2611.13210v1/Main/RelatedWork.tex:2"
+   ]
+  }
+ },
+ {
+  "id": "u04",
+  "top5": [
+   "2610.41318v1/SDSNT202610_v5.tex:139",
+   "2509.03898v2/CSDM.tex:488",
+   "2611.14342v1/main.tex:1643",
+   "2611.12867v1/main-5.tex:2098",
+   "2411.08773v2/Appendixtexfiles/preliminaries.tex:29"
+  ],
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u05",
+  "top5": [
+   "2611.04699v1/main.tex:183",
+   "2611.04699v1/main.tex:200",
+   "2607.29016v2/final_version/journal_version.tex:2270",
+   "2611.04699v1/main.tex:175",
+   "2611.04699v1/main.tex:187"
+  ],
+  "accepted": {
+   "opus": [
+    "2611.04699v1/main.tex:200"
+   ],
+   "sonnet": [
+    "2611.04699v1/main.tex:200"
+   ]
+  }
+ },
+ {
+  "id": "u06",
+  "top5": [
+   "2611.18095v1/main.tex:262",
+   "2611.18095v1/main.tex:233",
+   "2611.18095v1/main.tex:178",
+   "2611.18095v1/main.tex:97",
+   "2505.11621v2/park-bloebaum-kasiviswanathan.tex:757"
+  ],
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u07",
+  "top5": [
+   "2609.34099v1/main_arXiv.tex:591",
+   "2511.03210v2/Latest.tex:151",
+   "2609.34099v1/main_arXiv.tex:458",
+   "2609.34099v1/main_arXiv.tex:398",
+   "2611.07691v1/analysis/finite_time_complexity.tex:250"
+  ],
+  "accepted": {
+   "opus": [
+    "2511.03210v2/Latest.tex:151",
+    "2609.34099v1/main_arXiv.tex:398"
+   ],
+   "sonnet": [
+    "2609.34099v1/main_arXiv.tex:398"
+   ]
+  }
+ },
+ {
+  "id": "u08",
+  "top5": [
+   "2611.28701v1/sections/appendix_proofs.tex:35",
+   "2503.09781v3/ccn_main.tex:160",
+   "2611.32762v1/sections/related_work.tex:199",
+   "2503.09781v3/ccn_main.tex:401",
+   "2503.09781v3/ccn_main.tex:390"
+  ],
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u09",
+  "top5": [
+   "2510.07250v1/introduction.tex:159",
+   "2512.21111v1/ICMranking.tex:800",
+   "2510.07250v1/applications.tex:17",
+   "2510.07250v1/introduction.tex:154",
+   "2512.21111v1/ICMranking.tex:803"
+  ],
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u10",
+  "top5": [
+   "2611.09716v1/main.tex:155",
+   "2610.10593v1/main.tex:48",
+   "2610.30054v1/main.tex:271",
+   "2610.18914v1/paaaaaaper.tex:355",
+   "2610.30054v1/main.tex:586"
+  ],
+  "accepted": {
+   "opus": [
+    "2610.30054v1/main.tex:586"
+   ],
+   "sonnet": [
+    "2610.30054v1/main.tex:586"
+   ]
+  }
+ },
+ {
+  "id": "u11",
+  "top5": [
+   "2609.14873v1/submission.tex:174",
+   "2406.11225v1/Edit_sketch-arXiv.tex:519",
+   "2609.14873v1/submission.tex:219",
+   "2507.22486v1/arxiv.tex:199",
+   "2609.14873v1/submission.tex:660"
+  ],
+  "accepted": {
+   "opus": [
+    "2609.14873v1/submission.tex:174",
+    "2406.11225v1/Edit_sketch-arXiv.tex:519"
+   ],
+   "sonnet": [
+    "2609.14873v1/submission.tex:174",
+    "2406.11225v1/Edit_sketch-arXiv.tex:519"
+   ]
+  }
+ },
+ {
+  "id": "u12",
+  "top5": [
+   "2608.13487v2/log_affine_appendix.tex:57",
+   "2611.05813v1/introduction.tex:1325",
+   "2608.13487v2/main.tex:520",
+   "2609.15884v1/main.tex:319",
+   "2611.05813v1/warm_start.tex:13"
+  ],
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u13",
+  "top5": [
+   "2609.27781v1/faster_k_cut.tex:381",
+   "2401.05627v1/main_algorithm.tex:167",
+   "2401.05627v1/uncrossing.tex:45",
+   "2609.27781v1/faster_k_cut.tex:371",
+   "2401.05627v1/intro.tex:90"
+  ],
+  "accepted": {
+   "opus": [
+    "2609.27781v1/faster_k_cut.tex:381",
+    "2401.05627v1/intro.tex:90"
+   ],
+   "sonnet": [
+    "2609.27781v1/faster_k_cut.tex:381",
+    "2401.05627v1/intro.tex:90"
+   ]
+  }
+ },
+ {
+  "id": "u14",
+  "top5": [
+   "2412.11303v1/soft.tex:303",
+   "2608.13487v2/main.tex:624",
+   "2407.12967v1/main.tex:123",
+   "2412.11303v1/soft.tex:979",
+   "2407.12967v1/main.tex:444"
+  ],
+  "accepted": {
+   "opus": [
+    "2412.11303v1/soft.tex:303",
+    "2608.13487v2/main.tex:624",
+    "2412.11303v1/soft.tex:979"
+   ],
+   "sonnet": [
+    "2412.11303v1/soft.tex:303",
+    "2608.13487v2/main.tex:624",
+    "2412.11303v1/soft.tex:979"
+   ]
+  }
+ },
+ {
+  "id": "u15",
+  "top5": [
+   "2611.32762v1/sections/new_proof_for_two_layer.tex:60",
+   "2510.20786v1/sections/Hessian-AGD.tex:563",
+   "2404.19261v2/sgd_eos.tex:238",
+   "2510.20786v1/sections/Hessian-AGD.tex:528",
+   "2510.20786v1/sections/Hessian-AGD.tex:242"
+  ],
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u16",
+  "top5": [
+   "2405.15459v2/sections/setting.tex:73",
+   "2504.05426v2/gaussian.tex:264",
+   "2504.05426v2/gaussian.tex:190",
+   "2506.11357v1/5_case_study.tex:82",
+   "2504.05426v2/NN.tex:67"
+  ],
+  "accepted": {
+   "opus": [
+    "2405.15459v2/sections/setting.tex:73"
+   ],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u17",
+  "top5": [
+   "2505.21024v1/neurips_2025.tex:163",
+   "2505.21024v1/neurips_2025.tex:184",
+   "2605.22964v2/03_preliminaries.tex:6",
+   "2505.21024v1/neurips_2025.tex:356",
+   "2609.20335v1/arxiv.tex:134"
+  ],
+  "accepted": {
+   "opus": [
+    "2505.21024v1/neurips_2025.tex:163",
+    "2505.21024v1/neurips_2025.tex:356",
+    "2609.20335v1/arxiv.tex:134"
+   ],
+   "sonnet": [
+    "2505.21024v1/neurips_2025.tex:163"
+   ]
+  }
+ },
+ {
+  "id": "u18",
+  "top5": [
+   "2610.21061v1/resultsgeral.tex:70",
+   "2610.17579v1/theory.tex:103",
+   "2610.17579v1/theory.tex:3",
+   "2610.21061v1/resultsgeral.tex:5",
+   "2510.26324v2/analysis.tex:608"
+  ],
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ },
+ {
+  "id": "u19",
+  "top5": [
+   "2609.23852v1/main.tex:79",
+   "2609.23852v1/main.tex:180",
+   "2511.08551v1/1_intro_new.tex:7",
+   "2609.23852v1/main.tex:825",
+   "2610.26073v1/main.tex:560"
+  ],
+  "accepted": {
+   "opus": [
+    "2511.08551v1/1_intro_new.tex:7"
+   ],
+   "sonnet": [
+    "2511.08551v1/1_intro_new.tex:7"
+   ]
+  }
+ },
+ {
+  "id": "u20",
+  "top5": [
+   "2611.22941v1/paper/introduction_v4.tex:3",
+   "2611.27666v1/Full-Paper_ASI.tex:623",
+   "2410.09411v2/sections/intro.tex:11",
+   "2611.22941v1/paper/tools_rev4.tex:2",
+   "2611.22941v1/paper/related_v4.tex:3"
+  ],
+  "accepted": {
+   "opus": [],
+   "sonnet": []
+  }
+ }
+]
