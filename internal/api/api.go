@@ -58,6 +58,9 @@ type Paper struct {
 	Authors []string `json:"authors"`
 	License string   `json:"license"`
 	URL     string   `json:"url"`
+
+	// The month of the first version, such as "2024-12".
+	Submitted string `json:"submitted,omitempty"`
 }
 
 // Detail is a statement with what it refers to in the same paper.
@@ -169,8 +172,20 @@ func (s *Server) internal(ctx context.Context, operation string, err error) erro
 func convert(r store.Result) Statement {
 	return Statement{
 		ID: r.Key(), Name: r.Name, Title: r.Title, Text: r.Expanded, Labels: r.Labels, Path: r.Path, Line: r.Line, Score: r.Score,
-		Paper: Paper{ID: r.PaperID, Version: r.Version, Title: r.PaperTitle, Authors: r.Authors, License: r.License, URL: r.AbstractURL},
+		Paper: Paper{ID: r.PaperID, Version: r.Version, Title: r.PaperTitle, Authors: r.Authors, License: r.License, URL: r.AbstractURL, Submitted: submitted(r.PaperID)},
 	}
+}
+
+var newStyleID = regexp.MustCompile(`^(\d{2})(0[1-9]|1[0-2])\.\d{4,5}$`)
+
+// submitted reads the month from an arXiv ID, such as 2412.11303. It returns nothing
+// for the IDs used before 2007.
+func submitted(id string) string {
+	m := newStyleID.FindStringSubmatch(id)
+	if m == nil {
+		return ""
+	}
+	return "20" + m[1] + "-" + m[2]
 }
 
 func convertAll(results []store.Result) []Statement {

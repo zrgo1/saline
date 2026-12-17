@@ -12,7 +12,7 @@ var examples = []example{
 // sample is a result of the first example.
 var sample = Statement{
 	Name: "Algorithm", Title: `Greedy peeling algorithm for $0.5$-approximate DDS`,
-	Paper: Paper{Title: `Sparsification Framework for Directed Densest Subgraph`, Authors: []string{"Slobodan Mitrović", "Theodore Pan"}, License: "http://creativecommons.org/licenses/by/4.0/", URL: "https://arxiv.org/abs/2610.00846v1"},
+	Paper: Paper{Title: `Sparsification Framework for Directed Densest Subgraph`, Authors: []string{"Slobodan Mitrović", "Theodore Pan"}, License: "http://creativecommons.org/licenses/by/4.0/", URL: "https://arxiv.org/abs/2610.00846v1", Submitted: "2026-10"},
 	Text: `\caption{Greedy peeling algorithm for $0.5$-approximate DDS}
 \label{alg:greedy}
 \textbf{Input:} bipartite graph $G = (S, T, E)$, parameters $D$ and $z$
@@ -40,7 +40,7 @@ var sample = Statement{
 // same one as its authors wrote it.
 var push = Statement{
 	Name: "Algorithm", Title: `$\textup{\texttt{BackwardPush}}(v)$~\cite{andersen2008local}`,
-	Paper: Paper{Title: `Instance-Optimality of Single-Pair Personalized PageRank`, Authors: []string{"Christian Bertram", "Mads Vestergaard Jensen", "Mikkel Thorup", "Hanzhi Wang", "Shuyi Yan"}, License: "http://creativecommons.org/licenses/by/4.0/", URL: "https://arxiv.org/abs/2611.12198v1"},
+	Paper: Paper{Title: `Instance-Optimality of Single-Pair Personalized PageRank`, Authors: []string{"Christian Bertram", "Mads Vestergaard Jensen", "Mikkel Thorup", "Hanzhi Wang", "Shuyi Yan"}, License: "http://creativecommons.org/licenses/by/4.0/", URL: "https://arxiv.org/abs/2611.12198v1", Submitted: "2026-11"},
 	Text: `\DontPrintSemicolon
 \caption{$\textup{\texttt{BackwardPush}}(v)$~\cite{andersen2008local}}
 \label{alg:backwardpush}

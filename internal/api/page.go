@@ -77,6 +77,13 @@ var webPages = []webPage{
 func init() {
 	functions := template.FuncMap{
 		"authors": authors,
+		"month": func(s string) string { // "2024-12" becomes "December 2024".
+			t, err := time.Parse("2006-01", s)
+			if err != nil {
+				return ""
+			}
+			return t.Format("January 2006")
+		},
 		"trim":    strings.TrimSpace,
 		"typeset": func(s string) template.HTML { return template.HTML(latex.HTML(s)) },
 		"inline":  func(s string) template.HTML { return template.HTML(latex.InlineHTML(s)) },

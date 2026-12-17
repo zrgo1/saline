@@ -59,7 +59,7 @@
   <h3>{{inline .Name}}{{with inline .Title}} <span>({{.}})</span>{{end}}</h3>
   <div class="excerpt">{{typeset .Text}}</div>
   <footer>
-    <p><a href="{{.Paper.URL}}">{{paperTitle .Paper.Title}}</a><br>{{authors .Paper.Authors}} · <a href="{{.Paper.License}}">{{license .Paper.License}}</a></p>
+    <p><a href="{{.Paper.URL}}">{{paperTitle .Paper.Title}}</a><br>{{authors .Paper.Authors}} · {{with month .Paper.Submitted}}{{.}} · {{end}}<a href="{{.Paper.License}}">{{license .Paper.License}}</a></p>
     <details><summary>LaTeX</summary><pre>{{trim .Text}}</pre></details>
   </footer>
 </article>

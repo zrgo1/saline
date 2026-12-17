@@ -42,7 +42,7 @@ func (s *Server) MCP() *mcp.Server {
 		Description: "Find theorems, lemmas, definitions, algorithms and similar statements in arXiv papers, and paragraphs of ordinary text, by what they say. " +
 			"Matches by meaning and by exact words, so both questions and names work. " +
 			"The closest results are always returned, even when none is a real answer. " +
-			"Returns each one with its id, paper and link. Long ones are cut short; get_statement returns them in full.",
+			"Returns each one with its id, paper, date and link. Long ones are cut short; get_statement returns them in full.",
 		Annotations: annotations,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in searchInput) (*mcp.CallToolResult, any, error) {
 		results, err := s.search(ctx, store.Query{Text: in.Query, Paper: in.Paper, Kind: in.Kind, Limit: in.Limit})
@@ -110,9 +110,12 @@ func textResult(text string) *mcp.CallToolResult {
 }
 
 // nextStep ends every list of results. Without it, agents that met an undefined
-// symbol searched again or guessed, and did not call get_statement.
+// symbol searched again or guessed, and did not call get_statement. Older papers can
+// rank above newer ones that improve on them.
 const nextStep = "If a statement uses a symbol or term that it does not define, call get_statement with its id. " +
-	"That returns the paper's text around it and the equations that it refers to, which often have the definition."
+	"That returns the paper's text around it and the equations that it refers to, which often have the definition.\n\n" +
+	"What a paper calls the best known or an open problem was so at its date. If that matters, compare the dates, " +
+	"prefer the newest paper even when it is lower in the list, and tell the user how recent it is."
 
 // maxPreview is the most text to show for each search result, in characters.
 // 71% of algorithms and 97% of other statements are no longer than this.
@@ -130,10 +133,22 @@ func list(statements []Statement, limit int) string {
 		if st.Title != "" {
 			out.WriteString(" (" + strings.Join(strings.Fields(st.Title), " ") + ")")
 		}
-		fmt.Fprintf(&out, "\nid: %s\npaper: %s, by %s\nlink: %s (license: %s)\n\n%s",
-			st.ID, st.Paper.Title, authors(st.Paper.Authors), st.Paper.URL, st.Paper.License, cut(strings.TrimSpace(st.Text), limit))
+		fmt.Fprintf(&out, "\nid: %s\npaper: %s, by %s\ndate: %s\nlink: %s (license: %s)\n\n%s",
+			st.ID, st.Paper.Title, authors(st.Paper.Authors), date(st.Paper), st.Paper.URL, st.Paper.License, cut(strings.TrimSpace(st.Text), limit))
 	}
 	return out.String()
+}
+
+// date says when a paper was written. The text of a later version may be newer than
+// the first submission.
+func date(p Paper) string {
+	switch {
+	case p.Submitted == "":
+		return "unknown"
+	case p.Version > 1:
+		return fmt.Sprintf("%s, revised later (version %d)", p.Submitted, p.Version)
+	}
+	return p.Submitted
 }
 
 func cut(text string, limit int) string {

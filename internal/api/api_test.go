@@ -170,7 +170,7 @@ func TestMCP(t *testing.T) {
 			}
 		}
 		call("search_statements", map[string]any{"query": "tree"}, false,
-			"## Lemma (Key)\nid: math/01v2/s/a.tex:7\npaper: Trees, by A; B\nlink: url (license: cc)", `$a<b$`, `$\lambda$`, `50\%`, "\n\n"+nextStep)
+			"## Lemma (Key)\nid: math/01v2/s/a.tex:7\npaper: Trees, by A; B\ndate: unknown\nlink: url (license: cc)", `$a<b$`, `$\lambda$`, `50\%`, "\n\n"+nextStep)
 		call("search_statements", map[string]any{"query": "nothing", "paper": "1", "kind": "lemma"}, false,
 			"No statements match. The paper may not be indexed. Try without kind, since papers name things differently.")
 		call("search_statements", map[string]any{"query": "offline"}, false, "only exact words were matched", "## Lemma")
