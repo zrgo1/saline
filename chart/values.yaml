@@ -1,0 +1,38 @@
+api:
+  image: {repository: saline, tag: dev}
+  replicas: 2
+  resources:
+    requests: {cpu: 100m, memory: 64Mi}
+    limits: {memory: 256Mi}
+
+embeddings:
+  image: {repository: saline-embeddings, tag: dev}
+  replicas: 1
+  threads: 2
+  resources:
+    requests: {cpu: "1", memory: 1200Mi}
+    limits: {memory: 2Gi}
+
+database:
+  image: pgvector/pgvector:1.0.0-pg18
+  storage: 20Gi
+  sharedBuffers: 1GB
+  resources:
+    requests: {cpu: 500m, memory: 1500Mi}
+    limits: {memory: 3Gi}
+
+web:
+  # Needs Traefik, which comes with k3s.
+  enabled: true
+  # With a domain, the site uses HTTPS and gets its certificate from Let's
+  # Encrypt. Without one, it answers at any address over plain HTTP.
+  domain: saline.zrgo1.dev
+  # For each visitor.
+  searchesPerSecond: 2
+  burst: 30
+  # For all visitors together. One of them can have half of these.
+  searchesAtOnce: 16
+
+# A secret made outside the chart, with the keys admin-password and
+# reader-password. Both must be safe in a URL.
+databaseSecret: saline-database

@@ -1,0 +1,112 @@
+{{- /* How visitors reach the API, through the Traefik that comes with k3s. */ -}}
+{{- if .Values.web.enabled }}
+{{- $name := printf "%s-web" .Release.Name }}
+{{- $domain := .Values.web.domain }}
+{{- $host := empty $domain | ternary "PathPrefix(`/`)" (printf "Host(`%s`)" $domain) }}
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "saline.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  entryPoints: [{{ empty $domain | ternary "web" "websecure" }}]
+  routes:
+    # A page loads several files at once, and they cost next to nothing.
+    - kind: Rule
+      match: {{ $host }} && PathPrefix(`/static/`)
+      priority: 20
+      services: &services
+        - {name: {{ .Release.Name }}-api, port: http}
+    - kind: Rule
+      match: {{ $host }}
+      priority: 10
+      middlewares:
+        - {name: {{ $name }}-share}
+        - {name: {{ $name }}-visitor}
+        - {name: {{ $name }}-total}
+        - {name: {{ $name }}-compress}
+      services: *services
+  {{- if $domain }}
+  tls: {certResolver: letsencrypt}
+  {{- end }}
+---
+# For each address. Agents often search several times in a row.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ $name }}-visitor
+  labels:
+    {{- include "saline.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  rateLimit:
+    average: {{ .Values.web.searchesPerSecond }}
+    burst: {{ .Values.web.burst }}
+---
+# Keeps one address from taking up everything that the next limit allows.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ $name }}-share
+  labels:
+    {{- include "saline.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  inFlightReq:
+    amount: {{ div .Values.web.searchesAtOnce 2 }}
+    sourceCriterion: {ipStrategy: {depth: 0}}
+---
+# For everyone together. Beyond this, a quick refusal is better than a long wait.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ $name }}-total
+  labels:
+    {{- include "saline.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  inFlightReq:
+    amount: {{ .Values.web.searchesAtOnce }}
+    sourceCriterion: {requestHost: true}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ $name }}-compress
+  labels:
+    {{- include "saline.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  compress: {}
+{{- if $domain }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ $name }}-http
+  labels:
+    {{- include "saline.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  entryPoints: [web]
+  routes:
+    - kind: Rule
+      match: {{ $host }}
+      middlewares:
+        - {name: {{ $name }}-https}
+      services:
+        - {name: {{ .Release.Name }}-api, port: http}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ $name }}-https
+  labels:
+    {{- include "saline.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  redirectScheme: {scheme: https, permanent: true}
+{{- end }}
+{{- end }}

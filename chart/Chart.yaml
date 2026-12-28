@@ -1,0 +1,5 @@
+apiVersion: v2
+name: saline
+description: Search over theorems, algorithms and paragraphs of research papers
+type: application
+version: 0.1.0
