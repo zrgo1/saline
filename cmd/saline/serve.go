@@ -46,6 +46,14 @@ func serve(address string) error {
 	log.Info("listening", "address", listener.Addr().String())
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(listener) }()
+	go func() {
+		start := time.Now()
+		if err := db.Warm(ctx); err != nil {
+			log.Warn("searches may be slow at first", "error", err)
+			return
+		}
+		log.Info("database is in memory", "took", time.Since(start).Round(time.Millisecond))
+	}()
 	select {
 	case err := <-done:
 		return err

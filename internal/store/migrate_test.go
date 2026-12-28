@@ -106,6 +106,9 @@ func TestSearchOnlyReads(t *testing.T) {
 	if _, err := s.Search(ctx, Query{Text: "matching", Vector: make([]float32, 1024), Limit: 5}); err != nil {
 		t.Fatal(err)
 	}
+	if err := s.Warm(ctx); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := s.pool.Exec(ctx, "DELETE FROM papers"); err == nil {
 		t.Fatal("the connection could write, so this test shows nothing")
 	}

@@ -194,6 +194,20 @@ func (s *Store) Vacuum(ctx context.Context) error {
 	return err
 }
 
+// Warm reads what every search uses into memory. After new papers are loaded or the
+// server starts, searches would otherwise wait for the disk again and again.
+func (s *Store) Warm(ctx context.Context) error {
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, "SET LOCAL statement_timeout = '5min'"); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, `
+			SELECT pg_prewarm('codes', 'buffer'), pg_prewarm('terms_pkey', 'buffer'), pg_prewarm('terms', 'buffer'),
+				pg_prewarm('vectors_pkey', 'buffer'), pg_prewarm('vectors', 'read'), pg_prewarm('occurrences_pkey', 'read')`)
+		return err
+	})
+}
+
 // Detail is a stored statement with the paper's text around it.
 type Detail struct {
 	Result
