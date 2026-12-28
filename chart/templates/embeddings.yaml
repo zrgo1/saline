@@ -22,6 +22,10 @@ spec:
           env:
             - name: LLAMA_ARG_THREADS
               value: {{ .Values.embeddings.threads | quote }}
+            # In MB. It keeps past questions in memory, by default up to 8 GB, which is
+            # more than the limit below.
+            - name: LLAMA_ARG_CACHE_RAM
+              value: "256"
           ports:
             - {name: http, containerPort: 8080}
           # Loading the model takes a while.
