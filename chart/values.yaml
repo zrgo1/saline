@@ -20,7 +20,9 @@ database:
   sharedBuffers: 1GB
   resources:
     requests: {cpu: 500m, memory: 1500Mi}
-    limits: {memory: 3Gi}
+    # Mostly files that the system can drop. Searches use about 3 GB with 4,000
+    # papers, and get much slower when they have to read from disk.
+    limits: {memory: 4Gi}
 
 web:
   # Needs Traefik, which comes with k3s.
