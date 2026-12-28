@@ -27,11 +27,11 @@ web:
   # With a domain, the site uses HTTPS and gets its certificate from Let's
   # Encrypt. Without one, it answers at any address over plain HTTP.
   domain: saline.zrgo1.dev
-  # For each visitor.
-  searchesPerSecond: 2
-  burst: 30
+  # For each visitor. The server manages about 2 searches a second in total.
+  searchesPerMinute: 30
+  burst: 20
   # For all visitors together. One of them can have half of these.
-  searchesAtOnce: 16
+  searchesAtOnce: 8
 
 # A secret made outside the chart, with the keys admin-password and
 # reader-password. Both must be safe in a URL.

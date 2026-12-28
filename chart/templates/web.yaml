@@ -42,7 +42,8 @@ metadata:
     app.kubernetes.io/component: web
 spec:
   rateLimit:
-    average: {{ .Values.web.searchesPerSecond }}
+    average: {{ .Values.web.searchesPerMinute }}
+    period: 1m
     burst: {{ .Values.web.burst }}
 ---
 # Keeps one address from taking up everything that the next limit allows.
