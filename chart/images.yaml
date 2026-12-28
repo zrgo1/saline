@@ -1,5 +1,5 @@
 # Written by deploy/release.sh.
 api:
-  image: {repository: 200318952703.dkr.ecr.us-east-1.amazonaws.com/saline, tag: "bcbf5b2a1d24"}
+  image: {repository: 200318952703.dkr.ecr.us-east-1.amazonaws.com/saline, tag: "7ab962483929"}
 embeddings:
   image: {repository: 200318952703.dkr.ecr.us-east-1.amazonaws.com/saline-embeddings, tag: "9b25ee8936c7"}
