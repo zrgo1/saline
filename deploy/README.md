@@ -36,16 +36,17 @@ Then open <http://localhost:8080/v1/search?q=word+attractors>. To remove everyth
 
 ## Measured
 
-On the AWS server, with 1,998 papers:
+On the AWS server, with 3,966 papers:
 
 | | |
 |---|---|
-| Search with a few words, from outside | 0.15 s |
-| Search with a full question, from outside | 0.5 s (0.4 s for statements only) |
-| Searches per second, with a few words | 8 one after another, 6 with three at once |
-| Failed requests while new papers and a new version went live | 1 of 341 |
-| Database on disk | 2.3 GB, or 1.1 GB as a copy in S3 |
-| Memory | 2.7 GB of 7.8, and the rest caches files |
+| Search with a few words, from outside | 0.2 s |
+| Search with a full question, from outside | 0.6 s (0.5 s for statements only) |
+| Searches per second, with a few words | 7 one after another, 5 with three at once |
+| Failed requests while new papers were swapped in | 0 of 339, the slowest took 1.7 s |
+| Failed requests while the database restarted | 0 of 388, the slowest took 7 s |
+| Database on disk | 4.6 GB, or 2 GB as a copy in S3 |
+| Memory | 2.7 GB of 7.8, and the rest caches files, which searches need |
 
 Earlier, with 1,048 papers and a slower search:
 
